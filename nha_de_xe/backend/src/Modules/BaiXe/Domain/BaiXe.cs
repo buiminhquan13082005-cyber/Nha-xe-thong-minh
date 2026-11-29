@@ -118,6 +118,13 @@ public class ODo
     public int? CameraId { get; private set; }
     public string MaO { get; private set; } = "";
     public string MaQr { get; private set; } = "";
+    /// <summary>Hàng của ô trên sơ đồ từng ô (1 = hàng trên cùng). null: chưa đặt vị trí (V018).</summary>
+    public int? Hang { get; private set; }
+    /// <summary>Cột của ô trên sơ đồ (1 = sát lối vào). Hàng và cột luôn cùng có hoặc cùng trống.</summary>
+    public int? Cot { get; private set; }
+
+    public const int HangToiDa = 50;
+    public const int CotToiDa = 100;
 
     private ODo() { }
 
@@ -140,30 +147,41 @@ public class ODo
         MaQr = "QR-" + ma;
         CameraId = camera?.Id;
     }
+
+    /// <summary>Vị trí ô trên sơ đồ từng ô. Cả hai null: bỏ vị trí. Chỉ có một trong hai, hoặc ngoài khoảng: báo lỗi.
+    /// Trùng vị trí với ô khác cùng khu là việc của use case (cần dữ liệu cả khu).</summary>
+    public void DatViTri(int? hang, int? cot)
+    {
+        if (hang is null && cot is null) { Hang = null; Cot = null; return; }
+        if (hang is null || cot is null)
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "VI_TRI_O_SAI", "Nhập cả hàng và cột của ô (hoặc bỏ trống cả hai).");
+        if (hang < 1 || hang > HangToiDa || cot < 1 || cot > CotToiDa)
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "VI_TRI_O_SAI", $"Hàng từ 1 đến {HangToiDa}, cột từ 1 đến {CotToiDa}.");
+        Hang = hang; Cot = cot;
+    }
 }
 
 public static class TrangThaiOMa
 {
     public const string Trong = "TRONG";
     public const string CoXe = "CO_XE";
-    public const string KhongRo = "KHONG_RO";
-    public static readonly IReadOnlyCollection<string> HopLe = new[] { Trong, CoXe, KhongRo };
+    /// <summary>Chỉ hai trạng thái lưu (V018 bỏ KHONG_RO). "Đang đỗ" trên sơ đồ là trạng thái TÍNH RA từ bảng giu_o của TimXe.</summary>
+    public static readonly IReadOnlyCollection<string> HopLe = new[] { Trong, CoXe };
 }
 
 public static class NguonTrangThai
 {
     public const string Admin = "ADMIN";
     public const string Ai = "AI";
+    /// <summary>Người dùng bấm "Tôi đã đỗ ở ô X" trên app (V018).</summary>
+    public const string NguoiDung = "USER";
 }
 
-/// <summary>Trạng thái mới nhất của một ô và ai báo (Admin đặt tay, hoặc AI ô trống).</summary>
+/// <summary>Trạng thái mới nhất của một ô và ai báo (Admin đặt tay, AI ô trống, hoặc người dùng xác nhận đã đỗ).</summary>
 public class TrangThaiO
 {
-    /// <summary>AI báo quá lâu không cập nhật thì không tin nữa: camera có thể đã hỏng.</summary>
-    public static readonly TimeSpan HanTinAi = TimeSpan.FromMinutes(15);
-
     public int OId { get; private set; }
-    public string TrangThai { get; private set; } = TrangThaiOMa.KhongRo;
+    public string TrangThai { get; private set; } = TrangThaiOMa.Trong;
     public string Nguon { get; private set; } = NguonTrangThai.Admin;
     public DateTime CapNhatLuc { get; private set; }
 
@@ -179,18 +197,17 @@ public class TrangThaiO
     public void CapNhat(string? trangThai, string nguon, DateTime bayGio)
     {
         if (trangThai is null || !TrangThaiOMa.HopLe.Contains(trangThai))
-            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "TRANG_THAI_O_SAI", "Trạng thái ô phải là TRONG, CO_XE hoặc KHONG_RO.");
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "TRANG_THAI_O_SAI", "Trạng thái ô phải là TRONG hoặc CO_XE.");
         TrangThai = trangThai;
         Nguon = nguon;
         CapNhatLuc = bayGio;
     }
 
-    /// <summary>Trạng thái đem ra hiển thị: AI báo đã quá 15 phút thì coi là "không rõ". Admin đặt tay thì giữ nguyên.</summary>
-    public string HienThi(DateTime bayGio) =>
-        Nguon == NguonTrangThai.Ai && bayGio - CapNhatLuc > HanTinAi ? TrangThaiOMa.KhongRo : TrangThai;
-
-    /// <summary>Ô chưa từng có trạng thái thì coi là không rõ.</summary>
-    public static string HienThi(TrangThaiO? t, DateTime bayGio) => t?.HienThi(bayGio) ?? TrangThaiOMa.KhongRo;
+    /// <summary>
+    /// Trạng thái đem ra hiển thị: đúng trạng thái đã lưu (bỏ "không rõ" theo yêu cầu 29/11). Ô chưa ai báo thì coi là trống.
+    /// Lưu ý: AI ngừng báo (camera hỏng) thì ô vẫn giữ trạng thái cuối; Admin xem "cập nhật lúc" ở trang Quản lý bãi.
+    /// </summary>
+    public static string HienThi(TrangThaiO? t) => t?.TrangThai ?? TrangThaiOMa.Trong;
 }
 
 /// <summary>

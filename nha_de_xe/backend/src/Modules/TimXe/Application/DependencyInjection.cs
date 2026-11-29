@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using NhaXe.Modules.BaiXe.Contracts;
 using NhaXe.Modules.CongRaVao.Contracts;
 using NhaXe.Modules.TimXe.Contracts;
 using NhaXe.SharedKernel;
@@ -30,6 +31,11 @@ public static class DependencyInjection
         s.AddScoped<LayDuongRaXeCuaToiUseCase>();
         s.AddScoped<DoiKhuDichUseCase>();
         s.AddScoped<LayDiSaiKhuUseCase>();
+        // Sơ đồ từng ô khu ô tô (V018): giữ ô, nghe ô đổi trạng thái, xem sơ đồ, xác nhận đã đỗ ô
+        s.AddScoped<GiuOChoXe>();
+        s.AddScoped<INghe<TrangThaiODaDoi>, NgheTrangThaiO>();
+        s.AddScoped<LaySoDoOKhuUseCase>();
+        s.AddScoped<XacNhanDaDoOUseCase>();
         s.AddScoped<ITimXeModule, TimXeModule>();
         return s;
     }

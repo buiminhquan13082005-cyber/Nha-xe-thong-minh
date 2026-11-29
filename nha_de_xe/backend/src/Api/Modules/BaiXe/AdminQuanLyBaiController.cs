@@ -40,7 +40,7 @@ public class AdminQuanLyBaiController : ControllerBase
     public async Task<IActionResult> XoaO(int id, [FromServices] XoaOUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(id, ct); return NoContent(); }
 
-    /// <summary>Đặt tay trạng thái ô (TRONG, CO_XE, KHONG_RO). Khi có AI ô trống, AI gọi IBaiXeModule thay cho bước này.</summary>
+    /// <summary>Đặt tay trạng thái ô (TRONG, CO_XE). Khi có AI ô trống, AI gọi IBaiXeModule thay cho bước này.</summary>
     [HttpPut("o/{id:int}/trang-thai")]
     public async Task<IActionResult> DatTrangThai(int id, [FromBody] TrangThaiOLenh lenh, [FromServices] DatTrangThaiOUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(id, lenh.TrangThai, ct); return NoContent(); }

@@ -122,7 +122,7 @@ function KhuThe({ k, khop }: { k: Khu; khop: (x: XeTrongBai | null) => boolean }
               <div className="o-ma">{o.maO}</div>
               {o.xe ? <XeTomTat x={o.xe} />
                 : o.trangThai === 'CO_XE' ? <div className="chu-loi">Camera thấy có xe, chưa rõ xe nào</div>
-                : <div className="mo">{o.trangThai === 'KHONG_RO' ? 'Không rõ' : 'Trống'}</div>}
+                : <div className="mo">Trống</div>}
             </div>
           ))}
         </div>

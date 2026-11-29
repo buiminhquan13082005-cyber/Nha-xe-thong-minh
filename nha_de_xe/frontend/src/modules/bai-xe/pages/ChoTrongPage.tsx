@@ -19,11 +19,10 @@ export function ChoTrongPage() {
       {ct.dangTai && !ct.duLieu && <DangTai />}
       {ct.duLieu && (
         <>
-          <p className="mo">Cập nhật lúc {dinhDangNgay(ct.duLieu.capNhatLuc)}. "Không rõ" là ô camera chưa báo hoặc báo đã quá 15 phút.</p>
+          <p className="mo">Cập nhật lúc {dinhDangNgay(ct.duLieu.capNhatLuc)}.</p>
           <div className="chu-thich">
             <span><i className="o-mau o-tt-TRONG" />Trống</span>
             <span><i className="o-mau o-tt-CO_XE" />Có xe</span>
-            <span><i className="o-mau o-tt-KHONG_RO" />Không rõ</span>
           </div>
           {ct.duLieu.khu.map((k) => (
             <section key={k.id} className="the khu">

@@ -23,6 +23,8 @@ public class BaiXeRepository : IBaiXeRepository
     public Task<ODo?> TimOAsync(int id, CancellationToken ct) => _db.O.FirstOrDefaultAsync(x => x.Id == id, ct);
     public Task<bool> TrungMaOAsync(string maO, int? truId, CancellationToken ct) =>
         _db.O.AnyAsync(x => x.MaO == maO && x.Id != (truId ?? 0), ct);
+    public Task<bool> TrungViTriOAsync(int khuId, int hang, int cot, int? truId, CancellationToken ct) =>
+        _db.O.AnyAsync(x => x.KhuId == khuId && x.Hang == hang && x.Cot == cot && x.Id != (truId ?? 0), ct);
     public void Them(ODo o) => _db.O.Add(o);
     public void Xoa(ODo o) => _db.O.Remove(o);
 
@@ -48,7 +50,7 @@ public class BaiXeRepository : IBaiXeRepository
                 547 => new LoiNghiepVu(LoaiLoi.XungDot, "DANG_DUOC_DUNG",
                                        "Dữ liệu này đang được nơi khác dùng (lượt gửi, vị trí xe hoặc lối đi), không xoá được."),
                 // 2601/2627: trùng UNIQUE (hai Admin thêm cùng lúc, lọt qua bước kiểm tra trùng)
-                2601 or 2627 => new LoiNghiepVu(LoaiLoi.XungDot, "TRUNG_DU_LIEU", "Dữ liệu bị trùng (tên khu, tên camera hoặc mã ô)."),
+                2601 or 2627 => new LoiNghiepVu(LoaiLoi.XungDot, "TRUNG_DU_LIEU", "Dữ liệu bị trùng (tên khu, tên camera, mã ô hoặc vị trí ô)."),
                 _ => ex
             };
         }
