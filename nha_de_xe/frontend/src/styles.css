@@ -659,6 +659,11 @@ body:has(.thanh-dan-duong) .the-noi { bottom: 84px; }
 .o-CO_XE { background: var(--loi-nen); border-color: var(--loi); color: var(--loi); }
 .o-DANG_DO { background: #f2b544; border-color: var(--canh); color: #3d2a05; animation: o-nhap-nhay 1.2s ease-in-out infinite; }
 .o-cua-toi { outline: 3px solid var(--tin); outline-offset: 3px; }
+/* Chế độ "Tôi đỗ ô khác…": ô bấm được và ô đang chọn */
+button.o-do { font: inherit; cursor: pointer; width: 100%; }
+button.o-do:hover { filter: brightness(.96); }
+button.o-do:focus-visible { outline: 3px solid var(--chu); outline-offset: 3px; }
+.o-dang-chon, .o-dang-chon.o-cua-toi { outline: 3px dashed var(--chu); outline-offset: 3px; }
 @keyframes o-nhap-nhay {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(242, 181, 68, .75); }
   50% { opacity: .55; box-shadow: 0 0 0 8px rgba(242, 181, 68, 0); }

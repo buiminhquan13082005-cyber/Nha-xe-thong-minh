@@ -47,6 +47,7 @@ function DieuHuongTheoPhien() {
               <Stack.Screen name="phi-qua-han/[xeId]" options={coTieuDe('Trả phí quá hạn')} />
               <Stack.Screen name="mua-goi/[xeId]" options={coTieuDe('Mua / gia hạn gói')} />
               <Stack.Screen name="so-do" options={coTieuDe('Sơ đồ chỗ trống')} />
+              <Stack.Screen name="o-khu/[khuId]" options={coTieuDe('Sơ đồ từng ô')} />
               <Stack.Screen name="nhom-gia-dinh" options={coTieuDe('Nhóm gia đình')} />
               <Stack.Screen name="doi-mat-khau" options={coTieuDe('Đổi mật khẩu')} />
             </Stack.Protected>

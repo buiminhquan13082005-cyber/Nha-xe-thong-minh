@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { OTrenSoDo } from '../models';
 import { TEN_TRANG_THAI_O } from '../models';
-import { chiaHang, coLanSauHang, soCot } from '../soDoO';
+import { chiaHang, chonDuocO, coLanSauHang, soCot } from '../soDoO';
 
 /** Hình xe ô tô nhỏ trong ô Có xe (để không chỉ dựa vào màu: người mù màu vẫn phân biệt được). */
 function HinhXe() {
@@ -16,8 +16,11 @@ function HinhXe() {
  * Lưới ô của một khu ô tô: mỗi ô một màu theo trạng thái (Trống xanh, Có xe đỏ + hình xe, Đang đỗ vàng nhấp nháy).
  * Ô của người đang xem có viền xanh dương và nhãn "Ô của bạn". Làn xe vẽ giữa từng cặp hàng.
  * Chỉ trình bày, không gọi API.
+ * onChon (tuỳ chọn): bấm ô để chọn "tôi đỗ ở ô này"; ô đang giữ cho xe khác không bấm được.
  */
-export function LuoiOKhu({ o, gonGang = false }: { o: OTrenSoDo[]; gonGang?: boolean }) {
+export function LuoiOKhu({ o, gonGang = false, chonId, onChon }: {
+  o: OTrenSoDo[]; gonGang?: boolean; chonId?: number | null; onChon?: (x: OTrenSoDo) => void;
+}) {
   const hang = chiaHang(o);
   const cot = Math.max(1, soCot(o));
   return (
@@ -27,12 +30,23 @@ export function LuoiOKhu({ o, gonGang = false }: { o: OTrenSoDo[]; gonGang?: boo
           <div className="luoi-o-hang">
             {dong.map((x) => {
               const nhan = x.cuaToi && x.trangThai === 'DANG_DO' ? 'Ô của bạn' : x.cuaToi ? 'Xe của bạn' : TEN_TRANG_THAI_O[x.trangThai];
-              return (
-                <div key={x.id} className={`o-do o-${x.trangThai} ${x.cuaToi ? 'o-cua-toi' : ''}`} style={{ gridColumn: x.cot }}
-                     role="img" aria-label={`Ô ${x.maO}: ${nhan}`} title={`${x.maO}: ${nhan}`}>
+              const lop = `o-do o-${x.trangThai} ${x.cuaToi ? 'o-cua-toi' : ''} ${chonId === x.id ? 'o-dang-chon' : ''}`;
+              const than = (
+                <>
                   <span className="o-ma">{x.maO}</span>
                   {x.trangThai === 'CO_XE' && <HinhXe />}
                   <span className="o-nhan">{nhan}</span>
+                </>
+              );
+              return onChon && chonDuocO(x) ? (
+                <button key={x.id} type="button" className={`${lop} o-chon-duoc`} style={{ gridColumn: x.cot }}
+                        aria-pressed={chonId === x.id} aria-label={`Ô ${x.maO}: ${nhan}`} title={`Chọn ${x.maO}`} onClick={() => onChon(x)}>
+                  {than}
+                </button>
+              ) : (
+                <div key={x.id} className={lop} style={{ gridColumn: x.cot }}
+                     role="img" aria-label={`Ô ${x.maO}: ${nhan}`} title={`${x.maO}: ${nhan}`}>
+                  {than}
                 </div>
               );
             })}

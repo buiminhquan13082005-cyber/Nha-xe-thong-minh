@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OTrenSoDo } from './models';
-import { chiaHang, coLanSauHang, demTrangThai, oCuaToi, soCot } from './soDoO';
+import { chiaHang, chonDuocO, coLanSauHang, demTrangThai, oCuaToi, soCot } from './soDoO';
 
 const o = (id: number, hang: number, cot: number, trangThai: OTrenSoDo['trangThai'] = 'TRONG', cuaToi = false): OTrenSoDo =>
   ({ id, maO: `G${id}`, hang, cot, trangThai, cuaToi, giuDenLuc: null });
@@ -26,5 +26,12 @@ describe('sơ đồ ô khu ô tô', () => {
   it('làn xe chỉ nằm giữa từng cặp hàng', () => {
     expect([0, 1, 2, 3].map((i) => coLanSauHang(i, 4))).toEqual([true, false, true, false]);
     expect(coLanSauHang(0, 1)).toBe(false);
+  });
+
+  it('không chọn được ô đang giữ cho xe khác', () => {
+    expect(chonDuocO(o(1, 1, 1, 'DANG_DO'))).toBe(false);
+    expect(chonDuocO(o(1, 1, 1, 'DANG_DO', true))).toBe(true);
+    expect(chonDuocO(o(1, 1, 1, 'TRONG'))).toBe(true);
+    expect(chonDuocO(o(1, 1, 1, 'CO_XE'))).toBe(true);
   });
 });

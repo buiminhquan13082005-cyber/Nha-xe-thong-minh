@@ -11,6 +11,7 @@ export const HANH_DONG_KHACH = [
   'DUONG_RA',      // luot_gui_id: xe vừa ra khỏi khu, mở màn hình chỉ đường ra Cổng ra Y
   'XEM_VI_TRI',    // xe_id: xe đang đỗ ở khu nào (Tìm xe)
   'XEM_SO_DO',     // —: sơ đồ chỗ trống (bãi hết chỗ, khu đầy không có chỉ dẫn)
+  'XEM_O_KHU',     // khu_vuc_id: sơ đồ từng ô khu ô tô (ô được giữ cho xe, xe đã đỗ ô nào)
   'MUA_GOI',       // xe_id: mua / gia hạn gói, chọn sẵn xe
   'GUI_LAI_GIAY',  // xe_id: xe bị từ chối, tải lại ảnh giấy đăng ký
   'XEM_XE',        // xe_id: xe bị gỡ / gói bị huỷ
@@ -25,6 +26,7 @@ export const NHAN_HANH_DONG: Partial<Record<HanhDongKhach, string>> = {
   XAC_NHAN_RA: 'Xác nhận ra',
   DAN_DUONG: 'Xem đường đi',
   DUONG_RA: 'Xem đường ra',
+  XEM_O_KHU: 'Xem ô',
   TRA_PHI: 'Trả phí',
   MUA_GOI: 'Mua gói',
   GUI_LAI_GIAY: 'Gửi lại giấy',
@@ -83,6 +85,7 @@ export function duongDanCho(tb: ThongBaoDich): string | null {
     case 'DUONG_RA': return `/tim-xe${q('duongRa')}`;
     case 'XEM_VI_TRI': return `/tim-xe${q('xe')}`;
     case 'XEM_SO_DO': return '/so-do';
+    case 'XEM_O_KHU': return id === null ? '/so-do' : `/o-khu/${id}`;
     case 'MUA_GOI': return `/mua-goi/${id ?? 0}`;
     case 'GUI_LAI_GIAY': case 'XEM_XE': return `/xe${q('xe')}`;
     case 'XEM_NHOM': return '/nhom-gia-dinh';

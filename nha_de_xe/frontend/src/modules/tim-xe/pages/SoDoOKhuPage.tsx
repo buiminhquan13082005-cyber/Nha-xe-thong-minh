@@ -7,12 +7,14 @@ import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useNgheThongBao } from '@/shared/realtime/useNgheThongBao';
 import { ChuThichO, LuoiOKhu } from '../components/LuoiOKhu';
 import { DemNguocGiuCho } from '../components/DemNguocGiuCho';
+import type { OTrenSoDo } from '../models';
 import { demTrangThai, oCuaToi } from '../soDoO';
 
 /**
  * Sơ đồ TỪNG Ô của một khu ô tô (mở từ Sơ đồ chỗ trống → chạm chấm khu ô tô → "Xem từng ô").
  * Ba màu: Trống / Có xe / Đang đỗ (ô đang giữ cho xe vừa vào khu, nhấp nháy). Không hiện biển số.
  * Người dùng: ô đang giữ cho xe của mình có viền xanh dương, đếm ngược giờ giữ và nút "Tôi đã đỗ ở ô X".
+ * "Tôi đỗ ô khác…": người dùng bấm ô mình thật sự đỗ (sửa khi hệ thống đoán sai), giống app điện thoại.
  * Admin: chỉ xem. Tự tải lại mỗi 5 giây và ngay khi server đẩy sự kiện ô / khu qua SignalR.
  */
 export function SoDoOKhuPage() {
@@ -24,6 +26,9 @@ export function SoDoOKhuPage() {
 
   const [dangGui, setDangGui] = useState(false);
   const [tin, setTin] = useState<{ loai: 'ok' | 'loi'; noiDung: string } | null>(null);
+  const [cheDoChon, setCheDoChon] = useState(false);
+  const [chon, setChon] = useState<OTrenSoDo | null>(null);
+  const thoiChon = () => { setCheDoChon(false); setChon(null); };
 
   const sd = ds.duLieu;
   const dem = demTrangThai(sd?.o ?? []);
@@ -32,7 +37,7 @@ export function SoDoOKhuPage() {
 
   async function daDo(oId: number) {
     setDangGui(true); setTin(null);
-    try { setTin({ loai: 'ok', noiDung: await services.soDoO.xacNhanDaDoO(oId) }); await ds.taiLai(); }
+    try { setTin({ loai: 'ok', noiDung: await services.soDoO.xacNhanDaDoO(oId) }); thoiChon(); await ds.taiLai(); }
     catch (e) { setTin({ loai: 'loi', noiDung: (e as Error).message }); }
     finally { setDangGui(false); }
   }
@@ -49,7 +54,7 @@ export function SoDoOKhuPage() {
         <button className="nut nut-phu nut-nho" onClick={() => ds.taiLai()} disabled={ds.dangTai}>Tải lại</button>
       </div>
 
-      {cuaToi?.trangThai === 'DANG_DO' && sd && (
+      {cuaToi?.trangThai === 'DANG_DO' && sd && !cheDoChon && (
         <div className="the the-o-cua-toi" aria-live="polite">
           <div>
             <div className="nhan-nho">Mời đỗ vào ô</div>
@@ -61,7 +66,7 @@ export function SoDoOKhuPage() {
           </button>
         </div>
       )}
-      {cuaToi?.trangThai === 'CO_XE' && <ThongBao loai="tin">Xe của bạn đang ở ô {cuaToi.maO}.</ThongBao>}
+      {cuaToi?.trangThai === 'CO_XE' && !cheDoChon && <ThongBao loai="tin">Xe của bạn đang ở ô {cuaToi.maO}.</ThongBao>}
       {tin && <ThongBao loai={tin.loai}>{tin.noiDung}</ThongBao>}
       {ds.loi && <ThongBao loai="loi">{ds.loi}</ThongBao>}
 
@@ -75,7 +80,26 @@ export function SoDoOKhuPage() {
 
       {ds.dangTai && !sd && <DangTai />}
       {sd && (sd.o.length > 0
-        ? <div className="khung-luoi-o"><LuoiOKhu o={sd.o} /></div>
+        ? (
+          <>
+            {cheDoChon && <ThongBao loai="tin">Bấm vào ô bạn đã đỗ xe.</ThongBao>}
+            <div className="khung-luoi-o"><LuoiOKhu o={sd.o} chonId={chon?.id} onChon={cheDoChon ? setChon : undefined} /></div>
+            {!laAdmin && (cheDoChon ? (
+              <div className="hang-nut">
+                <button type="button" className="nut" disabled={!chon || dangGui} onClick={() => chon && void daDo(chon.id)}>
+                  {dangGui ? 'Đang gửi…' : chon ? `Tôi đỗ ở ${chon.maO}` : 'Chọn một ô'}
+                </button>
+                <button type="button" className="nut nut-phu" disabled={dangGui} onClick={thoiChon}>Thôi</button>
+              </div>
+            ) : (
+              <div className="hang-nut">
+                <button type="button" className="nut nut-phu" onClick={() => { setTin(null); setCheDoChon(true); }}>
+                  {cuaToi ? 'Tôi đỗ ô khác…' : 'Tôi đã đỗ trong khu này…'}
+                </button>
+              </div>
+            ))}
+          </>
+        )
         : <ThongBao loai="tin">Khu này chưa có ô nào. {laAdmin ? 'Thêm ô ở trang Quản lý bãi.' : ''}</ThongBao>)}
       {sd && <p className="mo">Cập nhật {new Date(sd.bayGio).toLocaleTimeString('vi-VN')}</p>}
     </>

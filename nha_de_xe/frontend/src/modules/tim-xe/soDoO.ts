@@ -24,3 +24,9 @@ export function oCuaToi(o: readonly OTrenSoDo[]): OTrenSoDo | null {
 
 /** Làn xe nằm SAU hàng thứ 1, 3, 5… (mỗi làn có hai dãy ô hai bên), trừ hàng cuối. */
 export const coLanSauHang = (chiSo: number, tongHang: number) => chiSo % 2 === 0 && chiSo < tongHang - 1;
+
+/**
+ * Ô người dùng được bấm để báo "tôi đỗ ở đây" (sửa khi hệ thống đoán sai ô). App điện thoại dùng cùng quy tắc.
+ * Ô đang giữ cho xe KHÁC thì không chọn được (server cũng từ chối). Còn lại để server kiểm tra xe có ở khu này không.
+ */
+export const chonDuocO = (x: OTrenSoDo) => !(x.trangThai === 'DANG_DO' && !x.cuaToi);
