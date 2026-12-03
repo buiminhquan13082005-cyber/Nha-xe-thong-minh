@@ -22,6 +22,15 @@ public class TaiKhoanModule : ITaiKhoanModule
         => (await _repo.LayNhieuAsync(taiKhoanIds.Distinct(), ct)).Where(t => t.MaDay is not null && !t.BiKhoa)
             .ToDictionary(t => t.Id, t => t.MaDay!);
 
+    public async Task XoaMaDayAsync(int taiKhoanId, string maDay, CancellationToken ct = default)
+    {
+        var tk = await _repo.TimTheoIdAsync(taiKhoanId, ct);
+        if (tk is null || tk.MaDay != maDay) return;
+        tk.XoaMaDayNeuLa(maDay);
+        try { await _repo.LuuAsync(ct); }
+        catch (SharedKernel.LoiNghiepVu e) when (e.Ma == "TAI_KHOAN_DA_DOI") { } // vừa đăng nhập lại / đổi mã cùng lúc: để lần sau
+    }
+
     public async Task<bool> PhienConHieuLucAsync(int taiKhoanId, string phien, CancellationToken ct = default)
     {
         var tk = await _repo.TimTheoIdAsync(taiKhoanId, ct);

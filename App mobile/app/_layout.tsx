@@ -6,6 +6,9 @@ import { ThongBaoProvider } from '@/modules/thong-bao/ThongBaoContext';
 import { DieuHuongToanCuc } from '@/modules/tim-xe/components/DieuHuongToanCuc';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { mau } from '@/shared/theme';
+import { caiDatKhiAppDangMo } from '@/shared/push/thongBaoDay';
+
+caiDatKhiAppDangMo(); // đặt một lần, trước khi có thông báo nào tới
 
 /**
  * Gốc của app: AuthProvider (phiên + SignalR), rồi các bộ theo dõi chỉ chạy khi đã đăng nhập:

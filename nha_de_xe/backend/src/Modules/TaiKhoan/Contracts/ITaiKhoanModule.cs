@@ -20,6 +20,9 @@ public interface ITaiKhoanModule
 
     /// <summary>Mã đẩy (FCM) của máy đăng nhập gần nhất; tài khoản không có mã thì không có trong kết quả (v10).</summary>
     Task<IReadOnlyDictionary<int, string>> LayMaDayAsync(IEnumerable<int> taiKhoanIds, CancellationToken ct = default);
+
+    /// <summary>Dịch vụ đẩy báo mã không còn dùng được (DeviceNotRegistered): xoá nếu tài khoản vẫn giữ đúng mã đó.</summary>
+    Task XoaMaDayAsync(int taiKhoanId, string maDay, CancellationToken ct = default);
 }
 
 /// <summary>Thông tin liên hệ để hiển thị cho Admin. KHÔNG có mật khẩu, mã khôi phục hay thông tin nhạy cảm khác.</summary>

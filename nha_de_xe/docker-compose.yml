@@ -51,6 +51,9 @@ services:
       AdminDauTien__Sdt: ${ADMIN_SDT:-}
       AdminDauTien__Email: ${ADMIN_EMAIL:-}
       AdminDauTien__MatKhau: ${ADMIN_MAT_KHAU:-}
+      # Thông báo đẩy lên điện thoại qua Expo Push (tắt mặc định). Xem .env.example
+      ThongBaoDay__Bat: ${THONG_BAO_DAY_BAT:-false}
+      ThongBaoDay__AccessToken: ${THONG_BAO_DAY_ACCESS_TOKEN:-}
       Swagger: "true"
       TZ: Asia/Ho_Chi_Minh                      # DateTime.Now cùng múi giờ với SQL Server
     volumes:

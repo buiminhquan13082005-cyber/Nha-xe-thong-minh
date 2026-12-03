@@ -14,6 +14,7 @@ public static class DependencyInjection
         s.AddScoped<DatLaiMatKhauUseCase>();
         s.AddScoped<DoiMatKhauUseCase>();
         s.AddScoped<DangXuatUseCase>();
+        s.AddScoped<CapNhatMaDayUseCase>();
         s.AddScoped<DanhSachTaiKhoanUseCase>();
         s.AddScoped<KhoaTaiKhoanUseCase>();
         s.AddScoped<SuaTaiKhoanAdminUseCase>();

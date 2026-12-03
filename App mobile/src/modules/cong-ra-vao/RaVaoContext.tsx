@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { thongDiepLoi } from '@/shared/api/loiApi';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useNgheThongBao } from '@/shared/realtime/useNgheThongBao';
+import { ngheTinDayToi } from '@/shared/push/thongBaoDay';
 import { yeuCauCanMo } from './chonYeuCau';
 import type { RaVaoCuaToi } from './models';
 
@@ -74,6 +75,8 @@ export function RaVaoProvider({ batDau, children }: { batDau: boolean; children:
   }, [batDau, taiLai]);
 
   useNgheThongBao(() => { void taiLai(); });
+  // Tin đẩy tới khi app đang mở: tải lại ngay (bù cho SignalR nối nhầm bản API, chưa có Redis backplane)
+  useEffect(() => (batDau ? ngheTinDayToi(() => { void taiLai(); }) : undefined), [batDau, taiLai]);
 
   // Yêu cầu mới → mở màn xác nhận 60 giây (mỗi yêu cầu tự bật một lần)
   useEffect(() => {

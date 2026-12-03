@@ -143,6 +143,9 @@ public class FakeTaiKhoanModule : ITaiKhoanModule
     public Dictionary<int, string> MaDay { get; } = new();
     public Task<IReadOnlyDictionary<int, string>> LayMaDayAsync(IEnumerable<int> ids, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyDictionary<int, string>>(ids.Where(MaDay.ContainsKey).Distinct().ToDictionary(i => i, i => MaDay[i]));
+    public List<(int Id, string Ma)> DaXoaMaDay { get; } = new();
+    public Task XoaMaDayAsync(int id, string maDay, CancellationToken ct = default)
+    { DaXoaMaDay.Add((id, maDay)); if (MaDay.TryGetValue(id, out var m) && m == maDay) MaDay.Remove(id); return Task.CompletedTask; }
 }
 
 // ---------- Bản giả của các module khác (GoiCho / BaiXe chỉ biết chúng qua Contracts nên thay được) ----------
