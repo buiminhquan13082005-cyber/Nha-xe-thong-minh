@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { TEN_TRANG_THAI_LUOT, type LuotGui, type TrangThaiLuot } from '@/modules/cong-ra-vao/models';
 import { useRaVao } from '@/modules/cong-ra-vao/RaVaoContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { tinYeuCauDaKetThuc } from '@/modules/cong-ra-vao/tinYeuCau';
 import { kieuChung, ManHinh } from '@/shared/ui/ManHinh';
 import { IconTiep } from '@/shared/ui/icons';
@@ -20,12 +21,26 @@ const loaiNhan = (tt: TrangThaiLuot) => (tt === 'NGHI_MAT' ? 'loi' : tt === 'DA_
  */
 export default function RaVaoScreen() {
   const { duLieu, nhanLuc, loi, dangTai, taiLai, danhDauDaMo } = useRaVao();
+  const { services } = useAuth();
+  const [dangBao, setDangBao] = useState<number | null>(null);
   const [dangKeo, setDangKeo] = useState(false);
   const dich = useCuonToi();
   const thamSo = useLocalSearchParams<{ luot?: string; xacNhan?: string; mo?: string }>();
   const [tinMo, setTinMo] = useState<{ loai: 'tin' | 'canh'; noiDung: string } | null>(null);
 
   async function keo() { setDangKeo(true); await taiLai(); setDangKeo(false); }
+
+  function baoMat(l: LuotGui) {
+    Alert.alert('Báo mất xe / Báo sai', `Gửi cảnh báo cho Admin về xe ${hienThiBienSo(l.bienSo)}? Admin sẽ kiểm tra lượt gửi và ảnh đối chứng.`, [
+      { text: 'Huỷ', style: 'cancel' },
+      { text: 'Gửi cảnh báo', style: 'destructive', onPress: () => { void (async () => {
+        setDangBao(l.id);
+        try { await services.congRaVao.baoMatXe(l.id); Alert.alert('Đã gửi', 'Admin đã nhận được cảnh báo về lượt gửi này.'); }
+        catch (e) { Alert.alert('Không gửi được', String((e as Error).message)); }
+        finally { setDangBao(null); }
+      })(); } },
+    ]);
+  }
 
   const choTra = duLieu?.lichSu.filter((l) => l.trangThai === 'CHO_THANH_TOAN') ?? [];
 
@@ -106,6 +121,7 @@ export default function RaVaoScreen() {
                   </View>
                   <View style={kieuChung.dong}><Text style={kieuChung.nhan}>Vào lúc</Text><Text style={kieuChung.giaTri}>{dinhDangNgay(l.thoiGianVao)}</Text></View>
                   <View style={kieuChung.dong}><Text style={kieuChung.nhan}>Ra lúc</Text><Text style={kieuChung.giaTri}>{dinhDangNgay(l.thoiGianRa)}</Text></View>
+                  <Nut kieu="loi" nhan={dangBao === l.id ? 'Đang gửi…' : 'Báo mất xe / Báo sai'} dangGui={dangBao === l.id} onPress={() => baoMat(l)} />
                 </View>
               ))}
             </The>

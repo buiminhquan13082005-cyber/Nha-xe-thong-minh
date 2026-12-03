@@ -44,6 +44,9 @@ public class GoiCho
 
     public const decimal GiaToiDa = 1_000_000_000m;
 
+    /// <summary>Admin ngừng / mở bán. Gói đã mua không bị ảnh hưởng.</summary>
+    public void DoiTrangThaiBan(bool dangBan) => DangBan = dangBan;
+
     /// <summary>Đổi giá: số dương, làm tròn tới nghìn đồng, không quá 1 tỷ. Chỉ ảnh hưởng lần mua sau.</summary>
     public void DoiGia(decimal giaMoi)
     {

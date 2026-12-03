@@ -4,6 +4,8 @@ import type { IHttpClient } from '@/shared/api/httpClient';
 export interface IXeService {
   layDanhSach(): Promise<XeDuocDung[]>;
   them(loaiXeId: number, bienSo: string, chiaSeNhom: boolean): Promise<{ xeId: number }>;
+  doiChiaSe(xeId: number, chiaSeNhom: boolean): Promise<void>;
+  xoaXe(xeId: number): Promise<void>;
   layLichSuGoi(xeId: number): Promise<DangKyCho[]>;
   layPhiQuaHan(xeId: number): Promise<PhiQuaHan | null>;
   traPhiQuaHan(xeId: number): Promise<PhiQuaHan>;
@@ -17,6 +19,8 @@ export interface IXeService {
 export class ApiXeService implements IXeService {
   constructor(private readonly http: IHttpClient) {}
   layDanhSach() { return this.http.get<XeDuocDung[]>('/api/xe'); }
+  doiChiaSe(xeId: number, chiaSeNhom: boolean) { return this.http.put<void>(`/api/xe/${xeId}/chia-se`, { chiaSeNhom }); }
+  xoaXe(xeId: number) { return this.http.del<void>(`/api/xe/${xeId}`); }
   them(loaiXeId: number, bienSo: string, chiaSeNhom: boolean) {
     return this.http.post<{ xeId: number }>('/api/xe', { loaiXeId, bienSo, chiaSeNhom });
   }

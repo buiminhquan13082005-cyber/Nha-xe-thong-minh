@@ -6,8 +6,19 @@ namespace NhaXe.Modules.BaiXe.Contracts;
 /// </summary>
 public interface IBaiXeModule
 {
-    /// <summary>Cập nhật trạng thái một ô. trangThai: TRONG, CO_XE, KHONG_RO. Ô không tồn tại thì báo lỗi KHONG_TIM_THAY_O.</summary>
+    /// <summary>Cập nhật trạng thái một ô (nguồn AI). trangThai: TRONG, CO_XE. Ô không tồn tại thì báo lỗi KHONG_TIM_THAY_O.
+    /// Trạng thái đổi thì phát sự kiện <see cref="TrangThaiODaDoi"/> (TimXe nghe để kết thúc giữ ô).</summary>
     Task CapNhatTrangThaiOAsync(int oId, string trangThai, CancellationToken ct = default);
+
+    /// <summary>Các ô của một khu kèm hàng / cột trên sơ đồ và trạng thái đang lưu (TRONG / CO_XE). Khu không có ô: danh sách rỗng.</summary>
+    Task<IReadOnlyList<OThongTin>> LayOCuaKhuAsync(int khuId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<OThongTin>>(Array.Empty<OThongTin>());
+
+    /// <summary>Một ô. null: không có ô này.</summary>
+    Task<OThongTin?> LayOAsync(int oId, CancellationToken ct = default) => Task.FromResult<OThongTin?>(null);
+
+    /// <summary>Người dùng xác nhận "Tôi đã đỗ ở ô X": ô thành CO_XE với nguồn USER (camera PKLot báo sau sẽ ghi đè).</summary>
+    Task NguoiDungBaoDaDoAsync(int oId, CancellationToken ct = default) => Task.CompletedTask;
 
     /// <summary>Mọi khu, kèm sức chứa và khoảng cách đường đi từ cổng vào (Dijkstra; null khi chưa nối lối đi).</summary>
     Task<IReadOnlyList<KhuThongTin>> LayKhuAsync(CancellationToken ct = default);
@@ -31,6 +42,12 @@ public record KhuThongTin(int Id, string Ten, int LoaiXeId, int SucChua, double?
 public record CameraThongTin(int Id, int KhuId, string Ten, string VaiTro, bool DangBat);
 public record DiemDuong(int NutId, string Ten, double X, double Y);
 public record DuongDiDto(int KhuId, double TongMet, IReadOnlyList<DiemDuong> Diem);
+/// <param name="Hang">Hàng trên sơ đồ từng ô; null: Admin chưa đặt vị trí.</param>
+/// <param name="TrangThai">TRONG hoặc CO_XE (ô chưa ai báo: TRONG).</param>
+public record OThongTin(int Id, int KhuId, string MaO, int? Hang, int? Cot, string TrangThai);
+
+/// <summary>Trạng thái một ô vừa đổi (Admin đặt tay, AI ô trống hoặc người dùng báo). Nguon: ADMIN, AI, USER.</summary>
+public record TrangThaiODaDoi(int OId, int KhuId, string TrangThai, string Nguon, DateTime Luc) : NhaXe.SharedKernel.ISuKien;
 
 /// <summary>Các trạng thái ô (khớp CHECK CK_tto_trang_thai trong nha-xe.sql).</summary>
 public static class VaiTroCameraCongKhai
@@ -48,5 +65,11 @@ public static class TrangThaiOCongKhai
 {
     public const string Trong = "TRONG";
     public const string CoXe = "CO_XE";
-    public const string KhongRo = "KHONG_RO";
+}
+
+public static class NguonTrangThaiCongKhai
+{
+    public const string Admin = "ADMIN";
+    public const string Ai = "AI";
+    public const string NguoiDung = "USER";
 }

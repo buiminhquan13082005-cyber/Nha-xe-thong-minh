@@ -23,7 +23,9 @@ public class TaiKhoanDbContext : DbContext
             e.Property(x => x.HoTen).HasColumnName("ho_ten");
             e.Property(x => x.Sdt).HasColumnName("sdt");
             e.Property(x => x.Email).HasColumnName("email");
-            e.Property(x => x.MatKhauHash).HasColumnName("mat_khau_hash");
+            // BCrypt hash hiện tại dài 60 ký tự; giới hạn theo cột VARCHAR(255) trong SQL.
+            // Không bao giờ map/lưu mật khẩu gốc vào entity.
+            e.Property(x => x.MatKhauHash).HasColumnName("mat_khau_hash").HasMaxLength(255).IsUnicode(false);
             e.Property(x => x.VaiTro).HasColumnName("vai_tro");
             e.Property(x => x.TrangThai).HasColumnName("trang_thai");
             e.Property(x => x.PhienHienTai).HasColumnName("phien_hien_tai");
@@ -33,7 +35,7 @@ public class TaiKhoanDbContext : DbContext
             e.Property(x => x.MaKhoiPhucHash).HasColumnName("ma_khoi_phuc_hash");
             e.Property(x => x.MaKhoiPhucHetHanLuc).HasColumnName("ma_khoi_phuc_het_han_luc");
             e.Property(x => x.GuiMaKhoiPhucLuc).HasColumnName("gui_ma_khoi_phuc_luc");
-            e.Property(x => x.SoLanSaiMaKhoiPhuc).HasColumnName("so_lan_sai_ma_khoi_phuc"); // V018
+            e.Property(x => x.SoLanSaiMaKhoiPhuc).HasColumnName("so_lan_sai_ma_khoi_phuc"); // V021
             e.Property(x => x.SoLanSai).HasColumnName("so_lan_sai");
             e.Property(x => x.KhoaDangNhapDen).HasColumnName("khoa_dang_nhap_den");
             e.Property(x => x.PhienBan).HasColumnName("phien_ban").IsRowVersion();

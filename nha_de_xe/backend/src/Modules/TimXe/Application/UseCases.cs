@@ -53,7 +53,7 @@ public class TinhChoKhu(IBaiXeModule baiXe, ICongRaVaoModule cong, ITimXeReposit
 /// Nghe XeDaRa: suất còn giữ thì huỷ.
 /// </summary>
 public class NgheCongTimXe(IGoiChoModule goiCho, TinhChoKhu tinhCho, ITimXeRepository repo, ICauHinhTimXe cauHinh,
-                           IThongBaoModule thongBao, IClock clock, ILogger<NgheCongTimXe>? log = null)
+                           IThongBaoModule thongBao, IClock clock, ILogger<NgheCongTimXe>? log = null, IGiuORepository? giuO = null)
     : INghe<XeDaVao>, INghe<XeDaRa>
 {
     public async Task XuLyAsync(XeDaVao e, CancellationToken ct)
@@ -95,9 +95,11 @@ public class NgheCongTimXe(IGoiChoModule goiCho, TinhChoKhu tinhCho, ITimXeRepos
     public async Task XuLyAsync(XeDaRa e, CancellationToken ct)
     {
         var g = await repo.TimGiuDangGiuAsync(e.LuotGuiId, ct);
-        if (g is null) return;
-        g.Huy(e.Luc);
-        await repo.LuuAsync(ct);
+        g?.Huy(e.Luc);
+        // ô tô: ô đang giữ (sơ đồ từng ô) cũng được trả
+        var o = giuO is null ? null : await giuO.TimDangGiuCuaLuotAsync(e.LuotGuiId, ct);
+        o?.Huy(e.Luc);
+        if (g is not null || o is not null) await repo.LuuAsync(ct);
     }
 }
 
@@ -141,7 +143,7 @@ public static class KetQuaCamera
 /// </summary>
 public class XuLyCameraKhuUseCase(IBaiXeModule baiXe, ICongRaVaoModule cong, IGoiChoModule goiCho, IAiBienSoModule ai,
                                   ITimXeRepository repo, ICauHinhTimXe cauHinh, IThongBaoModule thongBao, IClock clock,
-                                  TinhChoKhu? tinhCho = null, ILogger<XuLyCameraKhuUseCase>? log = null)
+                                  TinhChoKhu? tinhCho = null, ILogger<XuLyCameraKhuUseCase>? log = null, GiuOChoXe? giuO = null)
 {
     /// <summary>Số liệu chỗ của khu để kiểm tra "khu đầy" trước khi +1 (luôn có, kể cả khi test không truyền tinhCho).</summary>
     private readonly TinhChoKhu _tinh = tinhCho ?? new TinhChoKhu(baiXe, cong, repo);
@@ -242,8 +244,19 @@ public class XuLyCameraKhuUseCase(IBaiXeModule baiXe, ICongRaVaoModule cong, IGo
                 : diSai ? $"Xe {tt.BienSo}: bạn đã đỗ tại {tenKhu} (khác khu được chỉ định {tenDich}). Không sao, hệ thống ghi theo camera."
                 : $"Đã đến bãi đỗ thành công: xe {tt.BienSo} đang đỗ tại {tenKhu} (vào lúc {bayGio:HH:mm}).";
             await Bao(goiCho.LayNguoiDungXeAsync(luot.XeId, ct), noiDung, new DichThongBao(HanhDongThongBao.XemViTri, luot.XeId), ct);
+            // Ô tô vào khu ô tô đã chia ô: giữ một ô trống gần lối vào nhất (sơ đồ từng ô hiện "Đang đỗ")
+            if (giuO is not null && tt.LoaiXe == LoaiXeMa.OTo && khu is not null && khu.LoaiXeId == tt.LoaiXeId)
+            {
+                try { await giuO.ThucHienAsync(luot.LuotGuiId, luot.XeId, tt.BienSo, cam.KhuId, tenKhu, bayGio, ct); }
+                catch (Exception e) when (e is not OperationCanceledException) { log?.LogWarning(e, "Giữ ô cho xe {Bien} lỗi", tt.BienSo); }
+            }
         }
-        else if (await baiXe.TimDuongRaAsync(cam.KhuId, ct) is not null)
+        if (huong == HuongDi.Ra && giuO is not null)
+        {
+            try { await giuO.HuyCuaLuotAsync(luot.LuotGuiId, bayGio, ct); }
+            catch (Exception e) when (e is not OperationCanceledException) { log?.LogWarning(e, "Huỷ giữ ô lỗi"); }
+        }
+        if (huong == HuongDi.Ra && await baiXe.TimDuongRaAsync(cam.KhuId, ct) is not null)
         {
             // Xe vừa ra khỏi khu: chỉ đường ra Cổng ra Y (app tự mở màn đường ra khi thấy GET dieu-huong/cua-toi/ra có dữ liệu)
             await Bao(goiCho.LayNguoiDungXeAsync(luot.XeId, ct), $"Xe {tt.BienSo} vừa ra khỏi {tenKhu}. Xem đường tới Cổng ra Y.",
@@ -466,10 +479,12 @@ public class AdminGanKhuUseCase(ICongRaVaoModule cong, IBaiXeModule baiXe, ITimX
 /// báo người dùng "Chưa xác nhận được vị trí xe". Đổi trạng thái bằng MỘT câu UPDATE nên 2 bản API không báo trùng.
 /// </summary>
 public class HetHanGiuChoUseCase(ITimXeRepository repo, IClock clock, ICongRaVaoModule? cong = null, IGoiChoModule? goiCho = null,
-                                 IThongBaoModule? thongBao = null, IBaiXeModule? baiXe = null)
+                                 IThongBaoModule? thongBao = null, IBaiXeModule? baiXe = null, IGiuORepository? giuO = null)
 {
     public async Task<int> ThucHienAsync(CancellationToken ct = default)
     {
+        // Ô giữ quá giờ (sơ đồ từng ô): trả ô, không báo riêng (thông báo hết giữ khu bên dưới đã đủ, sơ đồ tự đổi màu)
+        if (giuO is not null) await giuO.KetThucQuaHanAsync(clock.BayGio, ct);
         var ds = await repo.KetThucQuaHanAsync(clock.BayGio, ct);
         if (ds.Count == 0 || cong is null || goiCho is null || thongBao is null) return ds.Count;
         var luot = (await cong.LayLuotGuiDangMoAsync(ct)).ToDictionary(l => l.LuotGuiId);

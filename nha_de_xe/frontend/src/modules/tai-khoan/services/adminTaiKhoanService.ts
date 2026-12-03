@@ -10,6 +10,7 @@ export interface IAdminTaiKhoanService {
   layDanhSach(tuKhoa?: string, trangThai?: string): Promise<TaiKhoanAdmin[]>;
   khoa(id: number): Promise<void>;
   moKhoa(id: number): Promise<void>;
+  sua(id: number, duLieu: { hoTen: string; sdt: string; email: string }): Promise<void>;
 }
 
 export class ApiAdminTaiKhoanService implements IAdminTaiKhoanService {
@@ -23,4 +24,5 @@ export class ApiAdminTaiKhoanService implements IAdminTaiKhoanService {
   }
   khoa(id: number) { return this.http.put<void>(`/api/admin/tai-khoan/${id}/khoa`); }
   moKhoa(id: number) { return this.http.put<void>(`/api/admin/tai-khoan/${id}/mo-khoa`); }
+  sua(id: number, duLieu: { hoTen: string; sdt: string; email: string }) { return this.http.put<void>(`/api/admin/tai-khoan/${id}`, duLieu); }
 }

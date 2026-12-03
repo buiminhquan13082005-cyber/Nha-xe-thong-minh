@@ -42,8 +42,8 @@ public class XeQuery : IXeQuery
                                            WHERE m.xe_id = x.id AND m.trang_thai <> 'HUY' AND m.mua_luc > d.huy_luc)
                          ORDER BY d.huy_luc DESC) bh
             -- xe của mình + xe bật chia sẻ của người cùng nhóm (quy tắc như Xe.DuocDungBoi)
-            WHERE x.tai_khoan_id = {taiKhoanId}
-               OR (x.chia_se_nhom = 1 AND x.tai_khoan_id IN (SELECT CAST(value AS INT) FROM STRING_SPLIT({nhom}, ',')))
+            WHERE x.da_xoa = 0 AND (x.tai_khoan_id = {taiKhoanId}
+               OR (x.chia_se_nhom = 1 AND x.tai_khoan_id IN (SELECT CAST(value AS INT) FROM STRING_SPLIT({nhom}, ','))))
             """).ToListAsync(ct);
         return ds.OrderByDescending(x => x.LaChuXe).ThenBy(x => x.XeId).ToList();
     }
@@ -73,7 +73,7 @@ public class XeQuery : IXeQuery
             SELECT COUNT(*) AS Value
             FROM dbo.xe x
             OUTER APPLY (SELECT MAX(d.ngay_ket_thuc) AS het_han FROM dbo.dang_ky_cho d WHERE d.xe_id = x.id AND d.trang_thai <> 'HUY') hh
-            WHERE x.trang_thai_duyet = 'DA_DUYET' AND x.bien_so LIKE '%' + {q} + '%'
+            WHERE x.da_xoa = 0 AND x.trang_thai_duyet = 'DA_DUYET' AND x.bien_so LIKE '%' + {q} + '%'
               AND ({loc} = 'TAT_CA'
                    OR ({loc} = 'TRONG_BAI' AND EXISTS (SELECT 1 FROM dbo.xe_trong_bai t WHERE t.xe_id = x.id))
                    OR ({loc} = 'CON_HAN' AND hh.het_han > DATEADD(HOUR, 72, SYSDATETIME()))
@@ -93,7 +93,7 @@ public class XeQuery : IXeQuery
                              WHEN hh.het_han > SYSDATETIME() THEN 'SAP_HET' ELSE 'CHUA_CO' END AS VARCHAR(10)) AS TrangThaiGoi
             FROM dbo.xe x
             OUTER APPLY (SELECT MAX(d.ngay_ket_thuc) AS het_han FROM dbo.dang_ky_cho d WHERE d.xe_id = x.id AND d.trang_thai <> 'HUY') hh
-            WHERE x.trang_thai_duyet = 'DA_DUYET' AND x.bien_so LIKE '%' + {q} + '%'
+            WHERE x.da_xoa = 0 AND x.trang_thai_duyet = 'DA_DUYET' AND x.bien_so LIKE '%' + {q} + '%'
               AND ({loc} = 'TAT_CA'
                    OR ({loc} = 'TRONG_BAI' AND EXISTS (SELECT 1 FROM dbo.xe_trong_bai t WHERE t.xe_id = x.id))
                    OR ({loc} = 'CON_HAN' AND hh.het_han > DATEADD(HOUR, 72, SYSDATETIME()))
@@ -113,13 +113,13 @@ public class XeQuery : IXeQuery
                    (SELECT MAX(d.ngay_ket_thuc) FROM dbo.dang_ky_cho d WHERE d.xe_id = x.id AND d.trang_thai <> 'HUY') AS HetHanLuc,
                    CAST(0 AS BIT) AS DangTrongBai, CAST(NULL AS NVARCHAR(50)) AS TenGoiHienTai, CAST('CHUA_CO' AS VARCHAR(10)) AS TrangThaiGoi
             FROM dbo.xe x
-            WHERE x.trang_thai_duyet = 'DA_DUYET'
+            WHERE x.da_xoa = 0 AND x.trang_thai_duyet = 'DA_DUYET'
             """).ToListAsync(ct);
         return ds.OrderBy(x => x.XeId).ToList();
     }
 
     public Task<int> DemChoDuyetAsync(CancellationToken ct) =>
-        _db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM dbo.xe WHERE trang_thai_duyet = 'CHO_DUYET'").SingleAsync(ct);
+        _db.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM dbo.xe WHERE trang_thai_duyet = 'CHO_DUYET' AND da_xoa = 0").SingleAsync(ct);
 
     /// <summary>Cho module khác (qua IGoiChoModule): biển số, loại xe, chủ, hạn gói. Nợ quá hạn ghép ở GoiChoModule.</summary>
     public async Task<IReadOnlyList<TinhTrangXeRow>> LayTinhTrangXeAsync(IReadOnlyCollection<int> xeIds, CancellationToken ct)
@@ -131,6 +131,7 @@ public class XeQuery : IXeQuery
             FROM dbo.xe x
             JOIN dbo.loai_xe lx ON lx.id = x.loai_xe_id
             JOIN STRING_SPLIT({ds}, ',') s ON CAST(s.value AS INT) = x.id
+            WHERE x.da_xoa = 0
             """).ToListAsync(ct);
     }
 
@@ -145,7 +146,7 @@ public class XeQuery : IXeQuery
                    (SELECT MAX(d.ngay_ket_thuc) FROM dbo.dang_ky_cho d WHERE d.xe_id = x.id AND d.trang_thai <> 'HUY') AS HetHanLuc
             FROM dbo.xe x
             JOIN dbo.loai_xe lx ON lx.id = x.loai_xe_id
-            WHERE x.bien_so = {bienSoChuan}
+            WHERE x.da_xoa = 0 AND x.bien_so = {bienSoChuan}
             """).ToListAsync(ct)).FirstOrDefault();
 
     public async Task<IReadOnlyList<ChoConBanDto>> LayChoConBanAsync(CancellationToken ct) =>

@@ -12,12 +12,21 @@ public class XeRepository : IXeRepository
 
     public Task<Xe?> TimAsync(int xeId, CancellationToken ct) => _db.Xes.FirstOrDefaultAsync(x => x.Id == xeId, ct);
     public Task<bool> TonTaiBienSoAsync(string bienSo, CancellationToken ct) => _db.Xes.AnyAsync(x => x.BienSo == bienSo, ct);
+    public async Task<bool> CoGoiConHanAsync(int xeId, DateTime luc, CancellationToken ct)
+    {
+        var co = await _db.Database.SqlQuery<int>($"""
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.dang_ky_cho
+                WHERE xe_id = {xeId} AND trang_thai = 'CON_HAN' AND ngay_ket_thuc > {luc})
+            THEN 1 ELSE 0 END AS Value
+            """).SingleAsync(ct);
+        return co != 0;
+    }
 
     public async Task<IReadOnlyList<Xe>> LayChoDuyetAsync(CancellationToken ct) =>
-        await _db.Xes.AsNoTracking().Where(x => x.TrangThaiDuyet == TrangThaiDuyet.ChoDuyet).OrderBy(x => x.TaoLuc).ToListAsync(ct);
+        await _db.Xes.AsNoTracking().Where(x => x.TrangThaiDuyet == TrangThaiDuyet.ChoDuyet && !x.DaXoa).OrderBy(x => x.TaoLuc).ToListAsync(ct);
 
     public Task<int> DemChoDuyetCuaAsync(int taiKhoanId, CancellationToken ct) =>
-        _db.Xes.CountAsync(x => x.ChuXeId == taiKhoanId && x.TrangThaiDuyet == TrangThaiDuyet.ChoDuyet, ct);
+        _db.Xes.CountAsync(x => x.ChuXeId == taiKhoanId && x.TrangThaiDuyet == TrangThaiDuyet.ChoDuyet && !x.DaXoa, ct);
 
     public void Them(Xe xe) => _db.Xes.Add(xe);
     public Task LuuAsync(CancellationToken ct) => _db.SaveChangesAsync(ct);
@@ -61,6 +70,7 @@ public class GoiChoRepository : IGoiChoRepository
     public Task<bool> TonTaiLoaiXeAsync(int loaiXeId, CancellationToken ct) => _db.LoaiXes.AnyAsync(l => l.Id == loaiXeId, ct);
     public Task<string?> LayMaLoaiXeAsync(int loaiXeId, CancellationToken ct) =>
         _db.LoaiXes.Where(l => l.Id == loaiXeId).Select(l => (string?)l.Ten).FirstOrDefaultAsync(ct);
+
 }
 
 /// <summary>Đọc bảng cau_hinh; thiếu dòng hoặc sai định dạng thì dùng giá trị mặc định.</summary>

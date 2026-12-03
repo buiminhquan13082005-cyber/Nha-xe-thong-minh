@@ -9,6 +9,7 @@ namespace NhaXe.Api.Modules.GoiCho;
 
 public record DoiSucChuaYeuCau(int SucChua);
 public record DoiGiaYeuCau(decimal Gia);
+public record DoiTrangThaiBanYeuCau(bool DangBan);
 public record AdminHuyGoiYeuCau(string? LyDo, string? ChinhSach);
 
 /// <summary>Admin của module GoiCho: bảng giá, đổi giá, sức chứa, lịch sử gói, huỷ gói có lý do.</summary>
@@ -29,6 +30,12 @@ public class AdminGoiChoController : ControllerBase
     [HttpPut("goi-cho/{goiId:int}/gia")]
     public Task<GoiAdminDto> DoiGia(int goiId, [FromBody] DoiGiaYeuCau yc, [FromServices] DoiGiaGoiUseCase uc, CancellationToken ct) =>
         uc.ThucHienAsync(goiId, yc.Gia, ct);
+
+    /// <summary>Bật / ngừng bán một gói. Gói đã mua vẫn được sử dụng như bình thường.</summary>
+    [HttpPut("goi-cho/{goiId:int}/dang-ban")]
+    public Task<GoiAdminDto> DoiTrangThaiBan(int goiId, [FromBody] DoiTrangThaiBanYeuCau yc,
+        [FromServices] DoiTrangThaiBanGoiUseCase uc, CancellationToken ct) =>
+        uc.ThucHienAsync(goiId, yc.DangBan, ct);
 
     [HttpPut("loai-xe/{loaiXeId:int}/suc-chua")]
     public Task<SucChuaLoaiXe> DoiSucChua(int loaiXeId, [FromBody] DoiSucChuaYeuCau yc, [FromServices] DoiSucChuaUseCase uc, CancellationToken ct) =>

@@ -27,6 +27,8 @@ public interface IBaiXeRepository
 
     Task<ODo?> TimOAsync(int id, CancellationToken ct);
     Task<bool> TrungMaOAsync(string maO, int? truId, CancellationToken ct);
+    /// <summary>Đã có ô khác cùng khu ở (hàng, cột) này chưa.</summary>
+    Task<bool> TrungViTriOAsync(int khuId, int hang, int cot, int? truId, CancellationToken ct);
     void Them(ODo o);
     void Xoa(ODo o);
 

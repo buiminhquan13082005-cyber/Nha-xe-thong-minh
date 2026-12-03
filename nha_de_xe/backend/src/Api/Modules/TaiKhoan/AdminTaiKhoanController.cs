@@ -16,6 +16,10 @@ public class AdminTaiKhoanController : ControllerBase
     public Task<IReadOnlyList<TaiKhoanAdminDto>> DanhSach([FromQuery] string? tuKhoa, [FromQuery] string? trangThai,
         [FromServices] DanhSachTaiKhoanUseCase uc, CancellationToken ct) => uc.ThucHienAsync(tuKhoa, trangThai, ct);
 
+    [HttpPut("{id:int}")]
+    public Task<TaiKhoanAdminDto> Sua(int id, [FromBody] SuaTaiKhoanAdminLenh lenh,
+        [FromServices] SuaTaiKhoanAdminUseCase uc, CancellationToken ct) => uc.ThucHienAsync(id, lenh, ct);
+
     [HttpPut("{id:int}/khoa")]
     public async Task<IActionResult> Khoa(int id, [FromServices] KhoaTaiKhoanUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(User.TaiKhoanId(), id, true, ct); return NoContent(); }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { SoChay } from '@/shared/ui/SoChay';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
@@ -84,7 +85,11 @@ export function SoDoChoTrongPage() {
         {chon
           ? <TheKhu khu={chon} cheDo={laAdmin ? 'admin' : 'xem'} dangHienDuong={duong?.denKhuId === chon.id}
                     onXemDuong={() => void xemDuong(chon.id)} onAnDuong={() => setDuong(null)} onDong={() => setChonId(null)} />
-          : <p className="mo">{laAdmin ? 'Chạm vào chấm khu để xem số liệu.' : 'Chạm vào chấm khu (R, S, Hầm cho xe máy; A–Q cho ô tô) để xem chỗ trống và đường đi từ Cổng vào X.'}</p>}
+          : null}
+        {chon?.loaiXeId === LOAI_O_TO && (
+          <Link className="nut nut-nho the-khu-nut" to={`${laAdmin ? '/admin' : ''}/so-do/khu/${chon.id}`}>Xem từng ô của {chon.ten}</Link>
+        )}
+        {!chon && <p className="mo">{laAdmin ? 'Chạm vào chấm khu để xem số liệu.' : 'Chạm vào chấm khu (R, S, Hầm cho xe máy; A–Q cho ô tô) để xem chỗ trống và đường đi từ Cổng vào X.'}</p>}
         {loiDuong && <ThongBao loai="loi">{loiDuong}</ThongBao>}
         {duong && !chon && (
           <button className="nut nut-phu nut-nho" onClick={() => setDuong(null)}>Ẩn đường</button>

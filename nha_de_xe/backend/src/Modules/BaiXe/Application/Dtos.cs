@@ -49,7 +49,7 @@ public class XeTrongBaiDto
     public string TinhTrangGoi { get; set; } = "";
 }
 
-public record ODoDto(int Id, string MaO, XeTrongBaiDto? Xe, string TrangThai = "KHONG_RO");
+public record ODoDto(int Id, string MaO, XeTrongBaiDto? Xe, string TrangThai = "TRONG");
 
 public record KhuDto(int Id, string Ten, int LoaiXeId, string LoaiXe, int SoO, int SoOTrong, int SoXe,
                      IReadOnlyList<ODoDto> O, IReadOnlyList<XeTrongBaiDto> XeChuaRoO);
@@ -61,17 +61,20 @@ public record SoDoBaiDto(DateTime CapNhatLuc, IReadOnlyList<SucChuaBaiDto> SucCh
 
 public record LoaiXeDto(int Id, string Ten);
 public record KhuQuanLyDto(int Id, string Ten, int LoaiXeId, int SoO, int SoCamera, int SucChua = 0, string? MaSoDo = null, bool DangDung = true);
-public record OQuanLyDto(int Id, int KhuId, string MaO, string MaQr, int? CameraId, string TrangThai, string? Nguon, DateTime? CapNhatLuc);
+/// <param name="Hang">Hàng / cột trên sơ đồ từng ô (null: chưa đặt).</param>
+public record OQuanLyDto(int Id, int KhuId, string MaO, string MaQr, int? CameraId, string TrangThai, string? Nguon, DateTime? CapNhatLuc,
+                         int? Hang = null, int? Cot = null);
 public record CameraDto(int Id, int KhuId, string Ten, string NguonAnh, bool DangBat, string VaiTro = "GIAM_SAT");
 public record CauHinhBaiDto(IReadOnlyList<LoaiXeDto> LoaiXe, IReadOnlyList<KhuQuanLyDto> Khu, IReadOnlyList<OQuanLyDto> O,
                             IReadOnlyList<CameraDto> Camera);
 
 /// <param name="DangDung">null: giữ nguyên. false: tạm tắt khu (không chỉ dẫn xe vào, không hiện cho người dùng).</param>
 public record KhuLenh(string? Ten, int LoaiXeId, int? SucChua = null, bool? DangDung = null);
-public record OLenh(int KhuId, string? MaO, int? CameraId);
+/// <param name="Hang">Hàng / cột trên sơ đồ từng ô. Bỏ trống cả hai: ô chưa có vị trí (sơ đồ tự xếp cuối).</param>
+public record OLenh(int KhuId, string? MaO, int? CameraId, int? Hang = null, int? Cot = null);
 public record CameraLenh(int KhuId, string? Ten, string? NguonAnh, bool DangBat, string? VaiTro = null);
 public record TrangThaiOLenh(string? TrangThai);
 
 public record OChoTrongDto(int Id, string MaO, string TrangThai);
-public record KhuChoTrongDto(int Id, string Ten, int LoaiXeId, int SoO, int SoTrong, int SoCoXe, int SoKhongRo, IReadOnlyList<OChoTrongDto> O);
+public record KhuChoTrongDto(int Id, string Ten, int LoaiXeId, int SoO, int SoTrong, int SoCoXe, IReadOnlyList<OChoTrongDto> O);
 public record ChoTrongDto(DateTime CapNhatLuc, IReadOnlyList<KhuChoTrongDto> Khu);

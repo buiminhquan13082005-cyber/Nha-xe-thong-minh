@@ -2,6 +2,7 @@
 export { TimXePage } from './pages/TimXePage';
 export { AdminCameraKhuPage } from './pages/AdminCameraKhuPage';
 export { SoDoChoTrongPage } from './pages/SoDoChoTrongPage';
+export { SoDoOKhuPage } from './pages/SoDoOKhuPage';
 export { MucChoKhu } from './components/MucChoKhu';
 export { khuOToTrenSoDo, khuXeMayTrenSoDo } from './soDoBai';
 export { DieuHuongToanCuc } from './components/DieuHuongToanCuc';

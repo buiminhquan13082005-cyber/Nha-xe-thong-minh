@@ -12,6 +12,7 @@ describe('duongDanCho: có hanhDong (thông báo mới)', () => {
     ['DUONG_RA', 123, '/tim-xe?duongRa=123'],
     ['XEM_VI_TRI', 45, '/tim-xe?xe=45'],
     ['XEM_SO_DO', null, '/so-do'],
+    ['XEM_O_KHU', 7, '/so-do/khu/7'],
     ['MUA_GOI', 45, '/mua-goi?xe=45'],
     ['GUI_LAI_GIAY', 45, '/xe?xe=45'],
     ['XEM_XE', 45, '/xe?xe=45'],

@@ -9,6 +9,7 @@ import { ApiGoiChoService, type IGoiChoService } from '@/modules/goi-cho/service
 import { ApiCongRaVaoService, type ICongRaVaoService } from '@/modules/cong-ra-vao/services/congRaVaoService';
 import { ApiTimXeService, type ITimXeService } from '@/modules/tim-xe/services/timXeService';
 import { ApiDieuHuongService, type IDieuHuongService } from '@/modules/tim-xe/services/dieuHuongService';
+import { ApiSoDoOService, type ISoDoOService } from '@/modules/tim-xe/services/soDoOService';
 import { ApiThongBaoService, type IThongBaoService } from '@/modules/thong-bao/services/thongBaoService';
 import { SignalRKenh, type IKenhThoiGianThuc } from '@/shared/realtime/thoiGianThuc';
 
@@ -31,6 +32,8 @@ export interface Services {
   timXe: ITimXeService;
   /** Điều hướng trong bãi: phiên dẫn đường, đổi khu đích, đường đi từ cổng. */
   dieuHuong: IDieuHuongService;
+  /** Sơ đồ từng ô khu ô tô: lưới ô, "Tôi đã đỗ ở ô X". */
+  soDoO: ISoDoOService;
   // module ThongBao
   thongBao: IThongBaoService;
   /** Kênh SignalR: thông báo tới ngay, màn hình tải lại sớm hơn chu kỳ. */
@@ -50,6 +53,7 @@ export function taoServices(): Services {
     congRaVao: new ApiCongRaVaoService(http),
     timXe: new ApiTimXeService(http),
     dieuHuong: new ApiDieuHuongService(http),
+    soDoO: new ApiSoDoOService(http),
     thongBao: new ApiThongBaoService(http),
     thoiGianThuc: new SignalRKenh(API_URL ?? ''),
   };

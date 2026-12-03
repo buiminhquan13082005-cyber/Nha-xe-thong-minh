@@ -41,6 +41,8 @@ public static class HanhDongThongBao
     public const string XemViTri = "XEM_VI_TRI";
     /// <summary>Sơ đồ chỗ trống (bãi hết chỗ, khu đầy mà không có chỉ dẫn).</summary>
     public const string XemSoDo = "XEM_SO_DO";
+    /// <summary>khu_vuc_id: sơ đồ từng ô của khu ô tô (ô được giữ cho xe, xe đã đỗ ô nào).</summary>
+    public const string XemOKhu = "XEM_O_KHU";
     /// <summary>xe_id: mua / gia hạn gói, chọn sẵn xe.</summary>
     public const string MuaGoi = "MUA_GOI";
     /// <summary>xe_id: xe bị từ chối, tải lại ảnh giấy đăng ký.</summary>
@@ -70,7 +72,7 @@ public static class HanhDongThongBao
 
     public static readonly IReadOnlyCollection<string> TatCa = new[]
     {
-        XacNhanRa, XemLuot, TraPhi, DanDuong, DuongRa, XemViTri, XemSoDo, MuaGoi, GuiLaiGiay, XemXe, XemNhom, DoiMatKhau,
+        XacNhanRa, XemLuot, TraPhi, DanDuong, DuongRa, XemViTri, XemSoDo, XemOKhu, MuaGoi, GuiLaiGiay, XemXe, XemNhom, DoiMatKhau,
         DuyetXe, XemXeAdmin, XuLyCongRa, XemCongVao, XemDiSaiKhu, XemSoXeKhu, XemCameraKhu,
     };
 }

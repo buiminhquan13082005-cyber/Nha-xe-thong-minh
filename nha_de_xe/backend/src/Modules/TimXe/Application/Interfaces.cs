@@ -56,3 +56,20 @@ public static class KhoaCauHinh
     public const string PhanTramSapDay = "phan_tram_sap_day";
     public const string PhutChuaDinhVi = "phut_chua_dinh_vi";
 }
+
+/// <summary>
+/// Bảng giu_o (V018): giữ từng ô cho ô tô. Tách khỏi ITimXeRepository cho gọn; cài đặt dùng chung TimXeDbContext,
+/// nên LuuAsync của một trong hai lưu cả hai (một transaction).
+/// </summary>
+public interface IGiuORepository
+{
+    Task<GiuO?> TimDangGiuCuaLuotAsync(int luotGuiId, CancellationToken ct);
+    /// <summary>Mọi lần giữ DANG_GIU của khu (kể cả đã quá giờ mà tác vụ nền chưa đổi, để không giữ trùng ô).</summary>
+    Task<IReadOnlyList<GiuO>> LayDangGiuCuaKhuAsync(int khuId, CancellationToken ct);
+    /// <summary>Lần giữ gần nhất của từng lượt gửi (để biết xe của mình đang ở ô nào).</summary>
+    Task<IReadOnlyDictionary<int, GiuO>> LayGanNhatAsync(IReadOnlyCollection<int> luotGuiIds, CancellationToken ct);
+    /// <summary>Đổi mọi lần giữ DANG_GIU đã quá giờ thành HET_HAN bằng một câu UPDATE ... OUTPUT.</summary>
+    Task<IReadOnlyList<GiuO>> KetThucQuaHanAsync(DateTime bayGio, CancellationToken ct);
+    void Them(GiuO g);
+    Task LuuAsync(CancellationToken ct);
+}

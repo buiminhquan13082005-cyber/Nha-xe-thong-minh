@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { taoServices, type Services } from '@/container';
 import { chiNhanNguoiDung } from '@/modules/tai-khoan/kiemTraVaiTro';
 import type { PhienDangNhap } from '@/modules/tai-khoan/models';
+import { layMaDay, ngheDoiMaDay } from '@/shared/push/thongBaoDay';
 
 interface AuthState {
   services: Services;
@@ -52,11 +53,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => services.thoiGianThuc.ngat();
   }, [services, token]);
 
+  // Thông báo đẩy: có phiên thì gửi mã đẩy của máy cho server. Vừa đăng nhập (vuaDangNhap) thì được bật hộp thoại xin quyền;
+  // mở lại app với phiên cũ thì chỉ lấy mã nếu đã có quyền. Lỗi gì cũng bỏ qua: thiếu đẩy không được làm hỏng app.
+  const vuaDangNhap = useRef(false);
+  useEffect(() => {
+    if (!token) return;
+    let conMo = true;
+    let daGui: string | null | undefined;
+    const dongBo = async (hoiQuyen: boolean) => {
+      const ma = await layMaDay(hoiQuyen);
+      if (!conMo || ma === daGui) return;
+      try { await services.auth.capNhatMaDay(ma); daGui = ma; } catch { /* mất mạng: lần mở app sau gửi lại */ }
+    };
+    void dongBo(vuaDangNhap.current);
+    vuaDangNhap.current = false;
+    const huy = ngheDoiMaDay(() => void dongBo(false));
+    return () => { conMo = false; huy(); };
+  }, [services, token]);
+
   const value = useMemo<AuthState>(() => ({
     services, dangNap, phien, thongBaoPhien, trangSauDangNhap,
     dangNhap: async (sdt, matKhau, trangSau = '/') => {
       const p = chiNhanNguoiDung(await services.auth.dangNhap(sdt, matKhau));
       setTrangSauDangNhap(trangSau); // đặt trước khi có phiên: cùng lượt render với phien mới
+      vuaDangNhap.current = true;    // phiên mới do người dùng vừa bấm đăng nhập: được hỏi quyền thông báo
       await services.phien.luu(p);
       return p;
     },

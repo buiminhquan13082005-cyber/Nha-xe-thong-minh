@@ -28,7 +28,7 @@ public static class ThongTinDangKy
         return value;
     }
 
-    public static (string HoTen, string Sdt, string Email) ChuanHoa(string? hoTen, string? sdt, string? email, string? matKhau)
+    public static (string HoTen, string Sdt, string Email) ChuanHoaThongTin(string? hoTen, string? sdt, string? email)
     {
         var ten = hoTen?.Trim() ?? "";
         if (ten.Length is < 2 or > 100)
@@ -36,8 +36,13 @@ public static class ThongTinDangKy
         var mail = email?.Trim().ToLowerInvariant() ?? "";
         if (mail.Length > 255 || !MailAddress.TryCreate(mail, out var addr) || addr.Address != mail || !mail.Contains('.'))
             throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "EMAIL_SAI", "Nhập địa chỉ email hợp lệ để khôi phục mật khẩu.");
-        KiemTraMatKhau(matKhau);
         return (ten, ChuanHoaSdt(sdt), mail);
+    }
+
+    public static (string HoTen, string Sdt, string Email) ChuanHoa(string? hoTen, string? sdt, string? email, string? matKhau)
+    {
+        KiemTraMatKhau(matKhau);
+        return ChuanHoaThongTin(hoTen, sdt, email);
     }
 
     public static void KiemTraMatKhau(string? matKhau)

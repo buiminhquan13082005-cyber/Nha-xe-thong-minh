@@ -12,6 +12,7 @@ describe('duongDanCho: có hanhDong (thông báo mới)', () => {
     ['DUONG_RA', 123, '/tim-xe?duongRa=123'],
     ['XEM_VI_TRI', 45, '/tim-xe?xe=45'],
     ['XEM_SO_DO', null, '/so-do'],
+    ['XEM_O_KHU', 5, '/o-khu/5'],
     ['MUA_GOI', 45, '/mua-goi/45'],
     ['GUI_LAI_GIAY', 45, '/xe?xe=45'],
     ['XEM_XE', 45, '/xe?xe=45'],
@@ -30,6 +31,7 @@ describe('duongDanCho: có hanhDong (thông báo mới)', () => {
     expect(duongDanCho(tb({ hanhDong: 'XAC_NHAN_RA' }))).toBe('/ra-vao');
     expect(duongDanCho(tb({ hanhDong: 'MUA_GOI' }))).toBe('/mua-goi/0');
     expect(duongDanCho(tb({ hanhDong: 'TRA_PHI' }))).toBe('/ra-vao');
+    expect(duongDanCho(tb({ hanhDong: 'XEM_O_KHU' }))).toBe('/so-do');
   });
 
   it('hành động của Admin hoặc hành động lạ → null (app chỉ dành cho người dùng)', () => {

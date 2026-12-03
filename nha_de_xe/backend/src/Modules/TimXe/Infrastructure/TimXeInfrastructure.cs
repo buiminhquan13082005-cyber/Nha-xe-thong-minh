@@ -8,12 +8,13 @@ using NhaXe.Modules.TimXe.Domain;
 
 namespace NhaXe.Modules.TimXe.Infrastructure;
 
-/// <summary>DbContext riêng của TimXe: chỉ ánh xạ bảng của module (giu_cho_khu, vi_tri_xe).</summary>
+/// <summary>DbContext riêng của TimXe: chỉ ánh xạ bảng của module (giu_cho_khu, giu_o, vi_tri_xe, di_sai_khu).</summary>
 public class TimXeDbContext(DbContextOptions<TimXeDbContext> o) : DbContext(o)
 {
     public DbSet<GiuChoKhu> Giu => Set<GiuChoKhu>();
     public DbSet<ViTriXe> ViTri => Set<ViTriXe>();
     public DbSet<DiSaiKhu> DiSai => Set<DiSaiKhu>();
+    public DbSet<GiuO> GiuO => Set<GiuO>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -32,6 +33,21 @@ public class TimXeDbContext(DbContextOptions<TimXeDbContext> o) : DbContext(o)
             e.Property(x => x.KhuThucTeId).HasColumnName("khu_thuc_te_id");
             e.Property(x => x.CanhBaoKhuId).HasColumnName("canh_bao_khu_id");
             e.Property(x => x.CanhBaoLuc).HasColumnName("canh_bao_luc").HasColumnType("datetime2(0)");
+        });
+        b.Entity<GiuO>(e =>
+        {
+            e.ToTable("giu_o", "dbo");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.OId).HasColumnName("o_do_id");
+            e.Property(x => x.KhuId).HasColumnName("khu_vuc_id");
+            e.Property(x => x.LuotGuiId).HasColumnName("luot_gui_id");
+            e.Property(x => x.BatDauLuc).HasColumnName("bat_dau_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.HetHanLuc).HasColumnName("het_han_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.TrangThai).HasColumnName("trang_thai").HasMaxLength(10).IsUnicode(false);
+            e.Property(x => x.OThucTeId).HasColumnName("o_thuc_te_id");
+            e.Property(x => x.KetThucLuc).HasColumnName("ket_thuc_luc").HasColumnType("datetime2(0)");
+            e.Ignore(x => x.ODangDo);
         });
         b.Entity<DiSaiKhu>(e =>
         {
@@ -133,6 +149,34 @@ public class TimXeRepository(TimXeDbContext db) : ITimXeRepository
     public Task LuuAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 }
 
+/// <summary>Bảng giu_o (V018). Cùng DbContext với TimXeRepository nên lưu chung một transaction.</summary>
+public class GiuORepository(TimXeDbContext db) : IGiuORepository
+{
+    public Task<GiuO?> TimDangGiuCuaLuotAsync(int luotGuiId, CancellationToken ct) =>
+        db.GiuO.FirstOrDefaultAsync(g => g.LuotGuiId == luotGuiId && g.TrangThai == TrangThaiGiuO.DangGiu, ct);
+
+    public async Task<IReadOnlyList<GiuO>> LayDangGiuCuaKhuAsync(int khuId, CancellationToken ct) =>
+        await db.GiuO.Where(g => g.KhuId == khuId && g.TrangThai == TrangThaiGiuO.DangGiu).ToListAsync(ct);
+
+    public async Task<IReadOnlyDictionary<int, GiuO>> LayGanNhatAsync(IReadOnlyCollection<int> luotGuiIds, CancellationToken ct)
+    {
+        if (luotGuiIds.Count == 0) return new Dictionary<int, GiuO>();
+        var ds = await db.GiuO.Where(g => luotGuiIds.Contains(g.LuotGuiId)).ToListAsync(ct);
+        return ds.GroupBy(g => g.LuotGuiId).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.BatDauLuc).ThenByDescending(x => x.Id).First());
+    }
+
+    public async Task<IReadOnlyList<GiuO>> KetThucQuaHanAsync(DateTime bayGio, CancellationToken ct) =>
+        await db.GiuO.FromSql($"""
+            UPDATE dbo.giu_o
+            SET trang_thai = 'HET_HAN', ket_thuc_luc = CASE WHEN {bayGio} < bat_dau_luc THEN bat_dau_luc ELSE {bayGio} END
+            OUTPUT inserted.*
+            WHERE trang_thai = 'DANG_GIU' AND het_han_luc <= {bayGio}
+            """).AsNoTracking().ToListAsync(ct);
+
+    public void Them(GiuO g) => db.GiuO.Add(g);
+    public Task LuuAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
+}
+
 public class CauHinhTimXe(TimXeDbContext db) : ICauHinhTimXe
 {
     public async Task<int> LayAsync(string khoa, int macDinh, CancellationToken ct)
@@ -167,6 +211,7 @@ public static class DependencyInjection
     {
         s.AddDbContext<TimXeDbContext>(o => o.UseSqlServer(connectionString));
         s.AddScoped<ITimXeRepository, TimXeRepository>();
+        s.AddScoped<IGiuORepository, GiuORepository>();
         s.AddScoped<ICauHinhTimXe, CauHinhTimXe>();
         s.AddTimXeApplication();
         s.AddHostedService(sp => new HetHanGiuChoNen(sp.GetRequiredService<IServiceScopeFactory>(),

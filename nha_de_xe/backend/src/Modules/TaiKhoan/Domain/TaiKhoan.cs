@@ -80,7 +80,40 @@ public class TaiKhoan
     public static TaiKhoan TaoAdmin(string hoTen, string sdt, string email, string hash) =>
         new(0, hoTen, sdt, hash, Domain.VaiTro.Admin) { Email = email };
 
-    public void DongPhien() => PhienHienTai = null;
+    /// <summary>Admin sửa thông tin định danh; không thay đổi vai trò, mật khẩu hoặc trạng thái.</summary>
+    public void CapNhatThongTin(string hoTen, string sdt, string email)
+    {
+        HoTen = hoTen;
+        Sdt = sdt;
+        Email = email;
+    }
+
+    /// <summary>Đóng phiên: máy đó không còn đăng nhập nên cũng không nhận thông báo đẩy nữa.</summary>
+    public void DongPhien() { PhienHienTai = null; MaDay = null; }
+
+    /// <summary>
+    /// Mã đẩy hợp lệ của Expo: "ExponentPushToken[...]" hoặc "ExpoPushToken[...]", tối đa 500 ký tự (cột fcm_token).
+    /// Mã sai dạng thì coi như không có: đăng nhập không bao giờ hỏng chỉ vì thông báo đẩy.
+    /// </summary>
+    public static string? ChuanHoaMaDay(string? maDay)
+    {
+        var m = maDay?.Trim();
+        return m is { Length: > 0 and <= 500 } && System.Text.RegularExpressions.Regex.IsMatch(m, @"^Expo(nent)?PushToken\[[^\]\s]+\]$") ? m : null;
+    }
+
+    /// <summary>
+    /// App gửi mã đẩy mới (mở app khi đã đăng nhập sẵn, hệ điều hành đổi mã). Chỉ máy đang giữ phiên mới được đặt mã,
+    /// để máy cũ (đã bị đăng nhập đè) không giành lại thông báo. Trả về false nếu phiên không còn hiệu lực.
+    /// </summary>
+    public bool CapNhatMaDay(string phien, string? maDay)
+    {
+        if (BiKhoa || PhienHienTai is null || PhienHienTai != phien) return false;
+        MaDay = ChuanHoaMaDay(maDay);
+        return true;
+    }
+
+    /// <summary>Dịch vụ đẩy báo mã đã chết (gỡ app, thu hồi quyền): xoá, nhưng chỉ khi vẫn là đúng mã đó.</summary>
+    public void XoaMaDayNeuLa(string maDay) { if (MaDay == maDay) MaDay = null; }
 
     // Mã khôi phục là 6 chữ số (dễ gõ từ email) nên phải chặn dò: mỗi mã chỉ được nhập sai SoLanSaiMaToiDa lần,
     // sai đủ thì huỷ mã và phải đợi PhutChoSauKhiHuyMa phút mới xin mã mới. Cộng giới hạn 1 phút giữa hai lần gửi,
@@ -153,7 +186,7 @@ public class TaiKhoan
             throw new LoiNghiepVu(LoaiLoi.KhongCoQuyen, "TAI_KHOAN_KHOA", "Tài khoản đã bị khoá.");
         PhienHienTai = phien;
         DangNhapLuc = luc;
-        MaDay = string.IsNullOrWhiteSpace(maDay) ? null : maDay.Trim(); // máy mới không gửi mã thì máy cũ cũng không nhận đẩy nữa
+        MaDay = ChuanHoaMaDay(maDay); // máy mới không gửi mã (hoặc mã sai dạng) thì máy cũ cũng không nhận đẩy nữa
         SoLanSai = 0; KhoaDangNhapDen = null;
     }
 

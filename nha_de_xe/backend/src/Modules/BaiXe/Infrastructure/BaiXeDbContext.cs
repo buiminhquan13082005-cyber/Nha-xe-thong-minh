@@ -53,6 +53,8 @@ public class BaiXeDbContext : DbContext
             e.Property(x => x.CameraId).HasColumnName("camera_id");
             e.Property(x => x.MaO).HasColumnName("ma_o").HasMaxLength(10).IsUnicode(false);
             e.Property(x => x.MaQr).HasColumnName("ma_qr").HasMaxLength(50).IsUnicode(false);
+            e.Property(x => x.Hang).HasColumnName("hang");
+            e.Property(x => x.Cot).HasColumnName("cot");
         });
 
         b.Entity<TrangThaiO>(e =>

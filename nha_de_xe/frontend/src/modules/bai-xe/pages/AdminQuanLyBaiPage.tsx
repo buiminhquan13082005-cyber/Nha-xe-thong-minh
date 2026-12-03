@@ -240,7 +240,7 @@ function ChonLoaiXe({ ch, value, onChange }: { ch: CauHinhBai; value: number; on
 function QuanLyO({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
   const { services } = useApp();
   const [locKhu, setLocKhu] = useState<number | 0>(0);
-  const [moi, setMoi] = useState({ khuId: ch.khu[0]?.id ?? 0, maO: '', cameraId: null as number | null });
+  const [moi, setMoi] = useState({ khuId: ch.khu[0]?.id ?? 0, maO: '', cameraId: null as number | null, hang: null as number | null, cot: null as number | null });
   const ds = ch.o.filter((o) => !locKhu || o.khuId === locKhu);
   const cameraCuaKhu = (khuId: number) => ch.camera.filter((c) => c.khuId === khuId);
 
@@ -248,12 +248,16 @@ function QuanLyO({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
     <>
       <form className="the hang-form" onSubmit={async (e) => {
         e.preventDefault();
-        if (await lam(() => services.baiXe.themO(moi), `Đã thêm ô ${moi.maO.toUpperCase()}.`)) setMoi({ ...moi, maO: '' });
+        // thêm xong: gợi ý sẵn ô kế bên (cùng hàng, cột + 1) để nhập cả dãy nhanh
+        if (await lam(() => services.baiXe.themO(moi), `Đã thêm ô ${moi.maO.toUpperCase()}.`))
+          setMoi({ ...moi, maO: '', cot: moi.cot === null ? null : Math.min(moi.cot + 1, 100) });
       }}>
         <select value={moi.khuId} onChange={(e) => setMoi({ ...moi, khuId: Number(e.target.value), cameraId: null })}>
           {ch.khu.map((k) => <option key={k.id} value={k.id}>{k.ten}</option>)}
         </select>
         <input value={moi.maO} onChange={(e) => setMoi({ ...moi, maO: e.target.value })} placeholder="Mã ô, VD: A05" required />
+        <OSo nhan="Hàng" value={moi.hang} toiDa={50} onChange={(v) => setMoi({ ...moi, hang: v })} />
+        <OSo nhan="Cột" value={moi.cot} toiDa={100} onChange={(v) => setMoi({ ...moi, cot: v })} />
         <ChonCamera ds={cameraCuaKhu(moi.khuId)} value={moi.cameraId} onChange={(v) => setMoi({ ...moi, cameraId: v })} />
         <button className="nut">Thêm ô</button>
       </form>
@@ -264,10 +268,11 @@ function QuanLyO({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
           {ch.khu.map((k) => <option key={k.id} value={k.id}>{k.ten}</option>)}
         </select>
       </div>
+      <p className="mo">Hàng / cột là vị trí ô trên sơ đồ từng ô (hàng 1 ở trên, cột 1 sát lối vào). Bỏ trống cả hai thì ô được xếp tạm ở cuối sơ đồ.</p>
       {ds.length === 0 ? <ThongBao loai="tin">Chưa có ô nào{locKhu ? ' trong khu này' : ''}. Khu không chia ô (VD xe máy) thì không cần thêm.</ThongBao> : (
         <div className="bang-cuon">
           <table className="bang">
-            <thead><tr><th>Mã ô</th><th>Khu</th><th>Mã QR</th><th>Camera</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead>
+            <thead><tr><th>Mã ô</th><th>Khu</th><th>Hàng · Cột</th><th>Mã QR</th><th>Camera</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead>
             <tbody>{ds.map((o) => <DongO key={o.id} o={o} ch={ch} cameras={cameraCuaKhu(o.khuId)} lam={lam} />)}</tbody>
           </table>
         </div>
@@ -278,11 +283,15 @@ function QuanLyO({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
 
 function DongO({ o, ch, cameras, lam }: { o: OQuanLy; ch: CauHinhBai; cameras: CameraBai[]; lam: Lam }) {
   const { services } = useApp();
-  const [sua, setSua] = useState<{ maO: string; cameraId: number | null } | null>(null);
+  const [sua, setSua] = useState<{ maO: string; cameraId: number | null; hang: number | null; cot: number | null } | null>(null);
   return (
     <tr>
       <td>{sua ? <input value={sua.maO} onChange={(e) => setSua({ ...sua, maO: e.target.value })} size={6} /> : <strong>{o.maO}</strong>}</td>
       <td>{tenKhu(ch, o.khuId)}</td>
+      <td>{sua
+        ? <span className="hang-nut"><OSo nhan="Hàng" value={sua.hang} toiDa={50} onChange={(v) => setSua({ ...sua, hang: v })} />
+            <OSo nhan="Cột" value={sua.cot} toiDa={100} onChange={(v) => setSua({ ...sua, cot: v })} /></span>
+        : o.hang !== null && o.cot !== null ? `${o.hang} · ${o.cot}` : <span className="mo">chưa đặt</span>}</td>
       <td className="mo">{o.maQr}</td>
       <td>{sua ? <ChonCamera ds={cameras} value={sua.cameraId} onChange={(v) => setSua({ ...sua, cameraId: v })} />
                : ch.camera.find((c) => c.id === o.cameraId)?.ten ?? '—'}</td>
@@ -292,23 +301,31 @@ function DongO({ o, ch, cameras, lam }: { o: OQuanLy; ch: CauHinhBai; cameras: C
           {(Object.keys(TEN_TRANG_THAI_O) as TrangThaiO[]).map((t) => <option key={t} value={t}>{TEN_TRANG_THAI_O[t]}</option>)}
         </select>
       </td>
-      <td className="mo">{o.capNhatLuc ? `${dinhDangNgay(o.capNhatLuc)} · ${o.nguon === 'AI' ? 'AI' : 'Admin'}` : '—'}</td>
+      <td className="mo">{o.capNhatLuc ? `${dinhDangNgay(o.capNhatLuc)} · ${o.nguon === 'AI' ? 'AI' : o.nguon === 'USER' ? 'Người dùng' : 'Admin'}` : '—'}</td>
       <td className="hang-nut">
         {sua ? (
           <>
             <button className="nut nut-nho" onClick={async () => {
-              if (await lam(() => services.baiXe.suaO(o.id, { khuId: o.khuId, maO: sua.maO, cameraId: sua.cameraId }), 'Đã lưu ô.')) setSua(null);
+              if (await lam(() => services.baiXe.suaO(o.id, { khuId: o.khuId, maO: sua.maO, cameraId: sua.cameraId, hang: sua.hang, cot: sua.cot }), 'Đã lưu ô.')) setSua(null);
             }}>Lưu</button>
             <button className="nut nut-phu nut-nho" onClick={() => setSua(null)}>Huỷ</button>
           </>
         ) : (
           <>
-            <button className="nut nut-phu nut-nho" onClick={() => setSua({ maO: o.maO, cameraId: o.cameraId })}>Sửa</button>
+            <button className="nut nut-phu nut-nho" onClick={() => setSua({ maO: o.maO, cameraId: o.cameraId, hang: o.hang, cot: o.cot })}>Sửa</button>
             <button className="nut nut-nguy nut-nho" onClick={() => confirm(`Xoá ô ${o.maO}?`) && lam(() => services.baiXe.xoaO(o.id), `Đã xoá ô ${o.maO}.`)}>Xoá</button>
           </>
         )}
       </td>
     </tr>
+  );
+}
+
+/** Ô nhập số nguyên dương (hàng / cột); để trống = null. */
+function OSo({ nhan, value, toiDa, onChange }: { nhan: string; value: number | null; toiDa: number; onChange: (v: number | null) => void }) {
+  return (
+    <input type="number" min={1} max={toiDa} step={1} inputMode="numeric" aria-label={nhan} placeholder={nhan} style={{ width: '5.5em' }}
+           value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Math.trunc(Number(e.target.value)))} />
   );
 }
 

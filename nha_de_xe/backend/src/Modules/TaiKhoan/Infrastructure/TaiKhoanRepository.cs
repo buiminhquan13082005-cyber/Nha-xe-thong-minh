@@ -15,6 +15,10 @@ public class TaiKhoanRepository : ITaiKhoanRepository
     public Task<TK?> TimTheoSdtAsync(string sdt, CancellationToken ct) => _db.TaiKhoans.FirstOrDefaultAsync(x => x.Sdt == sdt, ct);
     public Task<TK?> TimTheoIdAsync(int id, CancellationToken ct) => _db.TaiKhoans.FirstOrDefaultAsync(x => x.Id == id, ct);
     public Task<bool> TonTaiEmailAsync(string email, CancellationToken ct) => _db.TaiKhoans.AnyAsync(x => x.Email == email, ct);
+    public Task<bool> TonTaiSdtKhacAsync(string sdt, int taiKhoanId, CancellationToken ct) =>
+        _db.TaiKhoans.AnyAsync(x => x.Id != taiKhoanId && x.Sdt == sdt, ct);
+    public Task<bool> TonTaiEmailKhacAsync(string email, int taiKhoanId, CancellationToken ct) =>
+        _db.TaiKhoans.AnyAsync(x => x.Id != taiKhoanId && x.Email == email, ct);
     public void Them(TK taiKhoan) => _db.TaiKhoans.Add(taiKhoan);
 
     public async Task<IReadOnlyList<TK>> TimKiemAsync(string? tuKhoa, string? trangThai, CancellationToken ct)
