@@ -9,6 +9,8 @@ export interface IAuthService {
   datLaiMatKhau(sdt: string, ma: string, matKhauMoi: string): Promise<void>;
   doiMatKhau(matKhauCu: string, matKhauMoi: string): Promise<void>;
   dangXuat(): Promise<void>;
+  /** Gửi mã đẩy của máy cho phiên hiện tại; null = ngừng đẩy tới máy này. */
+  capNhatMaDay(maDay: string | null): Promise<void>;
 }
 
 export class ApiAuthService implements IAuthService {
@@ -20,7 +22,9 @@ export class ApiAuthService implements IAuthService {
   datLaiMatKhau(sdt: string, ma: string, matKhauMoi: string) { return this.http.post<void>('/api/auth/dat-lai-mat-khau', { sdt, ma, matKhauMoi }); }
   doiMatKhau(matKhauCu: string, matKhauMoi: string) { return this.http.put<void>('/api/auth/mat-khau', { matKhauCu, matKhauMoi }); }
   dangXuat() { return this.http.post<void>('/api/auth/dang-xuat'); }
-  // Giai đoạn 1 chưa gửi maDay (mã thông báo đẩy của máy). Giai đoạn 2 thêm tham số này.
+  capNhatMaDay(maDay: string | null) { return this.http.put<void>('/api/auth/ma-day', { maDay }); }
+  // Không gửi maDay lúc đăng nhập: hộp thoại xin quyền phải chờ người dùng bấm, không được chặn đăng nhập.
+  // Có phiên rồi AuthContext mới lấy mã và gửi qua capNhatMaDay (cùng một đường cho cả lúc mở lại app).
   dangNhap(sdt: string, matKhau: string) {
     return this.http.post<PhienDangNhap>('/api/auth/dang-nhap', { sdt, matKhau });
   }
