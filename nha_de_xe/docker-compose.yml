@@ -51,6 +51,14 @@ services:
       AdminDauTien__Sdt: ${ADMIN_SDT:-}
       AdminDauTien__Email: ${ADMIN_EMAIL:-}
       AdminDauTien__MatKhau: ${ADMIN_MAT_KHAU:-}
+      # Gửi email mã quên mật khẩu. Mặc định gửi vào Mailpit (hộp thư giả: http://localhost:8025, không gửi ra ngoài).
+      # Gửi thật (VPS): đặt SMTP_* trong .env, xem .env.example.
+      Smtp__Host: ${SMTP_HOST:-mailpit}
+      Smtp__Port: ${SMTP_PORT:-1025}
+      Smtp__EnableSsl: ${SMTP_SSL:-false}
+      Smtp__From: ${SMTP_FROM:-noreply@nhaxe.local}
+      Smtp__User: ${SMTP_USER:-}
+      Smtp__Password: ${SMTP_MAT_KHAU:-}
       Swagger: "true"
       TZ: Asia/Ho_Chi_Minh                      # DateTime.Now cùng múi giờ với SQL Server
     volumes:
@@ -60,6 +68,16 @@ services:
     depends_on:
       db-init:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  # Hộp thư giả để thử email (mã quên mật khẩu): API gửi vào cổng 1025, xem thư ở http://localhost:8025.
+  # Chỉ mở trong máy (127.0.0.1). Khi đã đặt SMTP_HOST thật thì không còn thư nào tới đây.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
 
   web:

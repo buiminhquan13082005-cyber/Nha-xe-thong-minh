@@ -3,6 +3,11 @@ import { Link } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { ThongBao } from '@/shared/ui/ui';
 
+/**
+ * Quên mật khẩu: nhập số điện thoại → hệ thống gửi MÃ 6 SỐ tới email lúc đăng ký (email không được xác minh,
+ * nhập sai email thì không nhận được mã). Nhập mã + mật khẩu mới để đặt lại. Mã hiệu lực 15 phút,
+ * nhập sai 5 lần thì mã bị huỷ và phải đợi 15 phút mới xin mã mới.
+ */
 export function QuenMatKhauPage() {
   const { services } = useApp();
   const [sdt, setSdt] = useState('');
@@ -26,12 +31,16 @@ export function QuenMatKhauPage() {
   }
   return <div className="trang-dang-nhap"><div className="the form dang-nhap">
     <h1>Khôi phục mật khẩu</h1>
+    <p className="mo">Mã 6 số sẽ được gửi tới email bạn đã nhập lúc đăng ký. Không thấy thư thì xem cả mục Spam / Quảng cáo.</p>
     <form className="form" onSubmit={e => void gui(e, false)}>
       <label>Số điện thoại<input required inputMode="tel" autoComplete="tel" value={sdt} onChange={e => setSdt(e.target.value)} /></label>
       <button className="nut nut-phu" disabled={ban}>Gửi mã qua email</button>
     </form>
     <form className="form" onSubmit={e => void gui(e, true)}>
-      <label>Mã trong email<input required maxLength={64} value={ma} onChange={e => setMa(e.target.value)} autoComplete="one-time-code" /></label>
+      <label>Mã 6 số trong email
+        <input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="VD: 482913" title="Mã gồm 6 chữ số"
+               value={ma} onChange={e => setMa(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="one-time-code" />
+      </label>
       <label>Mật khẩu mới<input required type="password" minLength={8} maxLength={64} autoComplete="new-password" value={matKhau} onChange={e => setMatKhau(e.target.value)} /></label>
       <label>Nhập lại mật khẩu<input required type="password" autoComplete="new-password" value={xacNhan} onChange={e => setXacNhan(e.target.value)} /></label>
       <button className="nut" disabled={ban || !sdt}>{ban ? 'Đang xử lý…' : 'Đặt lại mật khẩu'}</button>

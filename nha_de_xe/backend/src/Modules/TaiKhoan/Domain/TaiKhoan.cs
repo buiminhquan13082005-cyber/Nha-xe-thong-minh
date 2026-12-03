@@ -25,7 +25,10 @@ public class TaiKhoan
     public DateTime TaoLuc { get; private set; }
     public string? MaKhoiPhucHash { get; private set; }
     public DateTime? MaKhoiPhucHetHanLuc { get; private set; }
+    /// <summary>Lần gửi mã gần nhất; mã bị huỷ vì nhập sai quá nhiều thì là lúc huỷ (tính thời gian chờ gửi mã mới).</summary>
     public DateTime? GuiMaKhoiPhucLuc { get; private set; }
+    /// <summary>Số lần nhập sai mã khôi phục hiện tại (cấp mã mới là về 0). Đủ SoLanSaiMaToiDa thì mã bị huỷ.</summary>
+    public int SoLanSaiMaKhoiPhuc { get; private set; }
     /// <summary>Số lần sai mật khẩu liên tiếp (đúng 1 lần là về 0).</summary>
     public int SoLanSai { get; private set; }
     public DateTime? KhoaDangNhapDen { get; private set; }
@@ -79,8 +82,16 @@ public class TaiKhoan
 
     public void DongPhien() => PhienHienTai = null;
 
+    // Mã khôi phục là 6 chữ số (dễ gõ từ email) nên phải chặn dò: mỗi mã chỉ được nhập sai SoLanSaiMaToiDa lần,
+    // sai đủ thì huỷ mã và phải đợi PhutChoSauKhiHuyMa phút mới xin mã mới. Cộng giới hạn 1 phút giữa hai lần gửi,
+    // người dò thử được tối đa ~5 mã mỗi 15 phút trên 1.000.000 khả năng.
+    public const int SoLanSaiMaToiDa = 5;
+    public const int PhutChoSauKhiHuyMa = 15;
+    public const int PhutHieuLucMa = 15;
+
     public bool CoTheGuiMa(DateTime luc) => !BiKhoa && Email is not null &&
-        (GuiMaKhoiPhucLuc is null || luc >= GuiMaKhoiPhucLuc.Value.AddMinutes(1));
+        (GuiMaKhoiPhucLuc is null ||
+         luc >= GuiMaKhoiPhucLuc.Value.AddMinutes(SoLanSaiMaKhoiPhuc >= SoLanSaiMaToiDa ? PhutChoSauKhiHuyMa : 1));
 
     public void CapMaKhoiPhuc(string hash, DateTime luc)
     {
@@ -88,7 +99,8 @@ public class TaiKhoan
             throw new LoiNghiepVu(LoaiLoi.XungDot, "CHUA_THE_GUI_MA", "Chưa thể gửi mã khôi phục.");
         MaKhoiPhucHash = hash;
         GuiMaKhoiPhucLuc = luc;
-        MaKhoiPhucHetHanLuc = luc.AddMinutes(15);
+        MaKhoiPhucHetHanLuc = luc.AddMinutes(PhutHieuLucMa);
+        SoLanSaiMaKhoiPhuc = 0;
     }
 
     /// <summary>
@@ -103,11 +115,23 @@ public class TaiKhoan
         GuiMaKhoiPhucLuc = guiLucTruoc;
     }
 
+    /// <summary>
+    /// Kiểm tra mã khôi phục. Sai khi mã còn hiệu lực thì đếm 1 lần sai (nơi gọi PHẢI lưu dù ném lỗi);
+    /// đủ SoLanSaiMaToiDa thì huỷ mã và tính thời gian chờ từ lúc huỷ.
+    /// </summary>
     public void KiemTraMaKhoiPhuc(string hash, DateTime luc)
     {
-        if (BiKhoa || MaKhoiPhucHash is null || MaKhoiPhucHash != hash ||
-            MaKhoiPhucHetHanLuc is null || luc >= MaKhoiPhucHetHanLuc)
-            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_SAI", "Mã khôi phục không hợp lệ hoặc đã hết hạn.");
+        var conHieuLuc = !BiKhoa && MaKhoiPhucHash is not null && MaKhoiPhucHetHanLuc is not null && luc < MaKhoiPhucHetHanLuc;
+        if (conHieuLuc && MaKhoiPhucHash == hash) return;
+        if (conHieuLuc && ++SoLanSaiMaKhoiPhuc >= SoLanSaiMaToiDa)
+        {
+            MaKhoiPhucHash = null;
+            MaKhoiPhucHetHanLuc = null;
+            GuiMaKhoiPhucLuc = luc;
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_BI_HUY",
+                $"Nhập sai mã {SoLanSaiMaToiDa} lần nên mã đã bị huỷ. Đợi {PhutChoSauKhiHuyMa} phút rồi bấm gửi mã mới.");
+        }
+        throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_SAI", "Mã không đúng hoặc đã hết hạn.");
     }
 
     public void DoiMatKhau(string hash)
@@ -117,6 +141,7 @@ public class TaiKhoan
         MatKhauHash = hash;
         MaKhoiPhucHash = null;
         MaKhoiPhucHetHanLuc = null;
+        SoLanSaiMaKhoiPhuc = 0;
         SoLanSai = 0; KhoaDangNhapDen = null; // đặt lại mật khẩu thành công thì mở khoá đăng nhập
         DongPhien();
     }

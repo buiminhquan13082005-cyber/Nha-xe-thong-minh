@@ -29,14 +29,16 @@ public class DangKyUseCase(ITaiKhoanRepository repo, IPasswordHasher hasher)
 
 public class QuenMatKhauUseCase(ITaiKhoanRepository repo, IGuiMaKhoiPhuc guiMa, IClock clock, ILogger<QuenMatKhauUseCase>? log = null)
 {
-    public const string ThongDiep = "Nếu tài khoản có email và đủ điều kiện, mã khôi phục sẽ được gửi. Mã có hiệu lực 15 phút.";
+    // Cùng một câu cho mọi trường hợp: người lạ không dò được số điện thoại nào đã đăng ký.
+    public const string ThongDiep = "Nếu số điện thoại đã đăng ký, mã 6 số đã được gửi tới email của tài khoản. Mã có hiệu lực 15 phút.";
     public async Task ThucHienAsync(QuenMatKhauLenh lenh, CancellationToken ct = default)
     {
         var sdt = ThongTinDangKy.ChuanHoaSdt(lenh.Sdt);
         var tk = await repo.TimTheoSdtAsync(sdt, ct);
         if (tk is null || !tk.CoTheGuiMa(clock.BayGio)) return;
-        var ma = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var hash = BamMa(ma);
+        // Mã 6 chữ số (dễ gõ lại từ email). Chống dò: TaiKhoan.KiemTraMaKhoiPhuc chỉ cho sai 5 lần mỗi mã.
+        var ma = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
+        var hash = BamMa(tk.Id, ma);
         var guiLucTruoc = tk.GuiMaKhoiPhucLuc;
         tk.CapMaKhoiPhuc(hash, clock.BayGio);
         await repo.LuuAsync(ct); // phải lưu mã trước: email đi rồi mà mã chưa lưu thì mã vô dụng
@@ -54,7 +56,9 @@ public class QuenMatKhauUseCase(ITaiKhoanRepository repo, IGuiMaKhoiPhuc guiMa, 
         }
     }
 
-    internal static string BamMa(string? ma) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ma?.Trim() ?? "")));
+    /// <summary>Băm mã kèm id tài khoản (cùng mã ở hai tài khoản cho hai hash khác nhau). Bỏ khoảng trắng: "123 456" = "123456".</summary>
+    internal static string BamMa(int taiKhoanId, string? ma) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{taiKhoanId}:{string.Concat((ma ?? "").Where(c => !char.IsWhiteSpace(c)))}")));
 }
 
 public class DatLaiMatKhauUseCase(ITaiKhoanRepository repo, IPasswordHasher hasher, IClock clock)
@@ -64,8 +68,13 @@ public class DatLaiMatKhauUseCase(ITaiKhoanRepository repo, IPasswordHasher hash
         var sdt = ThongTinDangKy.ChuanHoaSdt(lenh.Sdt);
         ThongTinDangKy.KiemTraMatKhau(lenh.MatKhauMoi);
         var tk = await repo.TimTheoSdtAsync(sdt, ct) ??
-            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_SAI", "Mã khôi phục không hợp lệ hoặc đã hết hạn.");
-        tk.KiemTraMaKhoiPhuc(QuenMatKhauUseCase.BamMa(lenh.Ma), clock.BayGio);
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_SAI", "Mã không đúng hoặc đã hết hạn.");
+        try { tk.KiemTraMaKhoiPhuc(QuenMatKhauUseCase.BamMa(tk.Id, lenh.Ma), clock.BayGio); }
+        catch (LoiNghiepVu)
+        {
+            await repo.LuuAsync(ct); // lưu số lần nhập sai (và việc huỷ mã) dù mã sai
+            throw;
+        }
         tk.DoiMatKhau(hasher.Bam(lenh.MatKhauMoi));
         await repo.LuuAsync(ct);
     }

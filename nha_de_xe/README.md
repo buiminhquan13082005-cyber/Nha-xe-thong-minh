@@ -9,7 +9,7 @@ Modular Monolith: một API ASP.NET Core trên .NET 10, chia 10 module, mỗi mo
 |---|---|
 | `backend/` | `NhaXe.slnx`, `src/SharedKernel` (IClock, LoiNghiepVu, sự kiện), `src/Api` (Program.cs chỉ lắp ráp, middleware lỗi, phát sự kiện), `src/Modules/` (thêm dần), `tests/NhaXe.Tests` |
 | `frontend/` | React + TypeScript (Vite). `src/app` (route, khung, composition root), `src/shared` (gọi API, giao diện chung), `src/modules/` (thêm dần) |
-| `database/` | `nha-xe.sql` (tạo mới: cấu hình, gói giá, sơ đồ bãi; **không có tài khoản**) + `migrations/V002..V017` (chạy lại nhiều lần vẫn an toàn; V017: 17 khu ô tô A–Q theo sơ đồ, sức chứa 0 để Admin nhập) |
+| `database/` | `nha-xe.sql` (tạo mới: cấu hình, gói giá, sơ đồ bãi; **không có tài khoản**) + `migrations/V002..V018` (chạy lại nhiều lần vẫn an toàn; V017: 17 khu ô tô A–Q theo sơ đồ, sức chứa 0 để Admin nhập; V018: đếm nhập sai mã khôi phục) |
 | `docker/` | Dockerfile API, Dockerfile web, `nginx.conf`, `db-init.sh` |
 | `models/` | File ONNX của Model A, PaddleOCR, PKLot (chép vào khi làm module AI) |
 | `docs/` | Kiến trúc module và hình luồng từng module |
@@ -27,6 +27,9 @@ docker compose up -d --build
 - API chạy 2 bản; gọi `/api/health` vài lần sẽ thấy `instance` đổi qua lại (NGINX chia tải).
 - Tài khoản: không còn tài khoản demo. Người dùng tự **Tạo tài khoản** trên web (lưu vào bảng `tai_khoan`, mật khẩu bcrypt), đăng ký xong tự đăng nhập.
   Admin đầu tiên: API tạo lúc khởi động nếu CSDL chưa có ADMIN, theo `ADMIN_*` trong `.env` (xem log `api` nếu không đăng nhập được).
+- Quên mật khẩu: API gửi **mã 6 số** tới email lúc đăng ký (không xác minh email). Mặc định thư vào **Mailpit**, hộp thư giả
+  xem ở http://localhost:8025 (không gửi ra ngoài). Gửi thật (VPS): điền `SMTP_*` trong `.env` theo hướng dẫn trong `.env.example`.
+  Mã hiệu lực 15 phút; nhập sai 5 lần thì mã bị huỷ, 15 phút sau mới xin mã mới (chống dò mã).
 - Xoá sạch CSDL, tạo lại từ đầu: đặt `RESET_DB=1` trong `.env` rồi `docker compose up db-init`, xong đặt lại `0` (mất mọi tài khoản đã đăng ký).
 
 ## Chạy khi code (không Docker cho API / web)
