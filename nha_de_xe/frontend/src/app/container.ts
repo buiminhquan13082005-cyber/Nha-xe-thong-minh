@@ -13,6 +13,8 @@ import { ApiTimXeService, type ITimXeService } from '@/modules/tim-xe/services/t
 import { GiaTimXeService } from '@/modules/tim-xe/services/timXeGia';
 import { ApiDieuHuongService, type IDieuHuongService } from '@/modules/tim-xe/services/dieuHuongService';
 import { GiaDieuHuongService } from '@/modules/tim-xe/services/dieuHuongGia';
+import { ApiSoDoOService, type ISoDoOService } from '@/modules/tim-xe/services/soDoOService';
+import { GiaSoDoOService } from '@/modules/tim-xe/services/soDoOGia';
 import { ApiBaoCaoService, type IBaoCaoService } from '@/modules/bao-cao/services/baoCaoService';
 import { ApiAdminTaiKhoanService, type IAdminTaiKhoanService } from '@/modules/tai-khoan/services/adminTaiKhoanService';
 import { SignalRKenh, type IKenhThoiGianThuc } from '@/shared/realtime/thoiGianThuc';
@@ -43,6 +45,8 @@ export interface Services {
   timXe: ITimXeService;
   /** Điều hướng trong bãi: phiên dẫn đường, đổi khu đích, đường đi từ cổng. */
   dieuHuong: IDieuHuongService;
+  /** Sơ đồ từng ô của khu ô tô (Trống / Có xe / Đang đỗ) và "Tôi đã đỗ ở ô X". */
+  soDoO: ISoDoOService;
   // module BaoCao
   baoCao: IBaoCaoService;
 }
@@ -69,6 +73,7 @@ export function taoServices(): Services {
     timXe,
     dieuHuong: DU_LIEU_GIA ? new GiaDieuHuongService(async () => (await timXe.laySoXeKhu()).khu,
       async (xeId) => (await timXe.layTimXe()).xe.find((x) => x.trongBai && x.khuId && (xeId === undefined || x.xeId === xeId))?.khuId ?? null) : new ApiDieuHuongService(http),
+    soDoO: DU_LIEU_GIA ? new GiaSoDoOService() : new ApiSoDoOService(http),
     baoCao: new ApiBaoCaoService(http),
   };
 }

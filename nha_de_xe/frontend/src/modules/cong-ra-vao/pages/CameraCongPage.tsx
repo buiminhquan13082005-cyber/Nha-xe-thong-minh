@@ -19,7 +19,7 @@ export type Cong = 'vao' | 'ra';
 type Loai = 'ok' | 'ra' | 'cho' | 'thanhtoan' | 'goi' | 'dk' | 'nghi' | 'loi';
 interface DongQuet { luc: Date; bienSo: string; loai: Loai; nhan: string }
 /** Kết quả đang hiện: kq của backend + trạng thái mới nhất của lượt (cổng ra) + ảnh lúc ra vừa chụp. */
-interface HienThi { kq: KetQuaCong; loai: Loai; thongDiep: string; anhRa: string | null; nhanLuc: number }
+interface HienThi { kq: KetQuaCong; loai: Loai; thongDiep: string; anhRa: string | null; anhGoc: File | null; nhanLuc: number }
 
 /** Kết quả backend → kiểu khung hiện trên màn hình. Lý do từ chối lấy đúng câu backend trả (XeVaoUseCase / XeRaUseCase). */
 export function phanLoai(kq: KetQuaCong): Loai {
@@ -101,7 +101,7 @@ export function CameraCongPage({ cong }: { cong: Cong }) {
 
   const hienKetQua = useCallback(async (kq: KetQuaCong, anh: File | null) => {
     const loai = phanLoai(kq);
-    setHien((cu) => { if (cu?.anhRa) URL.revokeObjectURL(cu.anhRa); return { kq, loai, thongDiep: kq.thongDiep, anhRa: anh && cong === 'ra' ? URL.createObjectURL(anh) : null, nhanLuc: Date.now() }; });
+    setHien((cu) => { if (cu?.anhRa) URL.revokeObjectURL(cu.anhRa); return { kq, loai, thongDiep: kq.thongDiep, anhRa: anh && cong === 'ra' ? URL.createObjectURL(anh) : null, anhGoc: anh, nhanLuc: Date.now() }; });
     setChiDan(null);
     ghiDong(kq.bienSo ?? kq.ungVien?.[0] ?? '—', loai);
     // Chờ quản lý chọn biển / chờ người dùng xác nhận: barie đóng, xe chưa đi được nên tạm dừng quét
@@ -162,7 +162,19 @@ export function CameraCongPage({ cong }: { cong: Cong }) {
     if (!bienSo.trim()) return;
     setLoi(null);
     try {
+      const hienTai = hien;
+      const bienSoAiDoc = hienTai?.kq.bienSo ?? hienTai?.kq.ungVien?.[0] ?? null;
+      const anhGoc = hienTai?.anhGoc ?? null;
+      const doTinCay = hienTai?.kq.doTinCay ?? null;
       const kq = cong === 'vao' ? await services.congRaVao.xeVao(bienSo.trim()) : await services.congRaVao.xeRa(bienSo.trim());
+      if (anhGoc && bienSoAiDoc && doTinCay != null && kq.luotGuiId != null &&
+          bienSoAiDoc.replace(/[\s.\-]/g, '').toUpperCase() !== bienSo.trim().replace(/[\s.\-]/g, '').toUpperCase()) {
+        try {
+          await services.congRaVao.luuMauHuanLuyenBienSo(anhGoc, bienSoAiDoc, doTinCay, bienSo.trim(), cong === 'vao' ? 'VAO' : 'RA', kq.luotGuiId);
+        } catch (e) {
+          setLoi(`Đã xử lý lượt gửi, nhưng chưa lưu được mẫu huấn luyện AI: ${(e as Error).message}`);
+        }
+      }
       if (kq.bienSo) daXuLy.current.set(kq.bienSo, Date.now());
       await hienKetQua(kq, null);
       setGoTay('');
@@ -183,6 +195,14 @@ export function CameraCongPage({ cong }: { cong: Cong }) {
   useKhiMoTuThongBao(thamSo, true, (t) => setLuotMo(soId(t.luot)));
 
   const tenCong = cong === 'vao' ? 'Cổng vào' : 'Cổng ra';
+  async function xuatDuLieuAi() {
+    try {
+      const blob = await services.congRaVao.xuatDuLieuHuanLuyenBienSo();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'du-lieu-huan-luyen-bien-so.zip'; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { setLoi((e as Error).message); }
+  }
   return (
     <div className="mc">
       <div className="mc-dau">
@@ -196,6 +216,7 @@ export function CameraCongPage({ cong }: { cong: Cong }) {
           <option value="__file">File video…</option>
         </select>
         <input ref={oFile} type="file" accept="video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setNguon(new NguonFileVideo(f)); e.target.value = ''; }} />
+        <button className="mc-chip" onClick={() => void xuatDuLieuAi()}>Xuất dữ liệu AI</button>
         <button className="mc-chip" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}>Toàn màn hình ⛶</button>
       </div>
 

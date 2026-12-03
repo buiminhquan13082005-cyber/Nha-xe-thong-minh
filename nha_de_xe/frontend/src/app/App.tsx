@@ -3,7 +3,7 @@ import { AdminBaiXePage, AdminQuanLyBaiPage } from '@/modules/bai-xe';
 import { CameraCongPage, RaVaoPage } from '@/modules/cong-ra-vao';
 import { AdminDuyetXePage, AdminGoiGiaPage, MuaGoiPage, PhiQuaHanPage, XeCuaToiPage } from '@/modules/goi-cho';
 import { AdminTaiKhoanPage, BaoVe, DangNhapPage, DangKyPage, QuenMatKhauPage, DoiMatKhauPage } from '@/modules/tai-khoan';
-import { AdminCameraKhuPage, SoDoChoTrongPage, TimXePage } from '@/modules/tim-xe';
+import { AdminCameraKhuPage, SoDoChoTrongPage, SoDoOKhuPage, TimXePage } from '@/modules/tim-xe';
 import { AdminBaoCaoPage } from '@/modules/bao-cao';
 import { NhomGiaDinhPage } from '@/modules/nhom-gia-dinh';
 import { AdminThongBaoPage, ThongBaoPage } from '@/modules/thong-bao';
@@ -34,6 +34,8 @@ export function App() {
           <Route path="/cho-trong" element={<Navigate to="/so-do" replace />} />
           {/* Sơ đồ chỗ trống (người dùng và Admin cùng xem) */}
           <Route path="/so-do" element={<SoDoChoTrongPage />} />
+          {/* Sơ đồ từng ô của khu ô tô: Trống / Có xe / Đang đỗ (nhấp nháy) */}
+          <Route path="/so-do/khu/:khuId" element={<SoDoOKhuPage />} />
           <Route path="/doi-mat-khau" element={<DoiMatKhauPage />} />
         </Route>
       </Route>
@@ -50,6 +52,7 @@ export function App() {
           {/* 8. TimXe (Admin) */}
           <Route path="/admin/camera-khu" element={<AdminCameraKhuPage />} />
           <Route path="/admin/so-do" element={<SoDoChoTrongPage />} />
+          <Route path="/admin/so-do/khu/:khuId" element={<SoDoOKhuPage />} />
           <Route path="/admin/doi-soat" element={<Navigate to="/admin/quan-ly-bai" replace />} />
           {/* 9. BaoCao */}
           <Route path="/admin/bao-cao" element={<AdminBaoCaoPage />} />

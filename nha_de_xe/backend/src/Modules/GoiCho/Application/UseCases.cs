@@ -38,6 +38,38 @@ public class LayXeCuaToiUseCase
     }
 }
 
+
+public record DoiChiaSeXeLenh(bool ChiaSeNhom);
+public record DoiChiaSeXeDto(int XeId, bool ChiaSeNhom);
+
+/// <summary>Chủ xe bật/tắt chia sẻ sau khi đã đăng ký xe.</summary>
+public class DoiChiaSeXeUseCase(IXeRepository xeRepo, TraCuuTrongBai trongBai)
+{
+    public async Task<DoiChiaSeXeDto> ThucHienAsync(int taiKhoanId, int xeId, DoiChiaSeXeLenh lenh, CancellationToken ct = default)
+    {
+        var xe = await xeRepo.TimAsync(xeId, ct)
+            ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_TIM_THAY_XE", "Không tìm thấy xe.");
+        var dangTrongBai = await trongBai.DangTrongBaiAsync(xeId, ct);
+        xe.DoiChiaSeNhom(taiKhoanId, lenh.ChiaSeNhom, dangTrongBai);
+        await xeRepo.LuuAsync(ct);
+        return new DoiChiaSeXeDto(xe.Id, xe.ChiaSeNhom);
+    }
+}
+
+/// <summary>Chủ xe xoá mềm xe của mình; giữ nguyên dữ liệu để lịch sử lượt gửi vẫn tra cứu được.</summary>
+public class XoaXeUseCase(IXeRepository xeRepo, TraCuuTrongBai trongBai, IClock clock)
+{
+    public async Task ThucHienAsync(int taiKhoanId, int xeId, CancellationToken ct = default)
+    {
+        var xe = await xeRepo.TimAsync(xeId, ct)
+            ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_TIM_THAY_XE", "Không tìm thấy xe.");
+        var dangTrongBai = await trongBai.DangTrongBaiAsync(xeId, ct);
+        var coGoiConHan = await xeRepo.CoGoiConHanAsync(xeId, clock.BayGio, ct);
+        xe.XoaMem(taiKhoanId, dangTrongBai, coGoiConHan, clock.BayGio);
+        await xeRepo.LuuAsync(ct);
+    }
+}
+
 public record ThemXeLenh(int LoaiXeId, string BienSo, bool ChiaSeNhom);
 
 public class ThemXeUseCase

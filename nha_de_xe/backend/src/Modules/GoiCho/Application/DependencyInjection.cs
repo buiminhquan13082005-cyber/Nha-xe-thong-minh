@@ -11,6 +11,8 @@ public static class DependencyInjection
         s.AddScoped<TraCuuTrongBai>();  // bản sao xe_trong_bai (nghe sự kiện cổng) + phí quá hạn
         s.AddScoped<LayXeCuaToiUseCase>();
         s.AddScoped<ThemXeUseCase>();
+        s.AddScoped<DoiChiaSeXeUseCase>();
+        s.AddScoped<XoaXeUseCase>();
         s.AddScoped<DuyetHangLoatUseCase>();
         s.AddScoped<TaiAnhGiayDangKyUseCase>();
         s.AddScoped<XemAnhGiayDangKyUseCase>();
@@ -33,6 +35,7 @@ public static class DependencyInjection
         s.AddScoped<DoiSucChuaUseCase>();
         s.AddScoped<LayBangGiaAdminUseCase>();
         s.AddScoped<DoiGiaGoiUseCase>();
+        s.AddScoped<DoiTrangThaiBanGoiUseCase>();
         s.AddScoped<IGoiChoModule, GoiChoModule>(); // cổng công khai cho module khác
         return s;
     }

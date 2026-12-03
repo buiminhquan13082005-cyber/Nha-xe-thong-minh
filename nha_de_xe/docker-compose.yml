@@ -59,6 +59,9 @@ services:
       Smtp__From: ${SMTP_FROM:-noreply@nhaxe.local}
       Smtp__User: ${SMTP_USER:-}
       Smtp__Password: ${SMTP_MAT_KHAU:-}
+      # Thông báo đẩy lên điện thoại qua Expo Push (tắt mặc định). Xem .env.example
+      ThongBaoDay__Bat: ${THONG_BAO_DAY_BAT:-false}
+      ThongBaoDay__AccessToken: ${THONG_BAO_DAY_ACCESS_TOKEN:-}
       Swagger: "true"
       TZ: Asia/Ho_Chi_Minh                      # DateTime.Now cùng múi giờ với SQL Server
     volumes:

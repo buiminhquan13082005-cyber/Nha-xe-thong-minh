@@ -1,5 +1,5 @@
 /* =====================================================================
-   V018: mã khôi phục mật khẩu đổi sang 6 chữ số (dễ gõ từ email) nên phải chặn dò mã:
+   V021: mã khôi phục mật khẩu đổi sang 6 chữ số (dễ gõ từ email) nên phải chặn dò mã:
    - tai_khoan.so_lan_sai_ma_khoi_phuc: số lần nhập sai mã đang có. Sai 5 lần thì API huỷ mã,
      phải đợi 15 phút mới xin mã mới (tính từ lúc huỷ, ghi vào gui_ma_khoi_phuc_luc).
    - Huỷ mọi mã khôi phục đang chờ (mã cũ là chuỗi 64 ký tự, cách băm mới không khớp): ai đang dở thì bấm gửi mã lại.
@@ -18,5 +18,5 @@ BEGIN
     EXEC (N'UPDATE dbo.tai_khoan SET ma_khoi_phuc_hash = NULL, ma_khoi_phuc_het_han_luc = NULL WHERE ma_khoi_phuc_hash IS NOT NULL;');
 END
 GO
-PRINT N'V018 đếm số lần nhập sai mã khôi phục: xong';
+PRINT N'V021 đếm số lần nhập sai mã khôi phục: xong';
 GO

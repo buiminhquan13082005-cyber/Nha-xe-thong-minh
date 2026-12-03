@@ -36,7 +36,7 @@ public class LayCauHinhBaiUseCase
             o.OrderBy(x => x.MaO).Select(x =>
             {
                 var t = tt.GetValueOrDefault(x.Id);
-                return new OQuanLyDto(x.Id, x.KhuId, x.MaO, x.MaQr, x.CameraId, t?.TrangThai ?? TrangThaiOMa.KhongRo, t?.Nguon, t?.CapNhatLuc);
+                return new OQuanLyDto(x.Id, x.KhuId, x.MaO, x.MaQr, x.CameraId, TrangThaiO.HienThi(t), t?.Nguon, t?.CapNhatLuc, x.Hang, x.Cot);
             }).ToList(),
             cam.OrderBy(c => c.Ten).Select(c => new CameraDto(c.Id, c.KhuId, c.Ten, c.NguonAnh, c.DangBat, c.VaiTro)).ToList());
     }
@@ -113,11 +113,13 @@ public class ThemOUseCase
         var khu = await _repo.TimKhuAsync(lenh.KhuId, ct) ?? throw Loi.KhongThay("KHONG_TIM_THAY_KHU", "Không tìm thấy khu.");
         var cam = lenh.CameraId is int c ? await _repo.TimCameraAsync(c, ct) ?? throw Loi.KhongThay("KHONG_TIM_THAY_CAMERA", "Không tìm thấy camera.") : null;
         var o = ODo.Tao(khu, lenh.MaO, cam);
+        o.DatViTri(lenh.Hang, lenh.Cot);
         if (await _repo.TrungMaOAsync(o.MaO, null, ct)) throw Loi.XungDot("TRUNG_MA_O", $"Đã có ô {o.MaO}.");
+        await KiemTraViTri.KhongTrungAsync(_repo, o, null, ct);
         _repo.Them(o);
         await _repo.LuuAsync(ct);
-        // ô mới: chưa ai báo nên "không rõ" cho tới khi Admin hoặc AI cập nhật
-        _repo.Them(TrangThaiO.Tao(o.Id, TrangThaiOMa.KhongRo, NguonTrangThai.Admin, _clock.BayGio));
+        // ô mới: coi là trống cho tới khi Admin hoặc AI báo khác
+        _repo.Them(TrangThaiO.Tao(o.Id, TrangThaiOMa.Trong, NguonTrangThai.Admin, _clock.BayGio));
         await _repo.LuuAsync(ct);
         return o.Id;
     }
@@ -134,8 +136,20 @@ public class SuaOUseCase
         if (lenh.KhuId != o.KhuId) throw Loi.XungDot("KHONG_DOI_KHU", "Không chuyển ô sang khu khác được. Xoá ô rồi tạo ở khu mới.");
         var cam = lenh.CameraId is int c ? await _repo.TimCameraAsync(c, ct) ?? throw Loi.KhongThay("KHONG_TIM_THAY_CAMERA", "Không tìm thấy camera.") : null;
         o.Sua(lenh.MaO, cam);
+        o.DatViTri(lenh.Hang, lenh.Cot);
         if (await _repo.TrungMaOAsync(o.MaO, id, ct)) throw Loi.XungDot("TRUNG_MA_O", $"Đã có ô {o.MaO}.");
+        await KiemTraViTri.KhongTrungAsync(_repo, o, id, ct);
         await _repo.LuuAsync(ct);
+    }
+}
+
+internal static class KiemTraViTri
+{
+    /// <summary>Hai ô cùng khu không được đứng cùng một chỗ trên sơ đồ.</summary>
+    public static async Task KhongTrungAsync(IBaiXeRepository repo, ODo o, int? truId, CancellationToken ct)
+    {
+        if (o.Hang is int h && o.Cot is int c && await repo.TrungViTriOAsync(o.KhuId, h, c, truId, ct))
+            throw Loi.XungDot("TRUNG_VI_TRI_O", $"Khu này đã có ô ở hàng {h}, cột {c}.");
     }
 }
 
@@ -157,19 +171,27 @@ public class DatTrangThaiOUseCase
 {
     private readonly IBaiXeRepository _repo;
     private readonly IClock _clock;
-    public DatTrangThaiOUseCase(IBaiXeRepository repo, IClock clock) { _repo = repo; _clock = clock; }
+    private readonly IPhatSuKien? _phat;
+    public DatTrangThaiOUseCase(IBaiXeRepository repo, IClock clock, IPhatSuKien? phat = null) { _repo = repo; _clock = clock; _phat = phat; }
 
     public Task ThucHienAsync(int oId, string? trangThai, CancellationToken ct = default) =>
-        CapNhat(_repo, oId, trangThai, NguonTrangThai.Admin, _clock.BayGio, ct);
+        CapNhat(_repo, _phat, oId, trangThai, NguonTrangThai.Admin, _clock.BayGio, ct);
 
-    /// <summary>Dùng chung cho Admin (nguồn ADMIN) và AI (nguồn AI, qua IBaiXeModule).</summary>
-    internal static async Task CapNhat(IBaiXeRepository repo, int oId, string? trangThai, string nguon, DateTime bayGio, CancellationToken ct)
+    /// <summary>
+    /// Dùng chung cho Admin (nguồn ADMIN), AI (nguồn AI) và người dùng (nguồn USER), hai nguồn sau qua IBaiXeModule.
+    /// Lưu xong, trạng thái thật sự đổi thì phát TrangThaiODaDoi (AI báo lại cùng trạng thái mỗi giây thì không phát).
+    /// </summary>
+    internal static async Task CapNhat(IBaiXeRepository repo, IPhatSuKien? phat, int oId, string? trangThai, string nguon, DateTime bayGio,
+                                       CancellationToken ct)
     {
-        _ = await repo.TimOAsync(oId, ct) ?? throw Loi.KhongThay("KHONG_TIM_THAY_O", "Không tìm thấy ô.");
+        var o = await repo.TimOAsync(oId, ct) ?? throw Loi.KhongThay("KHONG_TIM_THAY_O", "Không tìm thấy ô.");
         var t = await repo.TimTrangThaiOAsync(oId, ct);
+        var cu = t?.TrangThai;
         if (t is null) repo.Them(TrangThaiO.Tao(oId, trangThai!, nguon, bayGio));
         else t.CapNhat(trangThai, nguon, bayGio);
         await repo.LuuAsync(ct);
+        if (phat is not null && cu != trangThai)
+            await phat.PhatAsync(new TrangThaiODaDoi(oId, o.KhuId, trangThai!, nguon, bayGio), ct);
     }
 }
 
@@ -242,10 +264,9 @@ public class LayChoTrongUseCase
         var ds = khu.Where(k => k.DangDung).OrderBy(k => k.Ten).Select(k =>
         {
             var dsO = o.Where(x => x.KhuId == k.Id).OrderBy(x => x.MaO)
-                       .Select(x => new OChoTrongDto(x.Id, x.MaO, TrangThaiO.HienThi(tt.GetValueOrDefault(x.Id), bayGio))).ToList();
+                       .Select(x => new OChoTrongDto(x.Id, x.MaO, TrangThaiO.HienThi(tt.GetValueOrDefault(x.Id)))).ToList();
             return new KhuChoTrongDto(k.Id, k.Ten, k.LoaiXeId, dsO.Count,
-                dsO.Count(x => x.TrangThai == TrangThaiOMa.Trong), dsO.Count(x => x.TrangThai == TrangThaiOMa.CoXe),
-                dsO.Count(x => x.TrangThai == TrangThaiOMa.KhongRo), dsO);
+                dsO.Count(x => x.TrangThai == TrangThaiOMa.Trong), dsO.Count(x => x.TrangThai == TrangThaiOMa.CoXe), dsO);
         }).ToList();
         return new ChoTrongDto(bayGio, ds);
     }
@@ -257,10 +278,30 @@ public class BaiXeModule : IBaiXeModule
     private readonly IBaiXeRepository _repo;
     private readonly ICauHinhBaiQuery _q;
     private readonly IClock _clock;
-    public BaiXeModule(IBaiXeRepository repo, ICauHinhBaiQuery q, IClock clock) { _repo = repo; _q = q; _clock = clock; }
+    private readonly IPhatSuKien? _phat;
+    public BaiXeModule(IBaiXeRepository repo, ICauHinhBaiQuery q, IClock clock, IPhatSuKien? phat = null)
+    { _repo = repo; _q = q; _clock = clock; _phat = phat; }
 
     public Task CapNhatTrangThaiOAsync(int oId, string trangThai, CancellationToken ct = default) =>
-        DatTrangThaiOUseCase.CapNhat(_repo, oId, trangThai, NguonTrangThai.Ai, _clock.BayGio, ct);
+        DatTrangThaiOUseCase.CapNhat(_repo, _phat, oId, trangThai, NguonTrangThai.Ai, _clock.BayGio, ct);
+
+    public Task NguoiDungBaoDaDoAsync(int oId, CancellationToken ct = default) =>
+        DatTrangThaiOUseCase.CapNhat(_repo, _phat, oId, TrangThaiOMa.CoXe, NguonTrangThai.NguoiDung, _clock.BayGio, ct);
+
+    public async Task<IReadOnlyList<OThongTin>> LayOCuaKhuAsync(int khuId, CancellationToken ct = default)
+    {
+        var tt = (await _q.LayTrangThaiOAsync(ct)).ToDictionary(t => t.OId);
+        return (await _q.LayOAsync(ct)).Where(o => o.KhuId == khuId).OrderBy(o => o.MaO)
+            .Select(o => new OThongTin(o.Id, o.KhuId, o.MaO, o.Hang, o.Cot, TrangThaiO.HienThi(tt.GetValueOrDefault(o.Id)))).ToList();
+    }
+
+    public async Task<OThongTin?> LayOAsync(int oId, CancellationToken ct = default)
+    {
+        var o = (await _q.LayOAsync(ct)).FirstOrDefault(x => x.Id == oId);
+        if (o is null) return null;
+        var t = (await _q.LayTrangThaiOAsync(ct)).FirstOrDefault(x => x.OId == oId);
+        return new OThongTin(o.Id, o.KhuId, o.MaO, o.Hang, o.Cot, TrangThaiO.HienThi(t));
+    }
 
     public async Task<IReadOnlyList<KhuThongTin>> LayKhuAsync(CancellationToken ct = default)
     {

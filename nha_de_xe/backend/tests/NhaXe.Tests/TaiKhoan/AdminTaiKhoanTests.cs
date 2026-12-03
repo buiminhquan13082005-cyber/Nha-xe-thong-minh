@@ -19,17 +19,17 @@ public class AdminTaiKhoanTests
     public async Task Dang_nhap_may_moi_ghi_de_ma_day_may_cu()
     {
         var (repo, dn) = Tao();
-        await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456", "ma-may-1"));
-        await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456", "ma-may-2"));
+        await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456", "ExponentPushToken[may1]"));
+        await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456", "ExponentPushToken[may2]"));
         var mod = new TaiKhoanModule(repo);
-        Assert.Equal("ma-may-2", (await mod.LayMaDayAsync([2]))[2]);
+        Assert.Equal("ExponentPushToken[may2]", (await mod.LayMaDayAsync([2]))[2]);
     }
 
     [Fact]
     public async Task Dang_nhap_tren_web_khong_co_ma_thi_xoa_ma_cu()
     {
         var (repo, dn) = Tao();
-        await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456", "ma-may-1"));
+        await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456", "ExponentPushToken[may1]"));
         await dn.ThucHienAsync(new DangNhapLenh("0900000002", "123456"));
         Assert.Empty(await new TaiKhoanModule(repo).LayMaDayAsync([2]));
     }

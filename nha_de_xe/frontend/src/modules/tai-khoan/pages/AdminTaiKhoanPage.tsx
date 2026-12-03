@@ -12,6 +12,9 @@ export function AdminTaiKhoanPage() {
   const ds = useTaiDuLieu(() => services.adminTaiKhoan.layDanhSach(loc.tuKhoa, loc.trangThai), [loc]);
   const [loi, setLoi] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [suaId, setSuaId] = useState<number | null>(null);
+  const [suaForm, setSuaForm] = useState({ hoTen: '', sdt: '', email: '' });
+  const [dangLuuSua, setDangLuuSua] = useState(false);
 
   async function doi(id: number, ten: string, khoa: boolean) {
     if (khoa && !confirm(`Khoá tài khoản ${ten}? Người này sẽ bị đăng xuất và không đăng nhập được.`)) return;
@@ -21,6 +24,15 @@ export function AdminTaiKhoanPage() {
       setOk(`${khoa ? 'Đã khoá' : 'Đã mở khoá'} ${ten}.`);
       await ds.taiLai();
     } catch (e) { setLoi((e as Error).message); }
+  }
+
+  async function luuSua(id: number) {
+    setLoi(null); setOk(null); setDangLuuSua(true);
+    try {
+      await services.adminTaiKhoan.sua(id, suaForm);
+      setOk('Đã cập nhật thông tin tài khoản.'); setSuaId(null); await ds.taiLai();
+    } catch (e) { setLoi((e as Error).message); }
+    finally { setDangLuuSua(false); }
   }
 
   return (
@@ -42,13 +54,13 @@ export function AdminTaiKhoanPage() {
       {ds.duLieu && (
         <div className="bang-cuon">
           <table className="bang">
-            <thead><tr><th>Họ tên</th><th>SĐT</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th></th></tr></thead>
+            <thead><tr><th>Họ tên</th><th>SĐT</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th>Thao tác</th></tr></thead>
             <tbody>
               {ds.duLieu.map((t) => (
                 <tr key={t.id}>
-                  <td><strong>{t.hoTen}</strong></td>
-                  <td>{t.sdt}</td>
-                  <td>{t.email ?? '—'}</td>
+                  <td>{suaId === t.id ? <input aria-label="Họ tên" value={suaForm.hoTen} onChange={(e) => setSuaForm({ ...suaForm, hoTen: e.target.value })} /> : <strong>{t.hoTen}</strong>}</td>
+                  <td>{suaId === t.id ? <input aria-label="Số điện thoại" value={suaForm.sdt} onChange={(e) => setSuaForm({ ...suaForm, sdt: e.target.value })} /> : t.sdt}</td>
+                  <td>{suaId === t.id ? <input aria-label="Email" type="email" value={suaForm.email} onChange={(e) => setSuaForm({ ...suaForm, email: e.target.value })} /> : (t.email ?? '—')}</td>
                   <td>{t.vaiTro === 'ADMIN' ? 'Quản trị' : 'Người dùng'}</td>
                   <td>
                     <span className={`nhan ${t.trangThai === 'KHOA' ? 'nhan-loi' : 'nhan-ok'}`}>{t.trangThai === 'KHOA' ? 'Đã khoá' : 'Hoạt động'}</span>
@@ -56,9 +68,17 @@ export function AdminTaiKhoanPage() {
                   </td>
                   <td>{dinhDangNgay(t.dangNhapLuc)}</td>
                   <td>
-                    {t.vaiTro !== 'ADMIN' && (t.trangThai === 'KHOA'
-                      ? <button className="nut nut-phu nut-nho" onClick={() => void doi(t.id, t.hoTen, false)}>Mở khoá</button>
-                      : <button className="nut nut-nguy nut-nho" onClick={() => void doi(t.id, t.hoTen, true)}>Khoá</button>)}
+                    {suaId === t.id ? (
+                      <div className="hang-nut">
+                        <button className="nut nut-nho" disabled={dangLuuSua} onClick={() => void luuSua(t.id)}>Lưu</button>
+                        <button className="nut nut-phu nut-nho" onClick={() => setSuaId(null)}>Huỷ</button>
+                      </div>
+                    ) : <div className="hang-nut">
+                      <button className="nut nut-phu nut-nho" onClick={() => { setSuaId(t.id); setSuaForm({ hoTen: t.hoTen, sdt: t.sdt, email: t.email ?? '' }); }}>Sửa</button>
+                      {t.vaiTro !== 'ADMIN' && (t.trangThai === 'KHOA'
+                        ? <button className="nut nut-phu nut-nho" onClick={() => void doi(t.id, t.hoTen, false)}>Mở khoá</button>
+                        : <button className="nut nut-nguy nut-nho" onClick={() => void doi(t.id, t.hoTen, true)}>Khoá</button>)}
+                    </div>}
                   </td>
                 </tr>
               ))}

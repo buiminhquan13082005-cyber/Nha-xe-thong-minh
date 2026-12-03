@@ -20,6 +20,9 @@ export interface ICongRaVaoService {
   // Khách
   layRaVaoCuaToi(): Promise<RaVaoCuaToi>;
   nguoiDungXeTraLoi(yeuCauId: number, dongY: boolean): Promise<void>;
+  baoMatXe(luotGuiId: number): Promise<void>;
+  luuMauHuanLuyenBienSo(anh: File, bienSoAiDoc: string, doTinCay: number, bienSoDung: string, cong: 'VAO' | 'RA', luotGuiId: number | null): Promise<void>;
+  xuatDuLieuHuanLuyenBienSo(): Promise<Blob>;
 }
 
 export class ApiCongRaVaoService implements ICongRaVaoService {
@@ -38,6 +41,13 @@ export class ApiCongRaVaoService implements ICongRaVaoService {
   moTay(luotGuiId: number, lyDo: string) { return this.http.post<KetQuaCong>('/api/admin/cong/mo-tay', { luotGuiId, lyDo }); }
   layRaVaoCuaToi() { return this.http.get<RaVaoCuaToi>('/api/ra-vao'); }
   nguoiDungXeTraLoi(id: number, dongY: boolean) { return this.http.put<void>(`/api/ra-vao/yeu-cau/${id}`, { dongY }); }
+  baoMatXe(id: number) { return this.http.post<void>(`/api/ra-vao/luot/${id}/bao-mat`, { lyDo: null }); }
+  luuMauHuanLuyenBienSo(anh: File, bienSoAiDoc: string, doTinCay: number, bienSoDung: string, cong: 'VAO' | 'RA', luotGuiId: number | null) {
+    const f = new FormData(); f.append('anh', anh); f.append('bienSoAiDoc', bienSoAiDoc); f.append('doTinCay', String(doTinCay));
+    f.append('bienSoDung', bienSoDung); f.append('cong', cong); if (luotGuiId != null) f.append('luotGuiId', String(luotGuiId));
+    return this.http.postForm<void>('/api/admin/ai-bien-so/du-lieu-huan-luyen', f);
+  }
+  xuatDuLieuHuanLuyenBienSo() { return this.http.getBlob('/api/admin/ai-bien-so/xuat-du-lieu-huan-luyen'); }
 }
 
 function formAnh(anh: File, bienSo?: string, tuDong?: boolean) {

@@ -67,15 +67,26 @@ public class QuanLyBaiTests
         Assert.Equal("LOAI_XE_SAI", Assert.Throws<LoiNghiepVu>(() => KhuVuc.Tao("Khu Z", 9, LoaiXe)).Ma);
 
     [Fact]
-    public void TrangThaiDoAiBao_QuaMuoiLamPhut_ThanhKhongRo_AdminDatThiGiuNguyen()
+    public void TrangThaiO_ChiConTrongVaCoXe_ChuaAiBaoThiTrong()
     {
-        var ai = TrangThaiO.Tao(1, TrangThaiOMa.Trong, NguonTrangThai.Ai, T0);
-        Assert.Equal(TrangThaiOMa.Trong, ai.HienThi(T0.AddMinutes(15)));
-        Assert.Equal(TrangThaiOMa.KhongRo, ai.HienThi(T0.AddMinutes(16)));
-        var admin = TrangThaiO.Tao(1, TrangThaiOMa.CoXe, NguonTrangThai.Admin, T0);
-        Assert.Equal(TrangThaiOMa.CoXe, admin.HienThi(T0.AddDays(1)));
-        Assert.Equal(TrangThaiOMa.KhongRo, TrangThaiO.HienThi(null, T0));
-        Assert.Equal("TRANG_THAI_O_SAI", Assert.Throws<LoiNghiepVu>(() => admin.CapNhat("DAY", NguonTrangThai.Admin, T0)).Ma);
+        var ai = TrangThaiO.Tao(1, TrangThaiOMa.CoXe, NguonTrangThai.Ai, T0);
+        Assert.Equal(TrangThaiOMa.CoXe, TrangThaiO.HienThi(ai)); // AI lâu không báo vẫn giữ trạng thái cuối (bỏ "không rõ")
+        Assert.Equal(TrangThaiOMa.Trong, TrangThaiO.HienThi(null));
+        Assert.Equal("TRANG_THAI_O_SAI", Assert.Throws<LoiNghiepVu>(() => ai.CapNhat("KHONG_RO", NguonTrangThai.Admin, T0)).Ma);
+        Assert.Equal("TRANG_THAI_O_SAI", Assert.Throws<LoiNghiepVu>(() => ai.CapNhat("DAY", NguonTrangThai.Admin, T0)).Ma);
+    }
+
+    [Fact]
+    public void ViTriO_PhaiCoCaHangVaCot_TrongKhoang()
+    {
+        var o = ODo.Tao(Khu(1, "Khu G"), "G01", null);
+        o.DatViTri(2, 7);
+        Assert.Equal((2, 7), (o.Hang!.Value, o.Cot!.Value));
+        o.DatViTri(null, null);
+        Assert.Null(o.Hang);
+        Assert.Equal("VI_TRI_O_SAI", Assert.Throws<LoiNghiepVu>(() => o.DatViTri(1, null)).Ma);
+        Assert.Equal("VI_TRI_O_SAI", Assert.Throws<LoiNghiepVu>(() => o.DatViTri(0, 3)).Ma);
+        Assert.Equal("VI_TRI_O_SAI", Assert.Throws<LoiNghiepVu>(() => o.DatViTri(1, ODo.CotToiDa + 1)).Ma);
     }
 
     [Fact]
@@ -92,11 +103,11 @@ public class QuanLyBaiTests
         }
         q.TrangThai.Add(TrangThaiO.Tao(1, TrangThaiOMa.Trong, NguonTrangThai.Admin, T0));
         q.TrangThai.Add(TrangThaiO.Tao(2, TrangThaiOMa.CoXe, NguonTrangThai.Ai, T0.AddMinutes(-1)));
-        // ô 3 chưa ai báo → không rõ
+        // ô 3 chưa ai báo → trống
 
         var kq = await new LayChoTrongUseCase(q, new FakeClock { BayGio = T0 }).ThucHienAsync();
         var k = Assert.Single(kq.Khu);
-        Assert.Equal((3, 1, 1, 1), (k.SoO, k.SoTrong, k.SoCoXe, k.SoKhongRo));
+        Assert.Equal((3, 2, 1), (k.SoO, k.SoTrong, k.SoCoXe));
     }
 
     [Fact]

@@ -1,9 +1,10 @@
 // Chép và chỉnh từ nha_de_xe/frontend/src/modules/goi-cho/components/XeThe.tsx, sửa ở web thì nhớ sửa ở đây.
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { thongDiepLoi } from '@/shared/api/loiApi';
 import { useAuth } from '@/shared/auth/AuthContext';
+import { kieuChung } from '@/shared/ui/ManHinh';
 import { Nhan, Nut, The, ThongBao } from '@/shared/ui/ui';
 import { dinhDangNgay, dinhDangTien, hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
 import { bo, chu, khoang, mau } from '@/shared/theme';
@@ -19,6 +20,27 @@ export function XeThe({ xe, onDoi, toSang = false }: { xe: XeDuocDung; onDoi?: (
   const canAnh = xe.laChuXe && (xe.trangThaiDuyet === 'TU_CHOI' || (xe.trangThaiDuyet === 'CHO_DUYET' && !xe.coAnhGiayDangKy));
   const [xemAnh, setXemAnh] = useState(false);
   const [phienBanAnh, setPhienBanAnh] = useState(0);
+  const [dangLuuXe, setDangLuuXe] = useState(false);
+  const [loiXe, setLoiXe] = useState<string | null>(null);
+  const { services } = useAuth();
+
+  async function doiChiaSe(value: boolean) {
+    setDangLuuXe(true); setLoiXe(null);
+    try { await services.xe.doiChiaSe(xe.xeId, value); await onDoi?.(); }
+    catch (e) { setLoiXe(thongDiepLoi(e)); }
+    finally { setDangLuuXe(false); }
+  }
+  function xacNhanXoa() {
+    Alert.alert('Xoá xe', `Xoá xe ${hienThiBienSo(xe.bienSo)}? Lịch sử gửi xe vẫn được lưu.`, [
+      { text: 'Huỷ', style: 'cancel' },
+      { text: 'Xoá xe', style: 'destructive', onPress: () => { void (async () => {
+        setDangLuuXe(true); setLoiXe(null);
+        try { await services.xe.xoaXe(xe.xeId); await onDoi?.(); }
+        catch (e) { setLoiXe(thongDiepLoi(e)); }
+        finally { setDangLuuXe(false); }
+      })(); } },
+    ]);
+  }
 
   return (
     <The style={[{ gap: khoang.m }, toSang && s.toSang]}>
@@ -52,6 +74,20 @@ export function XeThe({ xe, onDoi, toSang = false }: { xe: XeDuocDung; onDoi?: (
         <ThongBao loai="loi">{`Gói ${xe.goiBiHuyTen} bị Admin huỷ ngày ${dinhDangNgay(xe.goiBiHuyLuc)}. Lý do: ${xe.goiBiHuyLyDo}`}</ThongBao>
       )}
       {xe.trangThaiDuyet === 'BI_GO' && <ThongBao loai="loi">{`Xe bị Admin gỡ khỏi hệ thống. Lý do: ${xe.lyDoGo ?? 'không ghi'}`}</ThongBao>}
+
+      {xe.laChuXe && xe.trangThaiDuyet !== 'BI_GO' && (
+        <View style={s.quanLyXe}>
+          <View style={kieuChung.dong}>
+            <Text style={kieuChung.giaTri}>Chia sẻ cho nhóm</Text>
+            <Switch value={xe.chiaSeNhom} disabled={dangLuuXe || (xe.dangTrongBai && xe.chiaSeNhom)} onValueChange={(v) => void doiChiaSe(v)} />
+          </View>
+          {xe.chiaSeNhom && xe.dangTrongBai && <Text style={s.mo}>Không thể tắt chia sẻ khi xe còn trong bãi.</Text>}
+          <Nut kieu="loi" nhan="Xoá xe" dangGui={dangLuuXe} tat={dangLuuXe || xe.dangTrongBai || xe.conHan} onPress={xacNhanXoa} />
+          {xe.dangTrongBai && <Text style={s.mo}>Lấy xe ra khỏi bãi trước khi xoá.</Text>}
+          {xe.conHan && <Text style={s.mo}>Huỷ gói còn hiệu lực trước khi xoá xe.</Text>}
+          {loiXe && <ThongBao loai="loi">{loiXe}</ThongBao>}
+        </View>
+      )}
 
       {xe.laChuXe && xe.coAnhGiayDangKy && (
         <>
@@ -111,7 +147,6 @@ const s = StyleSheet.create({
   toSang: { borderColor: mau.chinh, borderWidth: 2 },
   dau: { flexDirection: 'row', alignItems: 'flex-start', gap: khoang.s },
   bienSo: { fontSize: 22, fontWeight: '800', color: mau.chu, letterSpacing: 0.5 },
-  mo: { fontSize: chu.nho, color: mau.mo },
   bang: { gap: 6 },
   dong: { flexDirection: 'row', justifyContent: 'space-between', gap: khoang.s },
   nhan: { fontSize: chu.nho, color: mau.mo },
@@ -119,4 +154,6 @@ const s = StyleSheet.create({
   hangNut: { flexDirection: 'row', flexWrap: 'wrap', gap: khoang.s },
   nut: { flex: 1, minWidth: 140 },
   taiLai: { gap: khoang.s, padding: khoang.m, borderRadius: bo.vua, backgroundColor: mau.the2 },
+  quanLyXe: { gap: khoang.s, padding: khoang.m, borderRadius: bo.vua, backgroundColor: mau.the2 },
+  mo: { fontSize: chu.nho, color: mau.mo },
 });

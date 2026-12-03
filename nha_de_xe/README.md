@@ -9,10 +9,10 @@ Modular Monolith: một API ASP.NET Core trên .NET 10, chia 10 module, mỗi mo
 |---|---|
 | `backend/` | `NhaXe.slnx`, `src/SharedKernel` (IClock, LoiNghiepVu, sự kiện), `src/Api` (Program.cs chỉ lắp ráp, middleware lỗi, phát sự kiện), `src/Modules/` (thêm dần), `tests/NhaXe.Tests` |
 | `frontend/` | React + TypeScript (Vite). `src/app` (route, khung, composition root), `src/shared` (gọi API, giao diện chung), `src/modules/` (thêm dần) |
-| `database/` | `nha-xe.sql` (tạo mới: cấu hình, gói giá, sơ đồ bãi; **không có tài khoản**) + `migrations/V002..V018` (chạy lại nhiều lần vẫn an toàn; V017: 17 khu ô tô A–Q theo sơ đồ, sức chứa 0 để Admin nhập; V018: đếm nhập sai mã khôi phục) |
+| `database/` | `nha-xe.sql` (tạo mới: cấu hình, gói giá, sơ đồ bãi; **không có tài khoản**) + `migrations/V002..V021` (chạy lại nhiều lần vẫn an toàn; V017: 17 khu ô tô A–Q theo sơ đồ, sức chứa 0 để Admin nhập; V018: sơ đồ từng ô ô tô; V019: chia sẻ / xoá mềm xe; V020: dữ liệu huấn luyện biển số; V021: đếm nhập sai mã khôi phục) |
 | `docker/` | Dockerfile API, Dockerfile web, `nginx.conf`, `db-init.sh` |
 | `models/` | File ONNX của Model A, PaddleOCR, PKLot (chép vào khi làm module AI) |
-| `docs/` | Kiến trúc module và hình luồng từng module |
+| `docs/` | Kiến trúc module, hình luồng từng module và ghi chú chức năng bổ sung (`Cap-nhat-chuc-nang-theo-danh-sach.md`) |
 
 ## Chạy bằng Docker (cách khuyên dùng)
 
@@ -44,6 +44,11 @@ cd frontend; npm install;  npm run dev            # http://localhost:5173, /api 
 `localhost,14330` và mật khẩu trong `.env`.
 Chạy API không qua Docker thì đặt biến môi trường cho admin đầu tiên trước khi `dotnet run` (PowerShell):
 `$env:AdminDauTien__Sdt="09xxxxxxxx"; $env:AdminDauTien__Email="admin@..."; $env:AdminDauTien__MatKhau="..."`.
+
+## Chức năng cập nhật theo rà soát 02/12/2026
+
+Các phần B1, B2, B3 (ngừng/mở bán gói), B4, B5 và B6 đã được bổ sung một phần hoặc đầy đủ theo bảng ưu tiên.
+Phần cấu hình phí quá hạn/ngày của B3 được để chờ quyết định của nhóm về cách áp dụng mức phí mới. B1 hiện chặn tắt chia sẻ khi có bất kỳ lượt gửi mở nào do dữ liệu chưa lưu người gửi xe. Chi tiết API, migration và các giới hạn xác minh xem tại [`docs/Cap-nhat-chuc-nang-theo-danh-sach.md`](docs/Cap-nhat-chuc-nang-theo-danh-sach.md).
 
 ## Quy trình làm một module
 

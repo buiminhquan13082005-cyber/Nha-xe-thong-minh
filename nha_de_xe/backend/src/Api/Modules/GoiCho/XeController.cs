@@ -22,6 +22,15 @@ public class XeController : ControllerBase
     public Task<IReadOnlyList<XeDuocDungDto>> LayDanhSach([FromServices] LayXeCuaToiUseCase uc, CancellationToken ct)
         => uc.ThucHienAsync(User.TaiKhoanId(), ct);
 
+    [HttpPut("{xeId:int}/chia-se")]
+    public Task<DoiChiaSeXeDto> DoiChiaSe(int xeId, [FromBody] DoiChiaSeXeLenh lenh,
+        [FromServices] DoiChiaSeXeUseCase uc, CancellationToken ct) =>
+        uc.ThucHienAsync(User.TaiKhoanId(), xeId, lenh, ct);
+
+    [HttpDelete("{xeId:int}")]
+    public async Task<IActionResult> Xoa(int xeId, [FromServices] XoaXeUseCase uc, CancellationToken ct)
+    { await uc.ThucHienAsync(User.TaiKhoanId(), xeId, ct); return NoContent(); }
+
     [HttpPost]
     public async Task<IActionResult> Them([FromBody] ThemXeLenh lenh, [FromServices] ThemXeUseCase uc, CancellationToken ct)
         => StatusCode(201, new { xeId = await uc.ThucHienAsync(User.TaiKhoanId(), lenh, ct) });

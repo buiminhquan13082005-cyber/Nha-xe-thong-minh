@@ -67,6 +67,7 @@ export class GiaAdminGoiChoService implements IAdminGoiChoService {
   huyGoi(id: number, lyDo: string, chinhSach: string) { return this.that.huyGoi(id, lyDo, chinhSach); }
   layBangGia() { return this.that.layBangGia(); }
   doiGia(goiId: number, gia: number) { return this.that.doiGia(goiId, gia); }
+  doiTrangThaiBan(goiId: number, dangBan: boolean) { return this.that.doiTrangThaiBan(goiId, dangBan); }
   doiSucChua(loaiXeId: number, sucChua: number) { return this.that.doiSucChua(loaiXeId, sucChua); }
 
   async demXeChoDuyet() { return (await this.that.layXeChoDuyet()).length; }

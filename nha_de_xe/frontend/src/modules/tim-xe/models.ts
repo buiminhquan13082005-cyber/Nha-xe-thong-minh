@@ -96,3 +96,28 @@ export interface DuongRaBanDo { tuKhuId: number; tongMet: number; diem: DiemBanD
 export interface XeRaKhu { luotGuiId: number; xeId: number; bienSo: string; khuId: number; tenKhu: string; raLuc: string; duong: DuongRaBanDo | null }
 /** GET /api/dieu-huong/cua-toi/ra. */
 export interface DuongRaCuaToi { bayGio: string; xeRaKhu: XeRaKhu | null }
+
+// ---------------- Sơ đồ TỪNG Ô của khu ô tô ----------------
+
+/**
+ * Trạng thái một ô trên sơ đồ (chỉ 3 trạng thái, KHÔNG có "Không rõ"):
+ * TRONG: chưa có xe · CO_XE: PKLot (hoặc Admin) thấy có xe
+ * DANG_DO: ô đang được giữ cho một xe vừa qua camera VÀO của khu (tối đa 5 phút), hiện nhấp nháy.
+ * DANG_DO do backend TÍNH ra từ bảng giữ ô, không lưu vào trang_thai_o.
+ */
+export type TrangThaiOSoDo = 'TRONG' | 'CO_XE' | 'DANG_DO';
+
+/** Một ô trên lưới. hang, cot đếm từ 1 (lấy từ o_do.toa_do_so_do = {"hang":1,"cot":7}). */
+export interface OTrenSoDo {
+  id: number; maO: string; hang: number; cot: number;
+  trangThai: TrangThaiOSoDo;
+  /** true: ô đang giữ cho xe của người đang xem (chỉ trên app chủ xe; Admin luôn false). */
+  cuaToi: boolean;
+  /** Hết giờ giữ ô (chỉ có khi DANG_DO). */
+  giuDenLuc: string | null;
+}
+
+/** Sơ đồ ô của một khu. Không có biển số (Admin và người dùng cùng xem chỗ trống). */
+export interface SoDoOKhu { bayGio: string; khuId: number; ten: string; maSoDo: string | null; o: OTrenSoDo[] }
+
+export const TEN_TRANG_THAI_O: Record<TrangThaiOSoDo, string> = { TRONG: 'Trống', CO_XE: 'Có xe', DANG_DO: 'Đang đỗ' };

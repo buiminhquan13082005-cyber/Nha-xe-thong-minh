@@ -30,8 +30,9 @@ public class ThongBaoModule : IThongBaoModule
     private readonly IThongBaoStore _store;
     private readonly ITaiKhoanModule _taiKhoan;
     private readonly IDayThoiGianThuc? _day;
-    public ThongBaoModule(IThongBaoStore store, ITaiKhoanModule taiKhoan, IDayThoiGianThuc? day = null)
-    { _store = store; _taiKhoan = taiKhoan; _day = day; }
+    private readonly IDayDienThoai? _dienThoai;
+    public ThongBaoModule(IThongBaoStore store, ITaiKhoanModule taiKhoan, IDayThoiGianThuc? day = null, IDayDienThoai? dienThoai = null)
+    { _store = store; _taiKhoan = taiKhoan; _day = day; _dienThoai = dienThoai; }
 
     public Task GuiAsync(int taiKhoanId, string loai, string noiDung, DichThongBao? dich = null, CancellationToken ct = default) =>
         GuiNhieuAsync(new[] { taiKhoanId }, loai, noiDung, dich, ct);
@@ -64,8 +65,13 @@ public class ThongBaoModule : IThongBaoModule
     private async Task LuuVaDayAsync(IReadOnlyList<int> ds, string loai, string nd, DichThongBao? dich, CancellationToken ct)
     {
         var daLuu = await _store.ThemAsync(ds, loai, nd, dich?.HanhDong, dich?.ThamChieuId, ChongLapGiay, ct);
-        if (_day is null || daLuu.Count == 0) return;
-        try { await _day.DayAsync(daLuu.Select(t => new TinDay(t.TaiKhoanId, t.Id, loai, nd, dich?.HanhDong, dich?.ThamChieuId)).ToList(), ct); }
+        if (daLuu.Count == 0) return; // chống lặp đã bỏ hết: 2 bản API cùng xử lý một xe thì điện thoại cũng chỉ rung 1 lần
+        var tin = daLuu.Select(t => new TinDay(t.TaiKhoanId, t.Id, loai, nd, dich?.HanhDong, dich?.ThamChieuId)).ToList();
+        // Điện thoại trước: chỉ xếp hàng (không chờ mạng), và không bị lỗi SignalR chặn mất
+        try { _dienThoai?.XepHang(tin); }
+        catch (Exception) { } // đã lưu hộp thư, đẩy hỏng không sao
+        if (_day is null) return;
+        try { await _day.DayAsync(tin, ct); }
         catch (Exception e) when (e is not OperationCanceledException) { } // đã lưu hộp thư, đẩy hỏng không sao
     }
 }

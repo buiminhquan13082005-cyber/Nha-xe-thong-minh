@@ -31,6 +31,8 @@ public class GoiChoDbContext : DbContext
             e.Property(x => x.LyDoTuChoi).HasColumnName("ly_do_tu_choi");
             e.Property(x => x.DuyetLuc).HasColumnName("duyet_luc").HasColumnType("datetime2(0)");
             e.Property(x => x.DuyetBoiId).HasColumnName("duyet_boi_id");
+            e.Property(x => x.DaXoa).HasColumnName("da_xoa");
+            e.Property(x => x.XoaLuc).HasColumnName("xoa_luc").HasColumnType("datetime2(0)");
         });
         b.Entity<LoaiXe>(e =>
         {

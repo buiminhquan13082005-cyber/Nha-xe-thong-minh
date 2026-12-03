@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { BanDoBai, ChuThichSoDo } from '@/modules/tim-xe/components/BanDoBai';
-import { MucChoKhu, TheKhu } from '@/modules/tim-xe/components/KhuUi';
+import { MucChoKhu, NhanMuc, TheKhu } from '@/modules/tim-xe/components/KhuUi';
 import type { DuongDiBanDo } from '@/modules/tim-xe/models';
 import { khuXeMayTrenSoDo } from '@/modules/tim-xe/soDoXeMay';
 import { thongDiepLoi } from '@/shared/api/loiApi';
@@ -10,9 +11,12 @@ import { kieuChung, ManHinh } from '@/shared/ui/ManHinh';
 import { Nut, The, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { SoChay } from '@/shared/ui/chuyenDong';
+import { IconTiep } from '@/shared/ui/icons';
 import { dinhDangTien } from '@/shared/utils/format';
 import { dinhDangNgay } from '@/shared/utils/ngayGio';
-import { chu, khoang, mau } from '@/shared/theme';
+import { bo, chu, khoang, mau } from '@/shared/theme';
+
+const LOAI_O_TO = 1;
 
 /** Nhóm số theo kiểu Việt Nam: 1.234 (dinhDangTien rồi bỏ " đ"). */
 const so = (n: number) => dinhDangTien(n).replace(' đ', '');
@@ -21,6 +25,7 @@ const so = (n: number) => dinhDangTien(n).replace(' đ', '');
  * Sơ đồ chỗ trống (giống SoDoChoTrongPage.tsx của web, phần người dùng). Hiện chỉ làm XE MÁY: 3 chấm R, S, Hầm B1/B2.
  * Số trên chấm là chỗ còn trống (đã trừ suất đang giữ cho xe vừa qua cổng). Tự cập nhật mỗi 10 giây.
  * Chạm chấm khu → thẻ khu → "Xem đường đi" từ Cổng vào X (chỉ để xem: không tạo phiên, không giữ suất).
+ * Khu ô tô: chưa có chấm trên ảnh ở app, liệt kê bên dưới; chạm một khu → sơ đồ từng ô (o-khu/[khuId]).
  */
 export default function SoDoChoTrongScreen() {
   const { services } = useAuth();
@@ -28,6 +33,7 @@ export default function SoDoChoTrongScreen() {
   const khuXeMay = khuXeMayTrenSoDo(ds.duLieu?.khu);
   const tongCon = khuXeMay.reduce((t, k) => t + k.conLai, 0);
   const tongSucChua = khuXeMay.reduce((t, k) => t + k.sucChua, 0);
+  const khuOTo = (ds.duLieu?.khu ?? []).filter((k) => k.loaiXeId === LOAI_O_TO);
   const [dangKeo, setDangKeo] = useState(false);
 
   const [chonId, setChonId] = useState<number | null>(null);
@@ -77,6 +83,23 @@ export default function SoDoChoTrongScreen() {
       <Text style={kieuChung.tieuDeMuc}>Chi tiết khu xe máy</Text>
       {ds.dangTai && !ds.duLieu && <ActivityIndicator color={mau.chinh} />}
       {ds.duLieu && <MucChoKhu khu={khuXeMay} chiTiet />}
+
+      {ds.duLieu && khuOTo.length > 0 && (
+        <>
+          <Text style={kieuChung.tieuDeMuc}>Khu ô tô: xem từng ô</Text>
+          {khuOTo.map((k) => (
+            <Pressable key={k.id} accessibilityRole="button" accessibilityLabel={`${k.ten}: còn ${k.conLai} trên ${k.sucChua} chỗ. Xem từng ô`}
+              onPress={() => router.push(`/o-khu/${k.id}`)} style={({ pressed }) => [s.khuOTo, pressed && { opacity: 0.8 }]}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={s.khuOToTen}>{k.ten}</Text>
+                <Text style={kieuChung.moNho}>Còn {k.conLai} / {k.sucChua} chỗ · Trống, Có xe, Đang đỗ từng ô</Text>
+              </View>
+              <NhanMuc muc={k.muc} />
+              <IconTiep mau={mau.mo} />
+            </Pressable>
+          ))}
+        </>
+      )}
     </ManHinh>
   );
 }
@@ -85,4 +108,6 @@ const s = StyleSheet.create({
   tong: { flexDirection: 'row', alignItems: 'center', gap: khoang.l },
   tongSo: { fontSize: 40, fontWeight: '900', color: mau.ok },
   tongNhan: { fontSize: chu.vua, fontWeight: '700', color: mau.chu },
+  khuOTo: { flexDirection: 'row', alignItems: 'center', gap: khoang.s, backgroundColor: mau.the, borderRadius: bo.vua, borderWidth: 1, borderColor: mau.vien, padding: khoang.m, minHeight: 56 },
+  khuOToTen: { fontSize: chu.thuong, fontWeight: '700', color: mau.chu },
 });

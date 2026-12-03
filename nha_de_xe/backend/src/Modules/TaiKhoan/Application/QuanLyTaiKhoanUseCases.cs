@@ -103,3 +103,21 @@ public class DangXuatUseCase(ITaiKhoanRepository repo)
         await repo.LuuAsync(ct);
     }
 }
+
+public record CapNhatMaDayLenh(string? MaDay);
+
+/// <summary>
+/// PUT /api/auth/ma-day: app gửi mã đẩy của máy khi mở app (đã đăng nhập từ trước) hoặc khi hệ điều hành cấp mã mới.
+/// maDay = null: người dùng tắt quyền thông báo, ngừng đẩy tới máy này.
+/// </summary>
+public class CapNhatMaDayUseCase(ITaiKhoanRepository repo)
+{
+    public async Task ThucHienAsync(int id, string phien, CapNhatMaDayLenh lenh, CancellationToken ct = default)
+    {
+        var tk = await repo.TimTheoIdAsync(id, ct)
+                 ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_TIM_THAY_TAI_KHOAN", "Không tìm thấy tài khoản.");
+        if (!tk.CapNhatMaDay(phien, lenh.MaDay))
+            throw new LoiNghiepVu(LoaiLoi.ChuaDangNhap, "PHIEN_HET_HIEU_LUC", "Phiên đăng nhập đã hết hiệu lực. Hãy đăng nhập lại.");
+        await repo.LuuAsync(ct);
+    }
+}

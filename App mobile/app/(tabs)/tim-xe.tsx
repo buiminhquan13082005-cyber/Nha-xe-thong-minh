@@ -169,6 +169,11 @@ function TheTimXe({ x, bayGio, khu, khiXong, sang }: { x: XeTimXe; bayGio: strin
         </View>
       )}
 
+      {x.loaiXe === 'O_TO' && !!(x.khuId ?? x.moiVao?.khuId) && (
+        <LienKet nhan={x.khuId ? 'Xem ô xe đang đỗ trong khu' : 'Xem ô được giữ cho xe'}
+          onPress={() => router.push(`/o-khu/${x.khuId ?? x.moiVao!.khuId}`)} />
+      )}
+
       {x.hoTroDinhVi && dangGiu && x.moiVao && (
         <View style={s.viTri}>
           <Text style={s.nhanNho}>MỜI VÀO</Text>

@@ -8,6 +8,8 @@ import { useNgheThongBao } from '@/shared/realtime/useNgheThongBao';
 import { LOI_KHONG_MO_DUOC } from '@/shared/ui/useDichDen';
 import { bo, bong, chu, khoang, mau } from '@/shared/theme';
 import { duongDanCho, nhanHanhDong, type ThongBaoDich } from './dichDen';
+import { docDuLieuDay } from '@/shared/push/duLieuDay';
+import { useLastNotificationResponse } from '@/shared/push/thongBaoDay';
 
 /** Tải lại số chưa đọc mỗi 15 giây (giống Layout.tsx của web), ngoài lúc có SignalR / mở lại app. */
 const CHU_KY_SO_CHUA_DOC_MS = 15_000;
@@ -79,6 +81,19 @@ export function ThongBaoProvider({ batDau, children }: { batDau: boolean; childr
     if (tb.hanhDong) { router.navigate({ pathname: '/thong-bao', params: { loi: LOI_KHONG_MO_DUOC, mo: String(Date.now()) } }); return true; }
     return false;
   }, [services, taiSoChuaDoc]);
+
+  // Bấm thông báo đẩy trên khay hệ thống (cả lúc app đang tắt hẳn): mở đúng màn như bấm thẻ nổi.
+  // Chưa nạp xong phiên (batDau = false) thì chờ; mỗi lần bấm chỉ xử lý một lần (theo identifier).
+  const lanBam = useLastNotificationResponse();
+  const daXuLy = useRef(new Set<string>());
+  useEffect(() => {
+    if (!batDau || !lanBam) return;
+    const khoa = lanBam.notification.request.identifier;
+    if (daXuLy.current.has(khoa)) return;
+    daXuLy.current.add(khoa);
+    const tb = docDuLieuDay(lanBam.notification.request.content.data);
+    if (tb) void moThongBao(tb);
+  }, [batDau, lanBam, moThongBao]);
 
   const value = useMemo(() => ({ soChuaDoc, taiSoChuaDoc, moThongBao }), [soChuaDoc, taiSoChuaDoc, moThongBao]);
   const viec = moi ? nhanHanhDong(moi) : null;

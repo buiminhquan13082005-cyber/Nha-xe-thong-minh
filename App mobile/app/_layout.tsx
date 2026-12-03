@@ -6,6 +6,9 @@ import { ThongBaoProvider } from '@/modules/thong-bao/ThongBaoContext';
 import { DieuHuongToanCuc } from '@/modules/tim-xe/components/DieuHuongToanCuc';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { mau } from '@/shared/theme';
+import { caiDatKhiAppDangMo } from '@/shared/push/thongBaoDay';
+
+caiDatKhiAppDangMo(); // đặt một lần, trước khi có thông báo nào tới
 
 /**
  * Gốc của app: AuthProvider (phiên + SignalR), rồi các bộ theo dõi chỉ chạy khi đã đăng nhập:
@@ -47,6 +50,7 @@ function DieuHuongTheoPhien() {
               <Stack.Screen name="phi-qua-han/[xeId]" options={coTieuDe('Trả phí quá hạn')} />
               <Stack.Screen name="mua-goi/[xeId]" options={coTieuDe('Mua / gia hạn gói')} />
               <Stack.Screen name="so-do" options={coTieuDe('Sơ đồ chỗ trống')} />
+              <Stack.Screen name="o-khu/[khuId]" options={coTieuDe('Sơ đồ từng ô')} />
               <Stack.Screen name="nhom-gia-dinh" options={coTieuDe('Nhóm gia đình')} />
               <Stack.Screen name="doi-mat-khau" options={coTieuDe('Đổi mật khẩu')} />
             </Stack.Protected>

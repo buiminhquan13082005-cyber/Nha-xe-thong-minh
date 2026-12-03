@@ -1,4 +1,5 @@
 using NhaXe.SharedKernel;
+using NhaXe.Modules.TaiKhoan.Domain;
 
 namespace NhaXe.Modules.TaiKhoan.Application;
 
@@ -31,5 +32,26 @@ public class KhoaTaiKhoanUseCase(ITaiKhoanRepository repo)
             ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_CO_TAI_KHOAN", "Không tìm thấy tài khoản.");
         if (khoa) tk.KhoaBoiAdmin(); else tk.MoKhoaBoiAdmin();
         await repo.LuuAsync(ct);
+    }
+}
+
+
+public record SuaTaiKhoanAdminLenh(string HoTen, string Sdt, string Email);
+
+/// <summary>Admin chỉnh họ tên, số điện thoại, email; kiểm tra trùng và chuẩn hoá giống đăng ký.</summary>
+public class SuaTaiKhoanAdminUseCase(ITaiKhoanRepository repo, IClock clock)
+{
+    public async Task<TaiKhoanAdminDto> ThucHienAsync(int taiKhoanId, SuaTaiKhoanAdminLenh lenh, CancellationToken ct = default)
+    {
+        var tk = await repo.TimTheoIdAsync(taiKhoanId, ct)
+            ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_CO_TAI_KHOAN", "Không tìm thấy tài khoản.");
+        var thongTin = ThongTinDangKy.ChuanHoaThongTin(lenh.HoTen, lenh.Sdt, lenh.Email);
+        if (await repo.TonTaiSdtKhacAsync(thongTin.Sdt, taiKhoanId, ct) ||
+            await repo.TonTaiEmailKhacAsync(thongTin.Email, taiKhoanId, ct))
+            throw new LoiNghiepVu(LoaiLoi.XungDot, "TAI_KHOAN_TRUNG", "Số điện thoại hoặc email đã được tài khoản khác sử dụng.");
+        tk.CapNhatThongTin(thongTin.HoTen, thongTin.Sdt, thongTin.Email);
+        await repo.LuuAsync(ct);
+        return new TaiKhoanAdminDto(tk.Id, tk.HoTen, tk.Sdt, tk.Email, tk.VaiTro, tk.TrangThai,
+            tk.DangNhapLuc, tk.KhoaDangNhapDen is { } den && den > clock.BayGio, tk.TaoLuc);
     }
 }

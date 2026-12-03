@@ -94,3 +94,22 @@ export interface DuongRaBanDo { tuKhuId: number; tongMet: number; diem: DiemBanD
 export interface XeRaKhu { luotGuiId: number; xeId: number; bienSo: string; khuId: number; tenKhu: string; raLuc: string; duong: DuongRaBanDo | null }
 /** GET /api/dieu-huong/cua-toi/ra. */
 export interface DuongRaCuaToi { bayGio: string; xeRaKhu: XeRaKhu | null }
+
+// ---------------- Sơ đồ TỪNG Ô khu ô tô (GET /api/khu/{id}/o, POST /api/tim-xe/da-do-o) ----------------
+
+/** TRONG / CO_XE: camera PKLot (hoặc Admin, người dùng) báo · DANG_DO: ô đang giữ cho xe vừa vào khu (tối đa 5 phút). */
+export type TrangThaiOSoDo = 'TRONG' | 'CO_XE' | 'DANG_DO';
+
+/** Một ô trên lưới. hang, cot đếm từ 1 (hàng 1 ở trên, cột 1 sát lối vào). */
+export interface OTrenSoDo {
+  id: number; maO: string; hang: number; cot: number;
+  trangThai: TrangThaiOSoDo;
+  /** true: ô đang giữ cho xe của người đang xem, hoặc ô xe của họ đang đỗ. */
+  cuaToi: boolean;
+  /** Hết giờ giữ ô (chỉ có khi DANG_DO). */
+  giuDenLuc: string | null;
+}
+
+export interface SoDoOKhu { bayGio: string; khuId: number; ten: string; maSoDo: string | null; o: OTrenSoDo[] }
+
+export const TEN_TRANG_THAI_O: Record<TrangThaiOSoDo, string> = { TRONG: 'Trống', CO_XE: 'Có xe', DANG_DO: 'Đang đỗ' };

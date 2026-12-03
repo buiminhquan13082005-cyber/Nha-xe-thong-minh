@@ -23,6 +23,7 @@ export interface IAdminGoiChoService {
   // gói, giá, sức chứa
   layBangGia(): Promise<BangGiaAdmin>;
   doiGia(goiId: number, gia: number): Promise<GoiAdmin>;
+  doiTrangThaiBan(goiId: number, dangBan: boolean): Promise<GoiAdmin>;
   doiSucChua(loaiXeId: number, sucChua: number): Promise<SucChuaLoaiXe>;
 }
 
@@ -52,5 +53,6 @@ export class ApiAdminGoiChoService implements IAdminGoiChoService {
 
   layBangGia() { return this.http.get<BangGiaAdmin>('/api/admin/goi-cho'); }
   doiGia(goiId: number, gia: number) { return this.http.put<GoiAdmin>(`/api/admin/goi-cho/${goiId}/gia`, { gia }); }
+  doiTrangThaiBan(goiId: number, dangBan: boolean) { return this.http.put<GoiAdmin>(`/api/admin/goi-cho/${goiId}/dang-ban`, { dangBan }); }
   doiSucChua(loaiXeId: number, sucChua: number) { return this.http.put<SucChuaLoaiXe>(`/api/admin/loai-xe/${loaiXeId}/suc-chua`, { sucChua }); }
 }

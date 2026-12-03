@@ -112,3 +112,17 @@ public class DoiGiaGoiUseCase
         return new GoiAdminDto(goi.Id, goi.LoaiXeId, goi.Ten, goi.SoNgay, goi.Gia, goi.DangBan);
     }
 }
+
+
+/// <summary>Admin bật hoặc ngừng bán gói; không thay đổi hiệu lực các gói đã mua.</summary>
+public class DoiTrangThaiBanGoiUseCase(IGoiChoRepository goi)
+{
+    public async Task<GoiAdminDto> ThucHienAsync(int goiId, bool dangBan, CancellationToken ct = default)
+    {
+        var entity = await goi.TimDeSuaAsync(goiId, ct)
+            ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_TIM_THAY_GOI", "Không tìm thấy gói.");
+        entity.DoiTrangThaiBan(dangBan);
+        await goi.LuuAsync(ct);
+        return new GoiAdminDto(entity.Id, entity.LoaiXeId, entity.Ten, entity.SoNgay, entity.Gia, entity.DangBan);
+    }
+}

@@ -68,7 +68,7 @@ public class LaySoDoBaiUseCase
             var xeTrongKhu = xe.Where(x => x.KhuId == k.Id).ToList();
             var dsO = o.Where(od => od.KhuId == k.Id).OrderBy(od => od.MaO)
                        .Select(od => new ODoDto(od.Id, od.MaO, xeTrongKhu.FirstOrDefault(x => x.OId == od.Id),
-                                                TrangThaiO.HienThi(trangThai.GetValueOrDefault(od.Id), bayGio))).ToList();
+                                                TrangThaiO.HienThi(trangThai.GetValueOrDefault(od.Id)))).ToList();
             var chuaRoO = xeTrongKhu.Where(x => x.OId is null).ToList();
             return new KhuDto(k.Id, k.Ten, k.LoaiXeId, tenLoaiXe.GetValueOrDefault(k.LoaiXeId, ""), dsO.Count,
                               dsO.Count(d => d.Xe is null), xeTrongKhu.Count, dsO, chuaRoO);

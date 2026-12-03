@@ -21,6 +21,9 @@ public static class DependencyInjection
         s.AddScoped<HetHanXacNhanUseCase>();
         s.AddScoped<LayManHinhCongUseCase>();
         s.AddScoped<LayRaVaoCuaToiUseCase>();
+        s.AddScoped<BaoMatXeUseCase>();
+        s.AddScoped<LuuDuLieuHuanLuyenBienSoUseCase>();
+        s.AddScoped<XuatDuLieuHuanLuyenBienSoUseCase>();
         s.AddScoped<LayLuotCongUseCase>();
         s.AddScoped<LayAnhDoiChungUseCase>();
         // Barie mở theo sự kiện lượt gửi (TimXe cũng nghe 2 sự kiện này: một sự kiện, nhiều người nghe)

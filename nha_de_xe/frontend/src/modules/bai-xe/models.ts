@@ -37,8 +37,8 @@ export interface XeTrongBai {
   tinhTrangGoi: TinhTrangGoi;
 }
 
-/** Trạng thái ô do Admin đặt tay hoặc AI ô trống báo. AI báo quá 15 phút thì thành KHONG_RO. */
-export type TrangThaiO = 'TRONG' | 'CO_XE' | 'KHONG_RO';
+/** Trạng thái ô do Admin đặt tay, AI ô trống hoặc người dùng báo. Chỉ hai trạng thái (bỏ "Không rõ" từ V018); ô chưa ai báo là Trống. */
+export type TrangThaiO = 'TRONG' | 'CO_XE';
 
 export interface ODo {
   id: number;
@@ -75,7 +75,9 @@ export interface LoaiXe { id: number; ten: LoaiXeMa }
 export interface KhuQuanLy { id: number; ten: string; loaiXeId: number; soO: number; soCamera: number; sucChua: number; maSoDo: string | null; dangDung: boolean }
 export interface OQuanLy {
   id: number; khuId: number; maO: string; maQr: string; cameraId: number | null;
-  trangThai: TrangThaiO; nguon: 'ADMIN' | 'AI' | null; capNhatLuc: string | null;
+  trangThai: TrangThaiO; nguon: 'ADMIN' | 'AI' | 'USER' | null; capNhatLuc: string | null;
+  /** Vị trí trên sơ đồ từng ô (hàng 1 ở trên, cột 1 sát lối vào). null: chưa đặt. */
+  hang: number | null; cot: number | null;
 }
 /**
  * KHU_VAO: camera khu soi hướng xe đi vào (ghi xe vào khu, số xe +1). KHU_RA: soi hướng xe đi ra (số xe −1).
@@ -86,16 +88,16 @@ export interface CameraBai { id: number; khuId: number; ten: string; nguonAnh: s
 export interface CauHinhBai { loaiXe: LoaiXe[]; khu: KhuQuanLy[]; o: OQuanLy[]; camera: CameraBai[] }
 
 export interface KhuLenh { ten: string; loaiXeId: number; sucChua?: number | null; dangDung?: boolean | null }
-export interface OLenh { khuId: number; maO: string; cameraId: number | null }
+export interface OLenh { khuId: number; maO: string; cameraId: number | null; hang: number | null; cot: number | null }
 export interface CameraLenh { khuId: number; ten: string; nguonAnh: string; dangBat: boolean; vaiTro?: VaiTroCamera }
 
 // ---------- Chỗ trống (khách) ----------
 
 export interface OChoTrong { id: number; maO: string; trangThai: TrangThaiO }
-export interface KhuChoTrong { id: number; ten: string; loaiXeId: number; soO: number; soTrong: number; soCoXe: number; soKhongRo: number; o: OChoTrong[] }
+export interface KhuChoTrong { id: number; ten: string; loaiXeId: number; soO: number; soTrong: number; soCoXe: number; o: OChoTrong[] }
 export interface ChoTrong { capNhatLuc: string; khu: KhuChoTrong[] }
 
-export const TEN_TRANG_THAI_O: Record<TrangThaiO, string> = { TRONG: 'Trống', CO_XE: 'Có xe', KHONG_RO: 'Không rõ' };
+export const TEN_TRANG_THAI_O: Record<TrangThaiO, string> = { TRONG: 'Trống', CO_XE: 'Có xe' };
 
 export const TEN_VAI_TRO_CAMERA: Record<VaiTroCamera, string> = {
   KHU_VAO: 'Camera khu · hướng vào', KHU_RA: 'Camera khu · hướng ra', LOI_VAO_KHU: 'Lối vào khu (2 hướng, cũ)', GIAM_SAT: 'Giám sát',

@@ -40,7 +40,8 @@ builder.Services.AddGoiChoModule(connStr, thuMucTep, TimeSpan.FromMinutes(1));
 builder.Services.AddNhomGiaDinhModule(connStr); // quản lý nhóm; GoiCho hỏi thành viên qua Contracts
 // CongRaVao: xe vào / ra, xác nhận kép 60 giây; quét yêu cầu quá hạn mỗi 5 giây
 builder.Services.AddCongRaVaoModule(connStr, TimeSpan.FromSeconds(5), thuMucTep);
-builder.Services.AddThongBaoModule(connStr);    // hộp thư người dùng + Admin; module khác gửi qua IThongBaoModule
+// Đẩy điện thoại khi app đóng (Expo Push). Mặc định TẮT: bật bằng ThongBaoDay__Bat=true (.env: THONG_BAO_DAY_BAT=true)
+builder.Services.AddThongBaoModule(connStr, new ThongBaoDayOptions(cfg.GetValue("ThongBaoDay:Bat", false), cfg["ThongBaoDay:AccessToken"]));    // hộp thư người dùng + Admin; module khác gửi qua IThongBaoModule
 builder.Services.AddBaiXeModule(connStr);       // sơ đồ bãi, quản lý khu / ô / camera, chỗ trống, đường đi (Dijkstra)
 // TimXe (xe máy, ô tô): nghe XeDaVao để chỉ khu + giữ suất 5 phút; camera lối vào khu; tìm xe. Trả suất quá hạn mỗi 30 giây.
 NhaXe.Modules.TimXe.Infrastructure.DependencyInjection.AddTimXeModule(builder.Services, connStr, TimeSpan.FromSeconds(30));

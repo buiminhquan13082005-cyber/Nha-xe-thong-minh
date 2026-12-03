@@ -30,6 +30,10 @@ public class AuthController : ControllerBase
     [HttpPut("mat-khau"), Authorize]
     public async Task<IActionResult> DoiMatKhau(DoiMatKhauLenh lenh, [FromServices] DoiMatKhauUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(User.TaiKhoanId(), lenh, ct); return NoContent(); }
+    /// <summary>Gửi mã đẩy (Expo push token) của máy đang đăng nhập; null = ngừng đẩy tới máy này.</summary>
+    [HttpPut("ma-day"), Authorize]
+    public async Task<IActionResult> CapNhatMaDay(CapNhatMaDayLenh lenh, [FromServices] CapNhatMaDayUseCase uc, CancellationToken ct)
+    { await uc.ThucHienAsync(User.TaiKhoanId(), User.FindFirst(JwtTokenService.ClaimPhien)!.Value, lenh, ct); return NoContent(); }
     [HttpPost("dang-xuat"), Authorize]
     public async Task<IActionResult> DangXuat([FromServices] DangXuatUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(User.TaiKhoanId(), User.FindFirst(JwtTokenService.ClaimPhien)!.Value, ct); return NoContent(); }

@@ -20,6 +20,24 @@ public class TimXeController : ControllerBase
     [HttpPost("da-do-xe")]
     public async Task<IActionResult> DaDoXe([FromBody] DaDoXeLenh lenh, [FromServices] DaDoXeUseCase uc, CancellationToken ct) =>
         Ok(new { thongDiep = await uc.ThucHienAsync(User.TaiKhoanId(), lenh.XeId, lenh.KhuId, ct) });
+
+    /// <summary>"Tôi đã đỗ ở ô X" trên sơ đồ từng ô khu ô tô: kết thúc giữ ô (hoặc sửa ô hệ thống đoán), ô thành Có xe.</summary>
+    [HttpPost("da-do-o")]
+    public async Task<IActionResult> DaDoO([FromBody] DaDoOLenh lenh, [FromServices] XacNhanDaDoOUseCase uc, CancellationToken ct) =>
+        Ok(new { thongDiep = await uc.ThucHienAsync(User.TaiKhoanId(), lenh.OId, ct) });
+}
+
+/// <summary>Sơ đồ TỪNG Ô của một khu ô tô: Trống / Có xe / Đang đỗ (ô đang giữ cho xe vừa vào khu). Không trả biển số.</summary>
+[ApiController]
+[Authorize(Roles = "ADMIN,USER")]
+[Route("api/khu")]
+[Tags("8. TimXe · Sơ đồ từng ô")]
+public class SoDoOKhuController : ControllerBase
+{
+    /// <summary>Các ô của khu kèm hàng / cột và trạng thái. Người dùng: ô của xe mình có cuaToi = true; khu tạm tắt thì 404.</summary>
+    [HttpGet("{khuId:int}/o")]
+    public Task<SoDoOKhuDto> Lay(int khuId, [FromServices] LaySoDoOKhuUseCase uc, CancellationToken ct) =>
+        uc.ThucHienAsync(khuId, User.IsInRole("ADMIN") ? null : User.TaiKhoanId(), ct);
 }
 
 /// <summary>Sơ đồ chỗ trống: Admin và người dùng cùng xem số xe / chỗ còn của từng khu.</summary>
