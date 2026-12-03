@@ -4,6 +4,7 @@ import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { thongDiepLoi } from '@/shared/api/loiApi';
 import { useAuth } from '@/shared/auth/AuthContext';
+import { kieuChung } from '@/shared/ui/ManHinh';
 import { Nhan, Nut, The, ThongBao } from '@/shared/ui/ui';
 import { dinhDangNgay, dinhDangTien, hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
 import { bo, chu, khoang, mau } from '@/shared/theme';
