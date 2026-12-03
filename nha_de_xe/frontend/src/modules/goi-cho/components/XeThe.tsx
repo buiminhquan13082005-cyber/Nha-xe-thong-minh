@@ -6,8 +6,12 @@ import { ChonAnh } from './AnhGiayDangKy';
 import type { XeDuocDung } from '../models';
 import { dinhDangNgay, dinhDangTien, hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
 import { NhanTrangThai } from './GoiChoUi';
+import { ThongBao } from '@/shared/ui/ui';
 
 export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<void> | void }) {
+  const { services } = useApp();
+  const [dangLuuXe, setDangLuuXe] = useState(false);
+  const [loiXe, setLoiXe] = useState<string | null>(null);
   const daDuyet = xe.trangThaiDuyet === 'DA_DUYET';
   const canAnh = xe.laChuXe && (xe.trangThaiDuyet === 'TU_CHOI' || (xe.trangThaiDuyet === 'CHO_DUYET' && !xe.coAnhGiayDangKy));
   return (
@@ -48,6 +52,32 @@ export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<voi
         <div className="thong-bao thong-bao-loi">Xe bị Admin gỡ khỏi hệ thống. Lý do: {xe.lyDoGo ?? 'không ghi'}</div>
       )}
 
+      {xe.laChuXe && xe.trangThaiDuyet !== 'BI_GO' && (
+        <div className="the" style={{ marginTop: 8 }}>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input type="checkbox" checked={xe.chiaSeNhom} disabled={dangLuuXe || xe.dangTrongBai && xe.chiaSeNhom}
+              onChange={async (e) => {
+                setLoiXe(null); setDangLuuXe(true);
+                try { await services.xe.doiChiaSe(xe.xeId, e.target.checked); await onDoi?.(); }
+                catch (err) { setLoiXe((err as Error).message); }
+                finally { setDangLuuXe(false); }
+              }} />
+            Chia sẻ cho nhóm
+          </label>
+          {xe.chiaSeNhom && xe.dangTrongBai && <p className="mo">Không thể tắt chia sẻ khi xe còn trong bãi.</p>}
+          {loiXe && <ThongBao loai="loi">{loiXe}</ThongBao>}
+          <button className="nut nut-nguy nut-nho" disabled={dangLuuXe || xe.dangTrongBai || xe.conHan}
+            onClick={async () => {
+              if (!confirm(`Xoá xe ${hienThiBienSo(xe.bienSo)}? Hệ thống giữ lịch sử gửi xe, nhưng thao tác này không thể hoàn tác.`)) return;
+              setLoiXe(null); setDangLuuXe(true);
+              try { await services.xe.xoaXe(xe.xeId); await onDoi?.(); }
+              catch (err) { setLoiXe((err as Error).message); }
+              finally { setDangLuuXe(false); }
+            }}>Xoá xe</button>
+          {xe.dangTrongBai && <p className="mo">Lấy xe ra khỏi bãi trước khi xoá.</p>}
+          {xe.conHan && <p className="mo">Huỷ gói còn hiệu lực trước khi xoá xe.</p>}
+        </div>
+      )}
       <div className="hang-nut">
         {xe.soNgayNo > 0 && <Link className="nut nut-nguy" to={`/phi-qua-han/${xe.xeId}`}>Trả phí quá hạn</Link>}
         {daDuyet && xe.laChuXe && (

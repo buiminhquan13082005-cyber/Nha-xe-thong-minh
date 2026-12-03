@@ -24,7 +24,17 @@ export function RaVaoPage() {
   // Mở từ thông báo: ?luot=123 (&xacNhan=1 nếu là yêu cầu xác nhận ra). Đọc một lần rồi xoá khỏi URL.
   const [thamSo] = useThamSoMotLan('luot', 'xacNhan');
   const [tinMo, setTinMo] = useState<{ loai: 'tin' | 'canh-bao'; noiDung: string } | null>(null);
+  const [baoLoi, setBaoLoi] = useState<string | null>(null);
+  const [dangBao, setDangBao] = useState<number | null>(null);
   const d = rv.duLieu;
+
+  async function baoMat(luotGuiId: number, bienSo: string) {
+    if (!confirm(`Gửi cảnh báo cho Admin về xe ${hienThiBienSo(bienSo)}? Admin sẽ kiểm tra lượt gửi và ảnh đối chứng.`)) return;
+    setBaoLoi(null); setDangBao(luotGuiId);
+    try { await services.congRaVao.baoMatXe(luotGuiId); setBaoLoi(`Đã gửi cảnh báo về xe ${hienThiBienSo(bienSo)} cho Admin.`); }
+    catch (e) { setBaoLoi((e as Error).message); }
+    finally { setDangBao(null); }
+  }
   useKhiMoTuThongBao(thamSo, !!d, (t) => {
     const luotMo = soId(t.luot);
     if (!d || luotMo === null) return;
@@ -46,6 +56,7 @@ export function RaVaoPage() {
       {rv.loi && <ThongBao loai="loi">{rv.loi}</ThongBao>}
       {rv.dangTai && !rv.duLieu && <DangTai />}
       {tinMo && <ThongBao loai={tinMo.loai}>{tinMo.noiDung}</ThongBao>}
+      {baoLoi && <ThongBao loai="tin">{baoLoi}</ThongBao>}
       {rv.duLieu && (
         <>
           {choTra.map((l) => <ChoThanhToan key={l.id} l={l} />)}
@@ -59,7 +70,7 @@ export function RaVaoPage() {
           {rv.duLieu.lichSu.length === 0 ? <p className="mo">Chưa có lượt gửi nào.</p> : (
             <div className="bang-cuon">
               <table className="bang">
-                <thead><tr><th>Biển số</th><th>Vào lúc</th><th>Ra lúc</th><th>Trạng thái</th></tr></thead>
+                <thead><tr><th>Biển số</th><th>Vào lúc</th><th>Ra lúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                 <tbody>
                   {rv.duLieu.lichSu.map((l) => (
                     <tr key={l.id} data-dich={`luot-${l.id}`}>
@@ -67,6 +78,7 @@ export function RaVaoPage() {
                       <td>{dinhDangNgay(l.thoiGianVao)}</td>
                       <td>{dinhDangNgay(l.thoiGianRa)}</td>
                       <td><span className={`nhan ${l.trangThai === 'NGHI_MAT' ? 'nhan-loi' : l.trangThai === 'DA_RA' ? 'nhan-ok' : 'nhan-cho'}`}>{TEN_TRANG_THAI_LUOT[l.trangThai]}</span></td>
+                      <td><button className="nut nut-nguy nut-nho" disabled={dangBao === l.id} onClick={() => void baoMat(l.id, l.bienSo)}>{dangBao === l.id ? 'Đang gửi…' : 'Báo mất xe / Báo sai'}</button></td>
                     </tr>
                   ))}
                 </tbody>

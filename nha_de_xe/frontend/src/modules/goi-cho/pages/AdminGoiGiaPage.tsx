@@ -54,6 +54,7 @@ function DongGoi({ g, khiDoi }: { g: GoiAdmin; khiDoi: (thongBao: string) => voi
   const [giaTri, setGiaTri] = useState(String(g.gia));
   const [loi, setLoi] = useState<string | null>(null);
   const [dangLuu, setDangLuu] = useState(false);
+  const [dangDoiBan, setDangDoiBan] = useState(false);
   const giaMoi = Number(giaTri);
   const loiNhap = kiemTraGia(giaMoi);
   const doi = phanTramDoi(g.gia, giaMoi);
@@ -84,7 +85,18 @@ function DongGoi({ g, khiDoi }: { g: GoiAdmin; khiDoi: (thongBao: string) => voi
           </div>
         ) : <strong>{dinhDangTien(g.gia)}</strong>}
       </td>
-      <td>{g.dangBan ? 'Có' : 'Ngừng bán'}</td>
+      <td>
+        <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+          <input type="checkbox" checked={g.dangBan} disabled={dangDoiBan}
+            onChange={async (e) => {
+              setDangDoiBan(true); setLoi(null);
+              try { const kq = await services.adminGoiCho.doiTrangThaiBan(g.id, e.target.checked); khiDoi(`Đã ${kq.dangBan ? 'mở bán' : 'ngừng bán'} gói ${kq.ten}. Gói đã mua vẫn dùng bình thường.`); }
+              catch (err) { setLoi((err as Error).message); }
+              finally { setDangDoiBan(false); }
+            }} />
+          {g.dangBan ? 'Đang bán' : 'Ngừng bán'}
+        </label>
+      </td>
       <td>
         {sua ? (
           <div className="hang-nut">

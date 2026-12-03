@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using NhaXe.Modules.CongRaVao.Domain;
+using NhaXe.Modules.CongRaVao.Application;
 
 namespace NhaXe.Modules.CongRaVao.Infrastructure;
 
 /// <summary>
-/// DbContext riêng của module CongRaVao: chỉ 3 bảng của module (luot_gui, yeu_cau_xac_nhan, su_kien_cong).
+/// DbContext riêng của module CongRaVao: các bảng lượt gửi, yêu cầu xác nhận, nhật ký cổng và dữ liệu huấn luyện biển số.
 /// Bảng luot_gui còn các cột vị trí (Find my car) chưa dùng ở đây: không ánh xạ thì EF không đụng tới, SQL dùng giá trị mặc định.
 /// </summary>
 public class CongRaVaoDbContext : DbContext
@@ -14,6 +15,7 @@ public class CongRaVaoDbContext : DbContext
     public DbSet<LuotGui> LuotGui => Set<LuotGui>();
     public DbSet<YeuCauXacNhan> YeuCau => Set<YeuCauXacNhan>();
     public DbSet<SuKienCong> SuKienCong => Set<SuKienCong>();
+    public DbSet<MauBienSoHuanLuyen> DuLieuHuanLuyenBienSo => Set<MauBienSoHuanLuyen>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -74,6 +76,21 @@ public class CongRaVaoDbContext : DbContext
             e.Property(x => x.ThoiGian).HasColumnName("thoi_gian").HasColumnType("datetime2(0)");
             // Lúc xe vào, lượt gửi và nhật ký được thêm cùng lúc: EF lưu lượt gửi trước rồi tự điền luot_gui_id
             e.HasOne(x => x.Luot).WithMany().HasForeignKey(x => x.LuotGuiId);
+        });
+
+        b.Entity<MauBienSoHuanLuyen>(e =>
+        {
+            e.ToTable("du_lieu_huan_luyen_bien_so", "dbo");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.AnhKhoa).HasColumnName("anh_khoa").HasMaxLength(120).IsUnicode(false);
+            e.Property(x => x.BienSoAiDoc).HasColumnName("bien_so_ai_doc").HasMaxLength(15).IsUnicode(false);
+            e.Property(x => x.DoTinCay).HasColumnName("do_tin_cay").HasPrecision(5, 4);
+            e.Property(x => x.BienSoDung).HasColumnName("bien_so_dung").HasMaxLength(15).IsUnicode(false);
+            e.Property(x => x.AdminId).HasColumnName("admin_id");
+            e.Property(x => x.LuotGuiId).HasColumnName("luot_gui_id");
+            e.Property(x => x.Cong).HasColumnName("cong").HasMaxLength(3).IsUnicode(false);
+            e.Property(x => x.TaoLuc).HasColumnName("tao_luc").HasColumnType("datetime2(0)");
         });
     }
 }

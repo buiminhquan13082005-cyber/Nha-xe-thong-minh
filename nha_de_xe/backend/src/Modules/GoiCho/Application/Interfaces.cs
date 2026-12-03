@@ -10,6 +10,7 @@ public interface IXeRepository
 {
     Task<Xe?> TimAsync(int xeId, CancellationToken ct);
     Task<bool> TonTaiBienSoAsync(string bienSo, CancellationToken ct);
+    Task<bool> CoGoiConHanAsync(int xeId, DateTime luc, CancellationToken ct);
     Task<IReadOnlyList<Xe>> LayChoDuyetAsync(CancellationToken ct);
     Task<int> DemChoDuyetCuaAsync(int taiKhoanId, CancellationToken ct);
     void Them(Xe xe);

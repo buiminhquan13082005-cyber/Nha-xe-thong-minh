@@ -26,6 +26,9 @@ public class Xe
     /// <summary>Lúc Admin duyệt và Admin nào duyệt (V011). Xe duyệt trước khi có cột thì null.</summary>
     public DateTime? DuyetLuc { get; private set; }
     public int? DuyetBoiId { get; private set; }
+    /// <summary>Đánh dấu xoá mềm do chủ xe yêu cầu; giữ nguyên dòng để bảo toàn lịch sử lượt gửi.</summary>
+    public bool DaXoa { get; private set; }
+    public DateTime? XoaLuc { get; private set; }
 
     private Xe() { } // cho EF Core
 
@@ -54,20 +57,59 @@ public class Xe
     /// <summary>Dựng lại xe đã có (dùng cho test và nạp dữ liệu).</summary>
     public static Xe DungLai(int id, int chuXeId, int loaiXeId, string bienSo, string trangThaiDuyet,
                              string? anhGiayDangKy = null, string? lyDoTuChoi = null, bool chiaSeNhom = false,
-                             DateTime? duyetLuc = null, int? duyetBoiId = null, DateTime? taoLuc = null) => new()
+                             DateTime? duyetLuc = null, int? duyetBoiId = null, DateTime? taoLuc = null,
+                             bool daXoa = false, DateTime? xoaLuc = null) => new()
     {
         Id = id, ChuXeId = chuXeId, LoaiXeId = loaiXeId, BienSo = bienSo, TrangThaiDuyet = trangThaiDuyet,
         AnhGiayDangKy = anhGiayDangKy, ChiaSeNhom = chiaSeNhom, DuyetLuc = duyetLuc, DuyetBoiId = duyetBoiId,
-        TaoLuc = taoLuc ?? default,
+        TaoLuc = taoLuc ?? default, DaXoa = daXoa, XoaLuc = xoaLuc,
         LyDoTuChoi = trangThaiDuyet == Domain.TrangThaiDuyet.TuChoi ? (lyDoTuChoi ?? "Không rõ") : null
     };
+
+
+    /// <summary>Chủ xe thay đổi quyền chia sẻ sau khi đăng ký. Không thu hồi quyền giữa lúc xe còn trong bãi.</summary>
+    public void DoiChiaSeNhom(int taiKhoanId, bool chiaSeMoi, bool dangTrongBai)
+    {
+        KiemTraChuXe(taiKhoanId);
+        KiemTraChuaXoa();
+        if (ChiaSeNhom && !chiaSeMoi && dangTrongBai)
+            throw new LoiNghiepVu(LoaiLoi.XungDot, "XE_DANG_TRONG_BAI_KHONG_THE_TAT_CHIA_SE",
+                "Không thể tắt chia sẻ khi xe đang có lượt gửi mở trong bãi. Hãy đợi xe ra cổng rồi thử lại.");
+        ChiaSeNhom = chiaSeMoi;
+    }
+
+    /// <summary>Xoá mềm do chủ xe yêu cầu; chỉ xoá khi không đang gửi và không còn gói hiệu lực / gói mua trước.</summary>
+    public void XoaMem(int taiKhoanId, bool dangTrongBai, bool coGoiConHan, DateTime luc)
+    {
+        KiemTraChuXe(taiKhoanId);
+        KiemTraChuaXoa();
+        if (dangTrongBai)
+            throw new LoiNghiepVu(LoaiLoi.XungDot, "XE_TRONG_BAI", "Không thể xoá xe đang trong bãi. Hãy lấy xe ra trước.");
+        if (coGoiConHan)
+            throw new LoiNghiepVu(LoaiLoi.XungDot, "XE_CON_GOI", "Xe vẫn còn gói chưa hết hạn. Vui lòng huỷ gói trước khi xoá xe.");
+        DaXoa = true;
+        XoaLuc = luc;
+        ChiaSeNhom = false;
+    }
+
+    private void KiemTraChuXe(int taiKhoanId)
+    {
+        if (ChuXeId != taiKhoanId)
+            throw new LoiNghiepVu(LoaiLoi.KhongCoQuyen, "KHONG_PHAI_CHU_XE", "Chỉ chủ xe mới được thay đổi xe này.");
+    }
+
+    private void KiemTraChuaXoa()
+    {
+        if (DaXoa)
+            throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_TIM_THAY_XE", "Không tìm thấy xe.");
+    }
 
     /// <summary>
     /// Ai được DÙNG xe (xem, tìm, lấy xe ra): chủ xe, hoặc người cùng nhóm khi xe bật chia sẻ nhóm.
     /// Danh sách "người cùng nhóm" do module NhomGiaDinh trả lời; quy tắc nằm ở đây nên unit test được.
     /// </summary>
     public bool DuocDungBoi(int taiKhoanId, IReadOnlyCollection<int> nguoiCungNhom) =>
-        ChuXeId == taiKhoanId || (ChiaSeNhom && nguoiCungNhom.Contains(ChuXeId));
+        !DaXoa && (ChuXeId == taiKhoanId || (ChiaSeNhom && nguoiCungNhom.Contains(ChuXeId)));
 
     /// <summary>Quy tắc v6: chỉ CHỦ XE được mua gói (thành viên nhóm không mua hộ), và xe phải đã được duyệt.</summary>
     public void KiemTraDuocMuaGoi(int taiKhoanId)

@@ -77,6 +77,14 @@ public class TaiKhoan
     public static TaiKhoan TaoAdmin(string hoTen, string sdt, string email, string hash) =>
         new(0, hoTen, sdt, hash, Domain.VaiTro.Admin) { Email = email };
 
+    /// <summary>Admin sửa thông tin định danh; không thay đổi vai trò, mật khẩu hoặc trạng thái.</summary>
+    public void CapNhatThongTin(string hoTen, string sdt, string email)
+    {
+        HoTen = hoTen;
+        Sdt = sdt;
+        Email = email;
+    }
+
     public void DongPhien() => PhienHienTai = null;
 
     public bool CoTheGuiMa(DateTime luc) => !BiKhoa && Email is not null &&
