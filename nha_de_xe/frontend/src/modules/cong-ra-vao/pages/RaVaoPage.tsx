@@ -9,6 +9,7 @@ import { dinhDangNgay, dinhDangTien, hienThiBienSo } from '@/shared/utils/format
 import type { LuotGui, YeuCauXacNhan } from '../models';
 import { TEN_TRANG_THAI_LUOT } from '../models';
 import { DemNguoc } from '../components/DemNguoc';
+import { LoiApi } from '@/shared/models';
 
 /**
  * Trang khách "Ra vào": xe ở cổng ra thì bấm "Đúng là tôi" (giống 2FA) hoặc "Không phải tôi" trong 60 giây.
@@ -26,13 +27,20 @@ export function RaVaoPage() {
   const [tinMo, setTinMo] = useState<{ loai: 'tin' | 'canh-bao'; noiDung: string } | null>(null);
   const [baoLoi, setBaoLoi] = useState<string | null>(null);
   const [dangBao, setDangBao] = useState<number | null>(null);
+  const [daBao, setDaBao] = useState<ReadonlySet<number>>(new Set());
   const d = rv.duLieu;
 
   async function baoMat(luotGuiId: number, bienSo: string) {
     if (!confirm(`Gửi cảnh báo cho Admin về xe ${hienThiBienSo(bienSo)}? Admin sẽ kiểm tra lượt gửi và ảnh đối chứng.`)) return;
     setBaoLoi(null); setDangBao(luotGuiId);
-    try { await services.congRaVao.baoMatXe(luotGuiId); setBaoLoi(`Đã gửi cảnh báo về xe ${hienThiBienSo(bienSo)} cho Admin.`); }
-    catch (e) { setBaoLoi((e as Error).message); }
+    try {
+      await services.congRaVao.baoMatXe(luotGuiId);
+      setDaBao((s) => new Set(s).add(luotGuiId));
+      setBaoLoi(`Đã gửi cảnh báo về xe ${hienThiBienSo(bienSo)} cho Admin. Admin sẽ kiểm tra và liên hệ bạn.`);
+    } catch (e) {
+      if (e instanceof LoiApi && e.ma === 'DA_BAO_MAT') setDaBao((s) => new Set(s).add(luotGuiId));
+      setBaoLoi((e as Error).message);
+    }
     finally { setDangBao(null); }
   }
   useKhiMoTuThongBao(thamSo, !!d, (t) => {
@@ -78,7 +86,9 @@ export function RaVaoPage() {
                       <td>{dinhDangNgay(l.thoiGianVao)}</td>
                       <td>{dinhDangNgay(l.thoiGianRa)}</td>
                       <td><span className={`nhan ${l.trangThai === 'NGHI_MAT' ? 'nhan-loi' : l.trangThai === 'DA_RA' ? 'nhan-ok' : 'nhan-cho'}`}>{TEN_TRANG_THAI_LUOT[l.trangThai]}</span></td>
-                      <td><button className="nut nut-nguy nut-nho" disabled={dangBao === l.id} onClick={() => void baoMat(l.id, l.bienSo)}>{dangBao === l.id ? 'Đang gửi…' : 'Báo mất xe / Báo sai'}</button></td>
+                      <td>{daBao.has(l.id)
+                        ? <span className="nhan nhan-cho">Đã báo, chờ Admin</span>
+                        : <button className="nut nut-nguy nut-nho" disabled={dangBao === l.id} onClick={() => void baoMat(l.id, l.bienSo)}>{dangBao === l.id ? 'Đang gửi…' : 'Báo mất xe / Báo sai'}</button>}</td>
                     </tr>
                   ))}
                 </tbody>

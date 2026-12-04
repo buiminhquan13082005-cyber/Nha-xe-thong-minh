@@ -19,6 +19,7 @@ public static class DependencyInjection
         s.AddScoped<ICongRaVaoRepository, CongRaVaoRepository>();
         s.AddScoped<ICongQuery, CongQuery>();
         s.AddScoped<IHuanLuyenBienSoRepository, HuanLuyenBienSoRepository>();
+        s.AddScoped<IBaoMatXeRepository, BaoMatXeRepository>();
         s.AddScoped<ICauHinhCong, CauHinhCong>();
         s.AddCongRaVaoApplication();
         if (chuKyHetHan is TimeSpan ck)

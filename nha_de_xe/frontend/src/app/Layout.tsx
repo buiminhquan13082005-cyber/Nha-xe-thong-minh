@@ -14,6 +14,7 @@ export function Layout() {
   const viTri = useLocation();
   const [chuaDoc, setChuaDoc] = useState(0);
   const [xeChoDuyet, setXeChoDuyet] = useState(0);
+  const [baoMatCho, setBaoMatCho] = useState(0);
   const [loiDangXuat, setLoiDangXuat] = useState('');
   const [dangThoat, setDangThoat] = useState(false);
   const [moi, setMoi] = useState<(SuKienThoiGianThuc & { khoa: number }) | null>(null);
@@ -45,12 +46,15 @@ export function Layout() {
   // Admin: số xe chờ duyệt cho badge "Quản lý xe" (đổi trang, có thông báo mới, và mỗi 30 giây)
   useEffect(() => {
     if (!laAdmin) return;
-    const tai = () => services.adminGoiCho.demXeChoDuyet().then(setXeChoDuyet).catch(() => { /* lỗi mạng: giữ số cũ */ });
+    const tai = () => {
+      services.adminGoiCho.demXeChoDuyet().then(setXeChoDuyet).catch(() => { /* lỗi mạng: giữ số cũ */ });
+      services.congRaVao.demBaoMatChoXuLy().then(setBaoMatCho).catch(() => { /* lỗi mạng: giữ số cũ */ });
+    };
     void tai();
     const id = window.setInterval(() => { if (!document.hidden) void tai(); }, 30_000);
     return () => window.clearInterval(id);
   }, [laAdmin, services, viTri.pathname, lanTai]);
-  const soDem: Record<string, number> = { XE_CHO_DUYET: xeChoDuyet };
+  const soDem: Record<LoaiDem, number> = { XE_CHO_DUYET: xeChoDuyet, BAO_MAT: baoMatCho };
 
   const nhom = laAdmin ? NHOM_ADMIN : NHOM_KHACH;
   const linkTB = laAdmin ? '/admin/thong-bao' : '/thong-bao';
@@ -72,7 +76,7 @@ export function Layout() {
                 <NavLink key={m.to} to={m.to} end={m.end} onClick={() => setMoMenu(false)}>
                   <span className="bieu-tuong" aria-hidden="true">{m.icon}</span>{m.ten}
                   {m.dem && soDem[m.dem] > 0 && (
-                    <span className="so-dem" title={`${soDem[m.dem]} xe chờ duyệt`} aria-label={`${soDem[m.dem]} xe chờ duyệt`}>{soDem[m.dem]}</span>
+                    <span className="so-dem" title={`${soDem[m.dem]} ${TEN_DEM[m.dem]}`} aria-label={`${soDem[m.dem]} ${TEN_DEM[m.dem]}`}>{soDem[m.dem]}</span>
                   )}
                 </NavLink>
               ))}
@@ -113,7 +117,9 @@ export function Layout() {
 }
 
 /** dem: khoá số đếm hiện thành badge cạnh mục menu (ví dụ số xe chờ duyệt). */
-interface MucMenu { to: string; ten: string; icon: string; end?: boolean; dem?: 'XE_CHO_DUYET' }
+type LoaiDem = 'XE_CHO_DUYET' | 'BAO_MAT';
+const TEN_DEM: Record<LoaiDem, string> = { XE_CHO_DUYET: 'xe chờ duyệt', BAO_MAT: 'báo mất xe chờ xử lý' };
+interface MucMenu { to: string; ten: string; icon: string; end?: boolean; dem?: LoaiDem }
 interface NhomMenu { ten: string | null; muc: MucMenu[] }
 
 /** Menu dọc. "Hành trình xe" gộp cổng vào, cổng ra và camera khu (module 5 + 8). */
@@ -122,6 +128,7 @@ const NHOM_ADMIN: NhomMenu[] = [
     { to: '/admin/cong/vao', ten: 'Cổng vào', icon: '⇥' },
     { to: '/admin/cong/ra', ten: 'Cổng ra', icon: '⇤' },
     { to: '/admin/camera-khu', ten: 'Camera khu', icon: '◎' },
+    { to: '/admin/bao-mat-xe', ten: 'Báo mất xe', icon: '⚠', dem: 'BAO_MAT' },
   ] },
   { ten: 'Bãi xe', muc: [
     { to: '/admin/so-do', ten: 'Sơ đồ chỗ trống', icon: '🗺' },

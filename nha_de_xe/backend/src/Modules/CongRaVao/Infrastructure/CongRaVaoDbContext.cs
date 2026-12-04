@@ -16,6 +16,7 @@ public class CongRaVaoDbContext : DbContext
     public DbSet<YeuCauXacNhan> YeuCau => Set<YeuCauXacNhan>();
     public DbSet<SuKienCong> SuKienCong => Set<SuKienCong>();
     public DbSet<MauBienSoHuanLuyen> DuLieuHuanLuyenBienSo => Set<MauBienSoHuanLuyen>();
+    public DbSet<BaoMatXe> BaoCaoMatXe => Set<BaoMatXe>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -91,6 +92,24 @@ public class CongRaVaoDbContext : DbContext
             e.Property(x => x.LuotGuiId).HasColumnName("luot_gui_id");
             e.Property(x => x.Cong).HasColumnName("cong").HasMaxLength(3).IsUnicode(false);
             e.Property(x => x.TaoLuc).HasColumnName("tao_luc").HasColumnType("datetime2(0)");
+        });
+
+        // V023: khách báo mất xe / báo sai lượt gửi, Admin đánh dấu đã xử lý
+        b.Entity<BaoMatXe>(e =>
+        {
+            e.ToTable("bao_mat_xe", "dbo");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.LuotGuiId).HasColumnName("luot_gui_id");
+            e.Property(x => x.XeId).HasColumnName("xe_id");
+            e.Property(x => x.BienSo).HasColumnName("bien_so").HasMaxLength(15).IsUnicode(false);
+            e.Property(x => x.TaiKhoanId).HasColumnName("tai_khoan_id");
+            e.Property(x => x.LyDo).HasColumnName("ly_do").HasMaxLength(255);
+            e.Property(x => x.TrangThai).HasColumnName("trang_thai").HasMaxLength(10).IsUnicode(false);
+            e.Property(x => x.TaoLuc).HasColumnName("tao_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.AdminXuLyId).HasColumnName("admin_xu_ly_id");
+            e.Property(x => x.XuLyLuc).HasColumnName("xu_ly_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.GhiChuXuLy).HasColumnName("ghi_chu_xu_ly").HasMaxLength(255);
         });
     }
 }

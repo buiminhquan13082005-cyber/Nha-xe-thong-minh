@@ -94,3 +94,21 @@ export const TEN_TRANG_THAI_LUOT: Record<TrangThaiLuot, string> = {
   NGHI_MAT: 'Nghi mất xe',
   CHO_THANH_TOAN: 'Chờ thanh toán',
 };
+
+/** Một lần khách báo mất xe / báo sai lượt gửi (bảng bao_mat_xe). Admin xem và đánh dấu đã xử lý. */
+export type TrangThaiBaoMat = 'CHO_XU_LY' | 'DA_XU_LY';
+export interface BaoMatXe {
+  id: number;
+  luotGuiId: number;
+  xeId: number;
+  bienSo: string;
+  taiKhoanId: number;
+  nguoiBao: string;
+  sdtNguoiBao: string;
+  lyDo: string;
+  trangThai: TrangThaiBaoMat;
+  taoLuc: string;
+  adminXuLy: string | null;
+  xuLyLuc: string | null;
+  ghiChuXuLy: string | null;
+}

@@ -38,6 +38,7 @@ public class TaiKhoanDbContext : DbContext
             e.Property(x => x.SoLanSaiMaKhoiPhuc).HasColumnName("so_lan_sai_ma_khoi_phuc"); // V021
             e.Property(x => x.SoLanSai).HasColumnName("so_lan_sai");
             e.Property(x => x.KhoaDangNhapDen).HasColumnName("khoa_dang_nhap_den");
+            e.Property(x => x.PhaiDoiMatKhau).HasColumnName("phai_doi_mat_khau"); // V024
             e.Property(x => x.PhienBan).HasColumnName("phien_ban").IsRowVersion();
         });
     }

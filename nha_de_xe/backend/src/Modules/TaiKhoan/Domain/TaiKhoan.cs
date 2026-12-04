@@ -32,6 +32,8 @@ public class TaiKhoan
     /// <summary>Số lần sai mật khẩu liên tiếp (đúng 1 lần là về 0).</summary>
     public int SoLanSai { get; private set; }
     public DateTime? KhoaDangNhapDen { get; private set; }
+    /// <summary>Đang dùng mật khẩu tạm do Admin cấp (V024): đăng nhập xong phải đổi mật khẩu mới mới dùng tiếp được.</summary>
+    public bool PhaiDoiMatKhau { get; private set; }
     public byte[] PhienBan { get; private set; } = [];
 
     private TaiKhoan() { } // cho EF Core
@@ -183,6 +185,27 @@ public class TaiKhoan
         MaKhoiPhucHetHanLuc = null;
         SoLanSaiMaKhoiPhuc = 0;
         SoLanSai = 0; KhoaDangNhapDen = null; // đặt lại mật khẩu thành công thì mở khoá đăng nhập
+        PhaiDoiMatKhau = false;
+        DongPhien();
+    }
+
+    /// <summary>
+    /// Admin cấp mật khẩu tạm cho khách quên mật khẩu mà không nhận được email (khách ra quầy, nhân viên kiểm giấy tờ).
+    /// Máy đang đăng nhập bị đăng xuất; lần đăng nhập tới khách bắt buộc đổi mật khẩu mới. Không áp dụng cho tài khoản quản trị.
+    /// </summary>
+    public void DatMatKhauTamBoiAdmin(string hash)
+    {
+        if (VaiTro == Domain.VaiTro.Admin)
+            throw new LoiNghiepVu(LoaiLoi.KhongCoQuyen, "KHONG_DAT_LAI_ADMIN",
+                "Không cấp mật khẩu tạm cho tài khoản quản trị. Admin tự đổi mật khẩu ở trang Tài khoản của tôi.");
+        if (BiKhoa)
+            throw new LoiNghiepVu(LoaiLoi.XungDot, "TAI_KHOAN_KHOA", "Tài khoản đang bị khoá. Mở khoá trước rồi mới cấp mật khẩu tạm.");
+        MatKhauHash = hash;
+        PhaiDoiMatKhau = true;
+        MaKhoiPhucHash = null;
+        MaKhoiPhucHetHanLuc = null;
+        SoLanSaiMaKhoiPhuc = 0;
+        SoLanSai = 0; KhoaDangNhapDen = null;
         DongPhien();
     }
 

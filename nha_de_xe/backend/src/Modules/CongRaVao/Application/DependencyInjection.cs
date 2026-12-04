@@ -22,6 +22,9 @@ public static class DependencyInjection
         s.AddScoped<LayManHinhCongUseCase>();
         s.AddScoped<LayRaVaoCuaToiUseCase>();
         s.AddScoped<BaoMatXeUseCase>();
+        s.AddScoped<DanhSachBaoMatXeUseCase>();
+        s.AddScoped<XuLyBaoMatXeUseCase>();
+        s.AddScoped<DemBaoMatChoXuLyUseCase>();
         s.AddScoped<LuuDuLieuHuanLuyenBienSoUseCase>();
         s.AddScoped<XuatDuLieuHuanLuyenBienSoUseCase>();
         s.AddScoped<LayLuotCongUseCase>();

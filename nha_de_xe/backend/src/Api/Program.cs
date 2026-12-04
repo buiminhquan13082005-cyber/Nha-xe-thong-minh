@@ -162,6 +162,21 @@ if (app.Environment.IsDevelopment() || cfg["Swagger"] == "true")
 }
 app.UseRateLimiter();
 app.UseAuthentication();
+// Đăng nhập bằng mật khẩu tạm Admin cấp (claim pdmk): chỉ được dùng /api/auth/* (đổi mật khẩu, đăng xuất, mã đẩy)
+// và xem thông tin tài khoản của mình. Mọi API khác trả 403 PHAI_DOI_MAT_KHAU, kể cả từ app điện thoại.
+app.Use(async (ctx, next) =>
+{
+    var p = ctx.Request.Path;
+    var duocPhep = p.StartsWithSegments("/api/auth") || p.StartsWithSegments("/hub")
+                   || (HttpMethods.IsGet(ctx.Request.Method) && p.StartsWithSegments("/api/tai-khoan/toi"));
+    if (!duocPhep && ctx.User.HasClaim(NhaXe.Modules.TaiKhoan.Infrastructure.JwtTokenService.ClaimPhaiDoiMatKhau, "1"))
+    {
+        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await ctx.Response.WriteAsJsonAsync(new { ma = "PHAI_DOI_MAT_KHAU", thongDiep = "Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu mới trước khi dùng tiếp." });
+        return;
+    }
+    await next();
+});
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<NhaXe.Api.Common.ThongBaoHub>("/hub/thong-bao");

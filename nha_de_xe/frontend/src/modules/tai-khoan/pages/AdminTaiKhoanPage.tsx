@@ -3,6 +3,7 @@ import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useApp } from '@/app/AppContext';
 import { dinhDangNgay } from '@/shared/utils/format';
+import type { TaiKhoanAdmin } from '../services/adminTaiKhoanService';
 
 /** Admin: danh sách tài khoản, tìm theo tên / SĐT, khoá và mở khoá (không khoá được tài khoản quản trị). */
 export function AdminTaiKhoanPage() {
@@ -15,6 +16,19 @@ export function AdminTaiKhoanPage() {
   const [suaId, setSuaId] = useState<number | null>(null);
   const [suaForm, setSuaForm] = useState({ hoTen: '', sdt: '', email: '' });
   const [dangLuuSua, setDangLuuSua] = useState(false);
+  const [matKhauTam, setMatKhauTam] = useState<{ ten: string; sdt: string; mk: string } | null>(null);
+  const [daChep, setDaChep] = useState(false);
+
+  /** Khách quên mật khẩu mà không nhận được email: kiểm tra giấy tờ tại quầy rồi cấp mật khẩu tạm. */
+  async function capMatKhauTam(t: TaiKhoanAdmin) {
+    if (!confirm(`Cấp mật khẩu tạm cho ${t.hoTen} (${t.sdt})?\n\nChỉ làm khi đã kiểm tra giấy tờ của khách. Máy đang đăng nhập của khách sẽ bị đăng xuất, mật khẩu cũ hết dùng, và khách phải đặt mật khẩu mới khi đăng nhập.`)) return;
+    setLoi(null); setOk(null); setMatKhauTam(null); setDaChep(false);
+    try {
+      const { matKhauTam: mk } = await services.adminTaiKhoan.capMatKhauTam(t.id);
+      setMatKhauTam({ ten: t.hoTen, sdt: t.sdt, mk });
+      await ds.taiLai();
+    } catch (e) { setLoi((e as Error).message); }
+  }
 
   async function doi(id: number, ten: string, khoa: boolean) {
     if (khoa && !confirm(`Khoá tài khoản ${ten}? Người này sẽ bị đăng xuất và không đăng nhập được.`)) return;
@@ -49,6 +63,21 @@ export function AdminTaiKhoanPage() {
       </form>
       {ok && <ThongBao loai="ok">{ok}</ThongBao>}
       {loi && <ThongBao loai="loi">{loi}</ThongBao>}
+      {matKhauTam && (
+        <div className="the mk-tam" role="status">
+          <div className="mk-tam-chu">
+            <strong>Mật khẩu tạm của {matKhauTam.ten} ({matKhauTam.sdt})</strong>
+            <p className="mo">Đưa cho khách sau khi đã kiểm tra giấy tờ. Mật khẩu chỉ hiện một lần; khách đăng nhập xong phải đặt mật khẩu mới.</p>
+          </div>
+          <code className="mk-tam-ma">{matKhauTam.mk}</code>
+          <div className="hang-nut">
+            <button className="nut nut-nho" onClick={() => void navigator.clipboard?.writeText(matKhauTam.mk).then(() => setDaChep(true)).catch(() => { /* trình duyệt chặn: Admin tự chép */ })}>
+              {daChep ? 'Đã chép ✓' : 'Sao chép'}
+            </button>
+            <button className="nut nut-phu nut-nho" onClick={() => setMatKhauTam(null)}>Đóng</button>
+          </div>
+        </div>
+      )}
       {ds.loi && <ThongBao loai="loi">{ds.loi}</ThongBao>}
       {ds.dangTai && !ds.duLieu && <DangTai />}
       {ds.duLieu && (
@@ -75,6 +104,9 @@ export function AdminTaiKhoanPage() {
                       </div>
                     ) : <div className="hang-nut">
                       <button className="nut nut-phu nut-nho" onClick={() => { setSuaId(t.id); setSuaForm({ hoTen: t.hoTen, sdt: t.sdt, email: t.email ?? '' }); }}>Sửa</button>
+                      {t.vaiTro !== 'ADMIN' && t.trangThai !== 'KHOA' && (
+                        <button className="nut nut-phu nut-nho" onClick={() => void capMatKhauTam(t)}>Cấp mật khẩu tạm</button>
+                      )}
                       {t.vaiTro !== 'ADMIN' && (t.trangThai === 'KHOA'
                         ? <button className="nut nut-phu nut-nho" onClick={() => void doi(t.id, t.hoTen, false)}>Mở khoá</button>
                         : <button className="nut nut-nguy nut-nho" onClick={() => void doi(t.id, t.hoTen, true)}>Khoá</button>)}
