@@ -88,6 +88,13 @@ public class TaiKhoan
         Email = email;
     }
 
+    /// <summary>Người dùng tự sửa họ tên và email (đã chuẩn hoá). Số điện thoại là tên đăng nhập nên giữ nguyên.</summary>
+    public void CapNhatThongTinCaNhan(string hoTen, string email)
+    {
+        HoTen = hoTen;
+        Email = email;
+    }
+
     /// <summary>Đóng phiên: máy đó không còn đăng nhập nên cũng không nhận thông báo đẩy nữa.</summary>
     public void DongPhien() { PhienHienTai = null; MaDay = null; }
 
