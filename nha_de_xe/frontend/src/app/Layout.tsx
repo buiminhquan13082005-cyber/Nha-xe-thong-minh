@@ -4,6 +4,7 @@ import { useApp } from './AppContext';
 import { useNgheThongBao } from '@/shared/realtime/useNgheThongBao';
 import { DieuHuongToanCuc } from '@/modules/tim-xe';
 import { nhanHanhDong, useMoThongBao } from '@/modules/thong-bao';
+import { duongTaiKhoan } from '@/modules/tai-khoan';
 import type { SuKienThoiGianThuc } from '@/shared/realtime/thoiGianThuc';
 
 export function Layout() {
@@ -53,6 +54,7 @@ export function Layout() {
 
   const nhom = laAdmin ? NHOM_ADMIN : NHOM_KHACH;
   const linkTB = laAdmin ? '/admin/thong-bao' : '/thong-bao';
+  const duong = duongTaiKhoan(laAdmin);
   return (
     <div className={`khung khung-doc ${moMenu ? 'mo-menu' : ''}`}>
       <header className="thanh-tren">
@@ -80,11 +82,14 @@ export function Layout() {
             <NavLink to={linkTB} onClick={() => setMoMenu(false)}>
               <span className="bieu-tuong" aria-hidden="true">🔔</span>Thông báo{chuaDoc > 0 && <span className="so-dem">{chuaDoc}</span>}
             </NavLink>
+            <NavLink to={duong.taiKhoan} onClick={() => setMoMenu(false)}
+              className={({ isActive }) => (isActive || viTri.pathname === duong.doiMatKhau ? 'active' : '')}>
+              <span className="bieu-tuong" aria-hidden="true">{laAdmin ? '🪪' : '👤'}</span>{laAdmin ? 'Tài khoản của tôi' : 'Tài khoản'}
+            </NavLink>
           </div>
         </nav>
         <div className="nguoi-dung">
           <div className="ten-nguoi-dung">{phien?.hoTen}<span>{laAdmin ? 'Quản trị' : 'Thành viên'}</span></div>
-          <NavLink to={laAdmin ? '/admin/doi-mat-khau' : '/doi-mat-khau'} onClick={() => setMoMenu(false)}>Đổi mật khẩu</NavLink>
           <button className="nut nut-phu nut-nho" disabled={dangThoat} onClick={() => void thoat()}>Đăng xuất</button>
           {loiDangXuat && <span role="alert">{loiDangXuat}</span>}
         </div>

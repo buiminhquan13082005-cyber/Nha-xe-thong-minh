@@ -3,6 +3,8 @@ export { DangNhapPage } from './pages/DangNhapPage';
 export { DangKyPage } from './pages/DangKyPage';
 export { QuenMatKhauPage } from './pages/QuenMatKhauPage';
 export { DoiMatKhauPage } from './pages/DoiMatKhauPage';
+export { TaiKhoanCuaToiPage } from './pages/TaiKhoanCuaToiPage';
+export { duongTaiKhoan } from './duongDan';
 export { BaoVe } from './components/BaoVe';
 export type { PhienDangNhap } from './models';
 export { AdminTaiKhoanPage } from './pages/AdminTaiKhoanPage';
