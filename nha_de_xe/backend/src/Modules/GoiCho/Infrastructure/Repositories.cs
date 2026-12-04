@@ -11,7 +11,8 @@ public class XeRepository : IXeRepository
     public XeRepository(GoiChoDbContext db) => _db = db;
 
     public Task<Xe?> TimAsync(int xeId, CancellationToken ct) => _db.Xes.FirstOrDefaultAsync(x => x.Id == xeId, ct);
-    public Task<bool> TonTaiBienSoAsync(string bienSo, CancellationToken ct) => _db.Xes.AnyAsync(x => x.BienSo == bienSo, ct);
+    // Xe đã xoá mềm (V019) không tính: biển đó đăng ký lại được (bán xe, lỡ tay xoá). DB chặn trùng bằng UX_xe_bien_so_chua_xoa (V022).
+    public Task<bool> TonTaiBienSoAsync(string bienSo, CancellationToken ct) => _db.Xes.AnyAsync(x => x.BienSo == bienSo && !x.DaXoa, ct);
     public async Task<bool> CoGoiConHanAsync(int xeId, DateTime luc, CancellationToken ct)
     {
         var co = await _db.Database.SqlQuery<int>($"""
