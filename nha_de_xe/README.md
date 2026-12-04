@@ -30,6 +30,8 @@ docker compose up -d --build
 - Quên mật khẩu: API gửi **mã 6 số** tới email lúc đăng ký (không xác minh email). Mặc định thư vào **Mailpit**, hộp thư giả
   xem ở http://localhost:8025 (không gửi ra ngoài). Gửi thật (VPS): điền `SMTP_*` trong `.env` theo hướng dẫn trong `.env.example`.
   Mã hiệu lực 15 phút; nhập sai 5 lần thì mã bị huỷ, 15 phút sau mới xin mã mới (chống dò mã).
+- **VPS 2 GB RAM**: thêm `COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml` vào `.env` của VPS
+  (`docker-compose.vps.yml`: 1 bản API, SQL Server tối đa 800 MB RAM, tắt Swagger).
 - Xoá sạch CSDL, tạo lại từ đầu: đặt `RESET_DB=1` trong `.env` rồi `docker compose up db-init`, xong đặt lại `0` (mất mọi tài khoản đã đăng ký).
 
 ## Chạy khi code (không Docker cho API / web)

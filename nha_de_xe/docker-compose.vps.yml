@@ -1,0 +1,19 @@
+# =====================================================================
+# Cấu hình thêm cho VPS 2 GB RAM (5aecs3.id.vn). Máy cá nhân KHÔNG dùng file này.
+# Bật trên VPS: thêm vào .env của VPS đúng một dòng
+#     COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml
+# rồi chạy docker compose như thường: Docker Compose tự gộp 2 file (file này ghi đè lên file chính).
+#  - 1 bản API thay vì 2 (đỡ khoảng 250 MB RAM)
+#  - SQL Server dùng tối đa 800 MB RAM (mặc định nó lấy gần hết RAM của máy)
+#  - Tắt Swagger: qua tên miền thật thì ai vào /swagger cũng xem được toàn bộ danh sách API
+# Kiểm tra sau khi chạy: docker compose ps  -> chỉ có 1 dòng api
+# =====================================================================
+services:
+  sqlserver:
+    environment:
+      MSSQL_MEMORY_LIMIT_MB: "800"
+  api:
+    deploy:
+      replicas: 1
+    environment:
+      Swagger: "false"
