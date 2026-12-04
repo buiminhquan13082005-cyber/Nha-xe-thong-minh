@@ -731,3 +731,19 @@ button.o-do:focus-visible { outline: 3px solid var(--chu); outline-offset: 3px; 
   .tk-the-dau { padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .tk-dong { transition: none; } }
+
+/* Admin · Báo mất xe: ô ghi chú khi đánh dấu đã xử lý */
+.bm-xu-ly { display: grid; gap: 6px; min-width: 240px; }
+.bm-xu-ly input { padding: 7px 10px; border: 1px solid var(--vien); border-radius: 8px; font: inherit; }
+.bm-xu-ly .hang-nut { margin-top: 0; }
+
+/* Admin · Tài khoản: hộp hiện mật khẩu tạm vừa cấp (chỉ hiện một lần) */
+.mk-tam { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 16px; border-color: var(--chinh); background: var(--canh-nen); }
+.mk-tam-chu { flex: 1 1 280px; }
+.mk-tam-chu p { margin: 4px 0 0; }
+.mk-tam-ma { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px;
+  padding: 8px 14px; border-radius: 8px; background: var(--the); border: 1px dashed var(--chinh); color: var(--chu); }
+.mk-tam .hang-nut { margin-top: 0; }
+/* Màn đặt mật khẩu mới (mật khẩu tạm) dùng khung Đăng nhập */
+.xt-hien { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--mo); font-size: .9rem; }
+.nut-chu { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }

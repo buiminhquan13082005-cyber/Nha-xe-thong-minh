@@ -55,3 +55,34 @@ public class SuaTaiKhoanAdminUseCase(ITaiKhoanRepository repo, IClock clock)
             tk.DangNhapLuc, tk.KhoaDangNhapDen is { } den && den > clock.BayGio, tk.TaoLuc);
     }
 }
+
+public record MatKhauTamDto(string MatKhauTam);
+
+/// <summary>
+/// POST /api/admin/tai-khoan/{id}/mat-khau-tam: khách quên mật khẩu mà không nhận được email (không có email, mất email).
+/// Nhân viên kiểm tra giấy tờ tại bãi rồi bấm nút: hệ thống tạo mật khẩu tạm, chỉ trả về MỘT lần cho Admin đọc cho khách.
+/// Khách đăng nhập bằng mật khẩu tạm thì bị bắt đổi mật khẩu mới trước khi dùng tiếp (claim pdmk trong token).
+/// </summary>
+public class CapMatKhauTamUseCase(ITaiKhoanRepository repo, IPasswordHasher hasher)
+{
+    public async Task<MatKhauTamDto> ThucHienAsync(int adminId, int taiKhoanId, CancellationToken ct = default)
+    {
+        if (adminId == taiKhoanId)
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "KHONG_TU_CAP", "Đổi mật khẩu của chính bạn ở trang Tài khoản của tôi.");
+        var tk = await repo.TimTheoIdAsync(taiKhoanId, ct)
+            ?? throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_CO_TAI_KHOAN", "Không tìm thấy tài khoản.");
+        var matKhau = TaoMatKhauTam();
+        tk.DatMatKhauTamBoiAdmin(hasher.Bam(matKhau));
+        await repo.LuuAsync(ct);
+        return new MatKhauTamDto(matKhau);
+    }
+
+    // Bỏ các ký tự dễ đọc nhầm (0/o, 1/l/i): nhân viên đọc cho khách hoặc khách gõ lại không sai
+    private const string BangChu = "abcdefghjkmnpqrstuvwxyz23456789";
+    public const int DoDai = 10;
+
+    public static string TaoMatKhauTam() => string.Create(DoDai, 0, (s, _) =>
+    {
+        for (var i = 0; i < s.Length; i++) s[i] = BangChu[System.Security.Cryptography.RandomNumberGenerator.GetInt32(BangChu.Length)];
+    });
+}

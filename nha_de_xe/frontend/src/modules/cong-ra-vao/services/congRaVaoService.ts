@@ -1,4 +1,4 @@
-import type { KetQuaCong, LuotCong, ManHinhCong, RaVaoCuaToi } from '../models';
+import type { BaoMatXe, KetQuaCong, LuotCong, ManHinhCong, RaVaoCuaToi, TrangThaiBaoMat } from '../models';
 import type { IHttpClient } from '@/shared/api/httpClient';
 
 /** Lời gọi API của module Cổng ra vào. Trang chỉ biết interface này. */
@@ -23,6 +23,10 @@ export interface ICongRaVaoService {
   baoMatXe(luotGuiId: number): Promise<void>;
   luuMauHuanLuyenBienSo(anh: File, bienSoAiDoc: string, doTinCay: number, bienSoDung: string, cong: 'VAO' | 'RA', luotGuiId: number | null): Promise<void>;
   xuatDuLieuHuanLuyenBienSo(): Promise<Blob>;
+  // Báo mất xe (Admin): danh sách, đánh dấu đã xử lý, số đang chờ cho badge menu
+  layBaoMatXe(trangThai: TrangThaiBaoMat | null): Promise<BaoMatXe[]>;
+  xuLyBaoMatXe(id: number, ghiChu: string): Promise<BaoMatXe>;
+  demBaoMatChoXuLy(): Promise<number>;
 }
 
 export class ApiCongRaVaoService implements ICongRaVaoService {
@@ -48,6 +52,11 @@ export class ApiCongRaVaoService implements ICongRaVaoService {
     return this.http.postForm<void>('/api/admin/ai-bien-so/du-lieu-huan-luyen', f);
   }
   xuatDuLieuHuanLuyenBienSo() { return this.http.getBlob('/api/admin/ai-bien-so/xuat-du-lieu-huan-luyen'); }
+  layBaoMatXe(trangThai: TrangThaiBaoMat | null) {
+    return this.http.get<BaoMatXe[]>(`/api/admin/bao-mat-xe${trangThai ? `?trangThai=${trangThai}` : ''}`);
+  }
+  xuLyBaoMatXe(id: number, ghiChu: string) { return this.http.put<BaoMatXe>(`/api/admin/bao-mat-xe/${id}/xu-ly`, { ghiChu: ghiChu.trim() || null }); }
+  demBaoMatChoXuLy() { return this.http.get<number>('/api/admin/bao-mat-xe/dem-cho-xu-ly'); }
 }
 
 function formAnh(anh: File, bienSo?: string, tuDong?: boolean) {

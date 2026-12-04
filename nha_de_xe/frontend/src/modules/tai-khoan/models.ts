@@ -6,6 +6,8 @@ export interface PhienDangNhap {
   id: number;
   hoTen: string;
   vaiTro: VaiTro;
+  /** Đăng nhập bằng mật khẩu tạm Admin cấp: phải đặt mật khẩu mới trước khi dùng tiếp (API cũng chặn). */
+  phaiDoiMatKhau?: boolean;
 }
 
 /** Thông tin tài khoản đang đăng nhập (trang Tài khoản). */

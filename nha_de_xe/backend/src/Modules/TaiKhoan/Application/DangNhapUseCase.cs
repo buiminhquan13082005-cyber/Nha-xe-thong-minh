@@ -5,7 +5,8 @@ namespace NhaXe.Modules.TaiKhoan.Application;
 
 /// <summary>MaDay: mã đẩy thông báo của máy đang đăng nhập (app điện thoại gửi; web để trống).</summary>
 public record DangNhapLenh(string Sdt, string MatKhau, string? MaDay = null);
-public record DangNhapKetQua(string Token, int Id, string HoTen, string VaiTro);
+/// <summary>PhaiDoiMatKhau: đăng nhập bằng mật khẩu tạm Admin cấp, giao diện phải mở ngay màn đổi mật khẩu.</summary>
+public record DangNhapKetQua(string Token, int Id, string HoTen, string VaiTro, bool PhaiDoiMatKhau = false);
 
 /// <summary>Use case Đăng nhập: chỉ điều phối nghiệp vụ, không biết dữ liệu nằm ở SQL Server hay token là JWT.</summary>
 public class DangNhapUseCase
@@ -52,6 +53,6 @@ public class DangNhapUseCase
         tk.MoPhienMoi(phien, bayGio, lenh.MaDay);
         await _repo.LuuAsync(ct);
 
-        return new DangNhapKetQua(_token.TaoToken(tk, phien), tk.Id, tk.HoTen, tk.VaiTro);
+        return new DangNhapKetQua(_token.TaoToken(tk, phien), tk.Id, tk.HoTen, tk.VaiTro, tk.PhaiDoiMatKhau);
     }
 }

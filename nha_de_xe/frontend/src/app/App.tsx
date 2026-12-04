@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminBaiXePage, AdminQuanLyBaiPage } from '@/modules/bai-xe';
-import { CameraCongPage, RaVaoPage } from '@/modules/cong-ra-vao';
+import { AdminBaoMatXePage, CameraCongPage, RaVaoPage } from '@/modules/cong-ra-vao';
 import { AdminDuyetXePage, AdminGoiGiaPage, MuaGoiPage, PhiQuaHanPage, XeCuaToiPage } from '@/modules/goi-cho';
 import { AdminTaiKhoanPage, BaoVe, DangNhapPage, DangKyPage, QuenMatKhauPage, DoiMatKhauPage, TaiKhoanCuaToiPage } from '@/modules/tai-khoan';
 import { AdminCameraKhuPage, SoDoChoTrongPage, SoDoOKhuPage, TimXePage } from '@/modules/tim-xe';
@@ -48,6 +48,7 @@ export function App() {
           <Route path="/admin/cong/ra" element={<CameraCongPage cong="ra" />} />
           <Route path="/admin/cong/camera" element={<Navigate to="/admin/cong/vao" replace />} />
           <Route path="/admin/cong" element={<Navigate to="/admin/cong/vao" replace />} />
+          <Route path="/admin/bao-mat-xe" element={<AdminBaoMatXePage />} />
           {/* 7. BaiXe */}
           <Route path="/admin/bai-xe" element={<AdminBaiXePage />} />
           <Route path="/admin/quan-ly-bai" element={<AdminQuanLyBaiPage />} />

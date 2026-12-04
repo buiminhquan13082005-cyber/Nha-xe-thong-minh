@@ -20,6 +20,11 @@ public class AdminTaiKhoanController : ControllerBase
     public Task<TaiKhoanAdminDto> Sua(int id, [FromBody] SuaTaiKhoanAdminLenh lenh,
         [FromServices] SuaTaiKhoanAdminUseCase uc, CancellationToken ct) => uc.ThucHienAsync(id, lenh, ct);
 
+    /// <summary>Cấp mật khẩu tạm cho khách (không nhận được email khôi phục). Mật khẩu chỉ trả về một lần.</summary>
+    [HttpPost("{id:int}/mat-khau-tam")]
+    public Task<MatKhauTamDto> CapMatKhauTam(int id, [FromServices] CapMatKhauTamUseCase uc, CancellationToken ct) =>
+        uc.ThucHienAsync(User.TaiKhoanId(), id, ct);
+
     [HttpPut("{id:int}/khoa")]
     public async Task<IActionResult> Khoa(int id, [FromServices] KhoaTaiKhoanUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(User.TaiKhoanId(), id, true, ct); return NoContent(); }
