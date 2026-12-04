@@ -72,6 +72,36 @@ Quét mã QR bằng Expo Go (Android) hoặc Camera (iPhone). Màn hình Bước
 
 Nếu điện thoại không tải được app (lỗi ở bước tải JS, khác với lỗi gọi API): thử `npx expo start --tunnel`.
 
+## Thông báo đẩy (push) khi app đang đóng
+
+Cách chạy chính của nhóm vẫn là **Expo Go**. Trong Expo Go, phần push tự bỏ qua: app chạy bình thường, thông báo vẫn đến
+qua SignalR khi app đang mở, chỉ là **app đóng thì không được báo**.
+
+| Chạy bằng | Nhận push khi app đóng |
+|---|---|
+| Expo Go trên Android | Không (Expo đã bỏ từ SDK 53). Terminal sẽ có một dòng cảnh báo vàng của `expo-notifications`, bỏ qua được |
+| Expo Go trên iPhone | Có thể được, nếu đã làm bước 1 bên dưới (chưa thử thực tế) |
+| Máy ảo | Không (code cố ý bỏ qua) |
+| Bản build riêng (development build / APK) trên Android thật | Có |
+
+Muốn thử push (tuỳ chọn, chỉ người phụ trách push cần làm):
+
+1. Tạo tài khoản Expo (miễn phí), rồi trong thư mục `App mobile`: `npx eas-cli login` → `npx eas-cli init`.
+   Lệnh này ghi `extra.eas.projectId` vào `app.json` — commit dòng đó để cả nhóm dùng chung.
+2. Tạo project Firebase (miễn phí), thêm app Android với package trùng `android.package` trong `app.json` (hiện chưa khai báo: đặt một tên
+   kiểu `vn.nhaxe.app` trước, sau này không nên đổi), tải
+   `google-services.json` về thư mục `App mobile`, khai báo `"android": { "googleServicesFile": "./google-services.json" }`,
+   rồi tải khoá FCM V1 lên Expo: `npx eas-cli credentials` → Android → Google Service Account Key for FCM V1.
+3. Build: `npx eas-cli build --profile development --platform android` (lần đầu lệnh sẽ hỏi tạo `eas.json`).
+   Cài file `.apk` nhận được lên điện thoại; sau đó vẫn `npx expo start` và mở app này thay cho Expo Go.
+4. Bật bên server: trong `nha_de_xe/.env` đặt `THONG_BAO_DAY_BAT=true`, chạy lại `docker compose up -d`.
+
+Thử: đăng nhập trên bản build (cho phép thông báo), tắt app, cho xe ra ở cổng → điện thoại hiện "Xe của bạn đang ở cổng ra";
+bấm vào thì mở thẳng màn xác nhận.
+
+Ghi chú: tin "xe ở cổng ra" hiện cả **biển số trên màn hình khoá** (kênh để PUBLIC trong `src/shared/push/thongBaoDay.ts`);
+nội dung tin đi qua máy chủ Expo và Google. Đăng xuất thì server xoá mã đẩy của máy đó.
+
 ## Kiểm tra mã
 
 ```

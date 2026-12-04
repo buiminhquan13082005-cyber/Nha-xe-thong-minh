@@ -25,7 +25,10 @@ public class TaiKhoan
     public DateTime TaoLuc { get; private set; }
     public string? MaKhoiPhucHash { get; private set; }
     public DateTime? MaKhoiPhucHetHanLuc { get; private set; }
+    /// <summary>Lần gửi mã gần nhất; mã bị huỷ vì nhập sai quá nhiều thì là lúc huỷ (tính thời gian chờ gửi mã mới).</summary>
     public DateTime? GuiMaKhoiPhucLuc { get; private set; }
+    /// <summary>Số lần nhập sai mã khôi phục hiện tại (cấp mã mới là về 0). Đủ SoLanSaiMaToiDa thì mã bị huỷ.</summary>
+    public int SoLanSaiMaKhoiPhuc { get; private set; }
     /// <summary>Số lần sai mật khẩu liên tiếp (đúng 1 lần là về 0).</summary>
     public int SoLanSai { get; private set; }
     public DateTime? KhoaDangNhapDen { get; private set; }
@@ -85,10 +88,50 @@ public class TaiKhoan
         Email = email;
     }
 
-    public void DongPhien() => PhienHienTai = null;
+    /// <summary>Người dùng tự sửa họ tên và email (đã chuẩn hoá). Số điện thoại là tên đăng nhập nên giữ nguyên.</summary>
+    public void CapNhatThongTinCaNhan(string hoTen, string email)
+    {
+        HoTen = hoTen;
+        Email = email;
+    }
+
+    /// <summary>Đóng phiên: máy đó không còn đăng nhập nên cũng không nhận thông báo đẩy nữa.</summary>
+    public void DongPhien() { PhienHienTai = null; MaDay = null; }
+
+    /// <summary>
+    /// Mã đẩy hợp lệ của Expo: "ExponentPushToken[...]" hoặc "ExpoPushToken[...]", tối đa 500 ký tự (cột fcm_token).
+    /// Mã sai dạng thì coi như không có: đăng nhập không bao giờ hỏng chỉ vì thông báo đẩy.
+    /// </summary>
+    public static string? ChuanHoaMaDay(string? maDay)
+    {
+        var m = maDay?.Trim();
+        return m is { Length: > 0 and <= 500 } && System.Text.RegularExpressions.Regex.IsMatch(m, @"^Expo(nent)?PushToken\[[^\]\s]+\]$") ? m : null;
+    }
+
+    /// <summary>
+    /// App gửi mã đẩy mới (mở app khi đã đăng nhập sẵn, hệ điều hành đổi mã). Chỉ máy đang giữ phiên mới được đặt mã,
+    /// để máy cũ (đã bị đăng nhập đè) không giành lại thông báo. Trả về false nếu phiên không còn hiệu lực.
+    /// </summary>
+    public bool CapNhatMaDay(string phien, string? maDay)
+    {
+        if (BiKhoa || PhienHienTai is null || PhienHienTai != phien) return false;
+        MaDay = ChuanHoaMaDay(maDay);
+        return true;
+    }
+
+    /// <summary>Dịch vụ đẩy báo mã đã chết (gỡ app, thu hồi quyền): xoá, nhưng chỉ khi vẫn là đúng mã đó.</summary>
+    public void XoaMaDayNeuLa(string maDay) { if (MaDay == maDay) MaDay = null; }
+
+    // Mã khôi phục là 6 chữ số (dễ gõ từ email) nên phải chặn dò: mỗi mã chỉ được nhập sai SoLanSaiMaToiDa lần,
+    // sai đủ thì huỷ mã và phải đợi PhutChoSauKhiHuyMa phút mới xin mã mới. Cộng giới hạn 1 phút giữa hai lần gửi,
+    // người dò thử được tối đa ~5 mã mỗi 15 phút trên 1.000.000 khả năng.
+    public const int SoLanSaiMaToiDa = 5;
+    public const int PhutChoSauKhiHuyMa = 15;
+    public const int PhutHieuLucMa = 15;
 
     public bool CoTheGuiMa(DateTime luc) => !BiKhoa && Email is not null &&
-        (GuiMaKhoiPhucLuc is null || luc >= GuiMaKhoiPhucLuc.Value.AddMinutes(1));
+        (GuiMaKhoiPhucLuc is null ||
+         luc >= GuiMaKhoiPhucLuc.Value.AddMinutes(SoLanSaiMaKhoiPhuc >= SoLanSaiMaToiDa ? PhutChoSauKhiHuyMa : 1));
 
     public void CapMaKhoiPhuc(string hash, DateTime luc)
     {
@@ -96,7 +139,8 @@ public class TaiKhoan
             throw new LoiNghiepVu(LoaiLoi.XungDot, "CHUA_THE_GUI_MA", "Chưa thể gửi mã khôi phục.");
         MaKhoiPhucHash = hash;
         GuiMaKhoiPhucLuc = luc;
-        MaKhoiPhucHetHanLuc = luc.AddMinutes(15);
+        MaKhoiPhucHetHanLuc = luc.AddMinutes(PhutHieuLucMa);
+        SoLanSaiMaKhoiPhuc = 0;
     }
 
     /// <summary>
@@ -111,11 +155,23 @@ public class TaiKhoan
         GuiMaKhoiPhucLuc = guiLucTruoc;
     }
 
+    /// <summary>
+    /// Kiểm tra mã khôi phục. Sai khi mã còn hiệu lực thì đếm 1 lần sai (nơi gọi PHẢI lưu dù ném lỗi);
+    /// đủ SoLanSaiMaToiDa thì huỷ mã và tính thời gian chờ từ lúc huỷ.
+    /// </summary>
     public void KiemTraMaKhoiPhuc(string hash, DateTime luc)
     {
-        if (BiKhoa || MaKhoiPhucHash is null || MaKhoiPhucHash != hash ||
-            MaKhoiPhucHetHanLuc is null || luc >= MaKhoiPhucHetHanLuc)
-            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_SAI", "Mã khôi phục không hợp lệ hoặc đã hết hạn.");
+        var conHieuLuc = !BiKhoa && MaKhoiPhucHash is not null && MaKhoiPhucHetHanLuc is not null && luc < MaKhoiPhucHetHanLuc;
+        if (conHieuLuc && MaKhoiPhucHash == hash) return;
+        if (conHieuLuc && ++SoLanSaiMaKhoiPhuc >= SoLanSaiMaToiDa)
+        {
+            MaKhoiPhucHash = null;
+            MaKhoiPhucHetHanLuc = null;
+            GuiMaKhoiPhucLuc = luc;
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_BI_HUY",
+                $"Nhập sai mã {SoLanSaiMaToiDa} lần nên mã đã bị huỷ. Đợi {PhutChoSauKhiHuyMa} phút rồi bấm gửi mã mới.");
+        }
+        throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "MA_KHOI_PHUC_SAI", "Mã không đúng hoặc đã hết hạn.");
     }
 
     public void DoiMatKhau(string hash)
@@ -125,6 +181,7 @@ public class TaiKhoan
         MatKhauHash = hash;
         MaKhoiPhucHash = null;
         MaKhoiPhucHetHanLuc = null;
+        SoLanSaiMaKhoiPhuc = 0;
         SoLanSai = 0; KhoaDangNhapDen = null; // đặt lại mật khẩu thành công thì mở khoá đăng nhập
         DongPhien();
     }
@@ -136,7 +193,7 @@ public class TaiKhoan
             throw new LoiNghiepVu(LoaiLoi.KhongCoQuyen, "TAI_KHOAN_KHOA", "Tài khoản đã bị khoá.");
         PhienHienTai = phien;
         DangNhapLuc = luc;
-        MaDay = string.IsNullOrWhiteSpace(maDay) ? null : maDay.Trim(); // máy mới không gửi mã thì máy cũ cũng không nhận đẩy nữa
+        MaDay = ChuanHoaMaDay(maDay); // máy mới không gửi mã (hoặc mã sai dạng) thì máy cũ cũng không nhận đẩy nữa
         SoLanSai = 0; KhoaDangNhapDen = null;
     }
 

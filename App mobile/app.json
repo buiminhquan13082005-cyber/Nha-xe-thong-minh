@@ -32,6 +32,12 @@
           "cameraPermission": "App cần dùng máy ảnh để bạn chụp giấy đăng ký xe (cà vẹt).",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#c2410c"
+        }
       ]
     ],
     "scheme": "nhaxe"

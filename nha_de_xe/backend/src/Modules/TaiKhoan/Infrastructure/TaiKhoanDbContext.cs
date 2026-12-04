@@ -35,6 +35,7 @@ public class TaiKhoanDbContext : DbContext
             e.Property(x => x.MaKhoiPhucHash).HasColumnName("ma_khoi_phuc_hash");
             e.Property(x => x.MaKhoiPhucHetHanLuc).HasColumnName("ma_khoi_phuc_het_han_luc");
             e.Property(x => x.GuiMaKhoiPhucLuc).HasColumnName("gui_ma_khoi_phuc_luc");
+            e.Property(x => x.SoLanSaiMaKhoiPhuc).HasColumnName("so_lan_sai_ma_khoi_phuc"); // V021
             e.Property(x => x.SoLanSai).HasColumnName("so_lan_sai");
             e.Property(x => x.KhoaDangNhapDen).HasColumnName("khoa_dang_nhap_den");
             e.Property(x => x.PhienBan).HasColumnName("phien_ban").IsRowVersion();

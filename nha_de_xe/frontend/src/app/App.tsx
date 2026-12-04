@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminBaiXePage, AdminQuanLyBaiPage } from '@/modules/bai-xe';
 import { CameraCongPage, RaVaoPage } from '@/modules/cong-ra-vao';
 import { AdminDuyetXePage, AdminGoiGiaPage, MuaGoiPage, PhiQuaHanPage, XeCuaToiPage } from '@/modules/goi-cho';
-import { AdminTaiKhoanPage, BaoVe, DangNhapPage, DangKyPage, QuenMatKhauPage, DoiMatKhauPage } from '@/modules/tai-khoan';
+import { AdminTaiKhoanPage, BaoVe, DangNhapPage, DangKyPage, QuenMatKhauPage, DoiMatKhauPage, TaiKhoanCuaToiPage } from '@/modules/tai-khoan';
 import { AdminCameraKhuPage, SoDoChoTrongPage, SoDoOKhuPage, TimXePage } from '@/modules/tim-xe';
 import { AdminBaoCaoPage } from '@/modules/bao-cao';
 import { NhomGiaDinhPage } from '@/modules/nhom-gia-dinh';
@@ -36,6 +36,8 @@ export function App() {
           <Route path="/so-do" element={<SoDoChoTrongPage />} />
           {/* Sơ đồ từng ô của khu ô tô: Trống / Có xe / Đang đỗ (nhấp nháy) */}
           <Route path="/so-do/khu/:khuId" element={<SoDoOKhuPage />} />
+          {/* 1. TaiKhoan: xem và sửa thông tin của mình, nút sang Đổi mật khẩu */}
+          <Route path="/tai-khoan" element={<TaiKhoanCuaToiPage />} />
           <Route path="/doi-mat-khau" element={<DoiMatKhauPage />} />
         </Route>
       </Route>
@@ -63,6 +65,7 @@ export function App() {
           <Route path="/admin/goi-gia" element={<AdminGoiGiaPage />} />
           {/* 6. ThongBao */}
           <Route path="/admin/thong-bao" element={<AdminThongBaoPage />} />
+          <Route path="/admin/tai-khoan-cua-toi" element={<TaiKhoanCuaToiPage />} />
           <Route path="/admin/doi-mat-khau" element={<DoiMatKhauPage />} />
         </Route>
       </Route>

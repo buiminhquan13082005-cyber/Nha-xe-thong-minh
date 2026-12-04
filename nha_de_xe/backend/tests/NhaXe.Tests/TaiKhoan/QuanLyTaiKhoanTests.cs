@@ -92,6 +92,45 @@ public class QuanLyTaiKhoanTests
         Assert.Equal("MA_KHOI_PHUC_SAI", ex.Ma);
     }
     [Fact]
+    public async Task MaKhoiPhuc_La6ChuSo_GoCoKhoangTrangVanDung()
+    {
+        await new DangKyUseCase(_repo, _hasher).ThucHienAsync(Lenh);
+        await new QuenMatKhauUseCase(_repo, _gui, _clock).ThucHienAsync(new(Lenh.Sdt));
+        var ma = _gui.DaGui[0].Ma;
+        Assert.Matches("^[0-9]{6}$", ma);
+        await new DatLaiMatKhauUseCase(_repo, _hasher, _clock).ThucHienAsync(new(Lenh.Sdt, $" {ma[..3]} {ma[3..]} ", "MatKhauMoi123"));
+        Assert.Equal("hash:MatKhauMoi123", _repo.Ds[0].MatKhauHash);
+    }
+
+    /// <summary>Chống dò mã 6 số: sai 5 lần thì huỷ mã (kể cả mã đúng cũng hết dùng được), 15 phút sau mới gửi mã mới được.</summary>
+    [Fact]
+    public async Task NhapSaiMa5Lan_HuyMa_Cho15PhutMoiGuiLai()
+    {
+        await new DangKyUseCase(_repo, _hasher).ThucHienAsync(Lenh);
+        var quen = new QuenMatKhauUseCase(_repo, _gui, _clock);
+        var datLai = new DatLaiMatKhauUseCase(_repo, _hasher, _clock);
+        await quen.ThucHienAsync(new(Lenh.Sdt));
+        var dung = _gui.DaGui[0].Ma;
+        var sai = dung == "000000" ? "111111" : "000000";
+        for (var i = 1; i <= 4; i++)
+            Assert.Equal("MA_KHOI_PHUC_SAI", (await Assert.ThrowsAsync<LoiNghiepVu>(() => datLai.ThucHienAsync(new(Lenh.Sdt, sai, "MatKhauMoi123")))).Ma);
+        Assert.Equal(4, _repo.Ds[0].SoLanSaiMaKhoiPhuc);
+        Assert.Equal("MA_KHOI_PHUC_BI_HUY", (await Assert.ThrowsAsync<LoiNghiepVu>(() => datLai.ThucHienAsync(new(Lenh.Sdt, sai, "MatKhauMoi123")))).Ma);
+        Assert.Null(_repo.Ds[0].MaKhoiPhucHash);
+        // mã đúng cũng không còn dùng được
+        Assert.Equal("MA_KHOI_PHUC_SAI", (await Assert.ThrowsAsync<LoiNghiepVu>(() => datLai.ThucHienAsync(new(Lenh.Sdt, dung, "MatKhauMoi123")))).Ma);
+        Assert.Equal("hash:MatKhau123", _repo.Ds[0].MatKhauHash);
+
+        _clock.BayGio = _clock.BayGio.AddMinutes(14);
+        await quen.ThucHienAsync(new(Lenh.Sdt)); Assert.Single(_gui.DaGui);   // chưa đủ 15 phút: không gửi
+        _clock.BayGio = _clock.BayGio.AddMinutes(1);
+        await quen.ThucHienAsync(new(Lenh.Sdt)); Assert.Equal(2, _gui.DaGui.Count);
+        Assert.Equal(0, _repo.Ds[0].SoLanSaiMaKhoiPhuc);                     // mã mới: đếm lại từ đầu
+        await datLai.ThucHienAsync(new(Lenh.Sdt, _gui.DaGui[1].Ma, "MatKhauMoi123"));
+        Assert.Equal("hash:MatKhauMoi123", _repo.Ds[0].MatKhauHash);
+    }
+
+    [Fact]
     public async Task TaiKhoanKhongTonTai_KhongGuiMail()
     {
         await new QuenMatKhauUseCase(_repo, _gui, _clock).ThucHienAsync(new("0909999999")); Assert.Empty(_gui.DaGui);

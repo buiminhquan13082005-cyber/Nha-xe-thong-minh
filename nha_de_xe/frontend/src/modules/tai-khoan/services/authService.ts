@@ -1,4 +1,4 @@
-import type { PhienDangNhap } from '../models';
+import type { PhienDangNhap, ThongTinCuaToi } from '../models';
 import type { IHttpClient } from '@/shared/api/httpClient';
 
 export interface IAuthService {
@@ -8,6 +8,9 @@ export interface IAuthService {
   datLaiMatKhau(sdt: string, ma: string, matKhauMoi: string): Promise<void>;
   doiMatKhau(matKhauCu: string, matKhauMoi: string): Promise<void>;
   dangXuat(): Promise<void>;
+  layThongTinCuaToi(): Promise<ThongTinCuaToi>;
+  /** matKhauHienTai: chỉ cần khi đổi email. */
+  capNhatThongTinCuaToi(hoTen: string, email: string, matKhauHienTai?: string): Promise<ThongTinCuaToi>;
 }
 
 export class ApiAuthService implements IAuthService {
@@ -19,6 +22,10 @@ export class ApiAuthService implements IAuthService {
   datLaiMatKhau(sdt: string, ma: string, matKhauMoi: string) { return this.http.post<void>('/api/auth/dat-lai-mat-khau', { sdt, ma, matKhauMoi }); }
   doiMatKhau(matKhauCu: string, matKhauMoi: string) { return this.http.put<void>('/api/auth/mat-khau', { matKhauCu, matKhauMoi }); }
   dangXuat() { return this.http.post<void>('/api/auth/dang-xuat'); }
+  layThongTinCuaToi() { return this.http.get<ThongTinCuaToi>('/api/tai-khoan/toi'); }
+  capNhatThongTinCuaToi(hoTen: string, email: string, matKhauHienTai?: string) {
+    return this.http.put<ThongTinCuaToi>('/api/tai-khoan/toi', { hoTen, email, matKhauHienTai: matKhauHienTai || null });
+  }
   dangNhap(sdt: string, matKhau: string) {
     return this.http.post<PhienDangNhap>('/api/auth/dang-nhap', { sdt, matKhau });
   }

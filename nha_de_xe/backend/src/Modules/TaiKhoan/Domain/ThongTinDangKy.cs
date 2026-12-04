@@ -28,14 +28,27 @@ public static class ThongTinDangKy
         return value;
     }
 
-    public static (string HoTen, string Sdt, string Email) ChuanHoaThongTin(string? hoTen, string? sdt, string? email)
+    public static string ChuanHoaHoTen(string? hoTen)
     {
         var ten = hoTen?.Trim() ?? "";
         if (ten.Length is < 2 or > 100)
             throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "HO_TEN_SAI", "Họ tên phải từ 2 đến 100 ký tự.");
+        return ten;
+    }
+
+    /// <summary>Email lưu chữ thường, bỏ khoảng trắng hai đầu.</summary>
+    public static string ChuanHoaEmail(string? email)
+    {
         var mail = email?.Trim().ToLowerInvariant() ?? "";
         if (mail.Length > 255 || !MailAddress.TryCreate(mail, out var addr) || addr.Address != mail || !mail.Contains('.'))
             throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "EMAIL_SAI", "Nhập địa chỉ email hợp lệ để khôi phục mật khẩu.");
+        return mail;
+    }
+
+    public static (string HoTen, string Sdt, string Email) ChuanHoaThongTin(string? hoTen, string? sdt, string? email)
+    {
+        var ten = ChuanHoaHoTen(hoTen);
+        var mail = ChuanHoaEmail(email);
         return (ten, ChuanHoaSdt(sdt), mail);
     }
 

@@ -45,6 +45,19 @@ public class ThemXeTests
         Assert.Equal("BIEN_SO_TRUNG", loi.Ma);
     }
 
+    /// <summary>Xe đã bị chủ xoá (xoá mềm) thì biển đó đăng ký lại được; xe chưa xoá cùng biển thì vẫn báo trùng.</summary>
+    [Fact]
+    public async Task BienSoCuaXeDaXoa_DangKyLaiDuoc_XeChuaXoaVanChanTrung()
+    {
+        var repo = new FakeXeRepository();
+        repo.Ds.Add(Xe.DungLai(1, 2, 1, "30A12345", TrangThaiDuyet.DaDuyet, daXoa: true, xoaLuc: new DateTime(2026, 12, 1)));
+        var uc = new ThemXeUseCase(repo, new FakeGoiChoRepository(), new FakeClock(), new FakeCauHinh());
+        await uc.ThucHienAsync(4, new ThemXeLenh(1, "30A-123.45", false));
+        Assert.Equal(2, repo.Ds.Count(x => x.BienSo == "30A12345"));
+        var loi = await Assert.ThrowsAsync<LoiNghiepVu>(() => uc.ThucHienAsync(5, new ThemXeLenh(1, "30A-123.45", false)));
+        Assert.Equal("BIEN_SO_TRUNG", loi.Ma);
+    }
+
     [Fact]
     public void DuyetXeDaXuLy_BaoLoi()
     {
