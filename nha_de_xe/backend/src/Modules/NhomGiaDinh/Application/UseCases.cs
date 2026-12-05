@@ -1,3 +1,4 @@
+using NhaXe.Modules.TaiKhoan.Contracts;
 using NhaXe.Modules.ThongBao.Contracts;
 using NhaXe.Modules.NhomGiaDinh.Domain;
 using NhaXe.SharedKernel;
@@ -15,12 +16,65 @@ internal static class NhomCanCo
     }
 }
 
-public class XemNhomUseCase(INhomRepository repo)
+public class XemNhomUseCase(INhomRepository repo, ITaiKhoanModule? taiKhoan = null)
 {
     public async Task<TrangThaiNhomDto> ThucHienAsync(int id, CancellationToken ct = default)
     {
         var nhom = await repo.LayCuaThanhVienAsync(id, ct);
-        return new(nhom is null ? null : NhomDto.Tu(nhom, id), await repo.LayYeuCauCuaAsync(id, ct));
+        var dto = nhom is null ? null : await ThongTinNguoi.KemAsync(NhomDto.Tu(nhom, id), id, taiKhoan, ct);
+        return new(dto, await ThongTinNguoi.KemChuNhomAsync(await repo.LayYeuCauCuaAsync(id, ct), taiKhoan, ct));
+    }
+}
+
+/// <summary>Người xin tự huỷ yêu cầu đang chờ (gửi nhầm mã, đổi ý). Yêu cầu đã được duyệt / từ chối thì không huỷ được.</summary>
+public class HuyYeuCauUseCase(INhomRepository repo)
+{
+    public async Task ThucHienAsync(int id, int yeuCauId, CancellationToken ct = default)
+    {
+        if (await repo.XoaYeuCauChoDuyetAsync(id, yeuCauId, ct) == 0)
+            throw new LoiNghiepVu(LoaiLoi.KhongTimThay, "KHONG_CO_YEU_CAU_CHO", "Không còn yêu cầu đang chờ để huỷ (có thể chủ nhóm vừa xử lý). Hãy tải lại.");
+    }
+}
+
+/// <summary>
+/// Gắn họ tên (và số điện thoại đã che cho chủ nhóm) vào danh sách thành viên / yêu cầu chờ duyệt, để chủ nhóm biết ai đang xin vào
+/// thay vì chỉ thấy "Tài khoản #1015". Hỏi module TaiKhoan qua Contracts; lỗi thì vẫn trả nhóm, chỉ thiếu tên.
+/// </summary>
+public static class ThongTinNguoi
+{
+    public static async Task<NhomDto> KemAsync(NhomDto d, int nguoiXem, ITaiKhoanModule? tk, CancellationToken ct)
+    {
+        if (tk is null) return d;
+        var ids = d.ThanhVien.Select(x => x.TaiKhoanId).Concat(d.YeuCau.Select(x => x.TaiKhoanId)).Distinct().ToList();
+        IReadOnlyDictionary<int, ThongTinLienHe> lh;
+        try { lh = await tk.LayLienHeAsync(ids, ct); }
+        catch (Exception e) when (e is not OperationCanceledException) { return d; }
+        var laChu = d.ChuNhomId == nguoiXem;
+        string? LayTen(int id) => lh.TryGetValue(id, out var x) ? x.HoTen : null;
+        string? LaySdt(int id) => laChu && lh.TryGetValue(id, out var x) ? CheSdt(x.Sdt) : null;
+        return d with
+        {
+            ThanhVien = d.ThanhVien.Select(t => t with { HoTen = LayTen(t.TaiKhoanId), Sdt = LaySdt(t.TaiKhoanId) }).ToArray(),
+            YeuCau = d.YeuCau.Select(y => y with { HoTen = LayTen(y.TaiKhoanId), Sdt = LaySdt(y.TaiKhoanId) }).ToArray(),
+        };
+    }
+
+    /// <summary>Gắn họ tên chủ nhóm vào các yêu cầu của người xin (chỉ tên, không có số điện thoại).</summary>
+    public static async Task<IReadOnlyList<YeuCauDto>> KemChuNhomAsync(IReadOnlyList<YeuCauDto> ds, ITaiKhoanModule? tk, CancellationToken ct)
+    {
+        var ids = ds.Where(y => y.ChuNhomId is not null).Select(y => y.ChuNhomId!.Value).Distinct().ToList();
+        if (tk is null || ids.Count == 0) return ds;
+        IReadOnlyDictionary<int, string> ten;
+        try { ten = await tk.LayHoTenAsync(ids, ct); }
+        catch (Exception e) when (e is not OperationCanceledException) { return ds; }
+        return ds.Select(y => y.ChuNhomId is int c && ten.TryGetValue(c, out var t) ? y with { TenChuNhom = t } : y).ToArray();
+    }
+
+    /// <summary>Che phần giữa số điện thoại: 0987654321 → 098****321 (đủ để nhận ra người quen, không lộ cả số).</summary>
+    public static string CheSdt(string? sdt)
+    {
+        var s = (sdt ?? "").Trim();
+        return s.Length < 7 ? new string('*', s.Length) : s[..3] + new string('*', s.Length - 6) + s[^3..];
     }
 }
 

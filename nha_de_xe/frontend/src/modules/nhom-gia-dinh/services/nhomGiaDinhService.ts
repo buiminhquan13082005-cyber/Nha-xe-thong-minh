@@ -5,6 +5,8 @@ export interface INhomGiaDinhService {
   tao(ten: string): Promise<unknown>;
   xinThamGia(maMoi: string): Promise<unknown>;
   xuLy(id: number, dongY: boolean): Promise<unknown>;
+  /** Người xin tự huỷ yêu cầu đang chờ duyệt. */
+  huyYeuCau(id: number): Promise<void>;
   doiMa(): Promise<unknown>;
   roi(): Promise<void>;
   xoaThanhVien(id: number): Promise<void>;
@@ -16,6 +18,7 @@ export class ApiNhomGiaDinhService implements INhomGiaDinhService {
   tao(ten: string) { return this.http.post('/api/nhom-gia-dinh', { ten }); }
   xinThamGia(maMoi: string) { return this.http.post('/api/nhom-gia-dinh/yeu-cau', { maMoi }); }
   xuLy(id: number, dongY: boolean) { return this.http.put(`/api/nhom-gia-dinh/yeu-cau/${id}`, { dongY }); }
+  huyYeuCau(id: number) { return this.http.del<void>(`/api/nhom-gia-dinh/yeu-cau/${id}`); }
   doiMa() { return this.http.post('/api/nhom-gia-dinh/ma-moi'); }
   roi() { return this.http.post<void>('/api/nhom-gia-dinh/roi-nhom'); }
   xoaThanhVien(id: number) { return this.http.post<void>(`/api/nhom-gia-dinh/thanh-vien/${id}/xoa`); }

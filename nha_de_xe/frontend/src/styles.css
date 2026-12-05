@@ -426,7 +426,7 @@ details summary { cursor: pointer; }
   .khung-doc { grid-template-columns: 1fr; }
   .khung-doc > .noi-dung { grid-column: 1; padding: 16px 16px 40px; }
   .thanh-tren { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 30; padding: 10px 16px;
-    background: rgba(23, 24, 27, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--vien); }
+    background: var(--the); box-shadow: var(--bong-nhe); border-bottom: 1px solid var(--vien); }
   .nut-menu { background: transparent; border: 1px solid var(--vien); color: var(--chu); border-radius: 8px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; }
   .thanh-doc { position: fixed; z-index: 40; left: 0; top: 0; width: 260px; transform: translateX(-100%); transition: transform .2s; }
   .mo-menu .thanh-doc { transform: none; }
@@ -801,3 +801,71 @@ button.o-do:focus-visible { outline: 3px solid var(--chu); outline-offset: 3px; 
 .co-ds code { min-width: 44px; font-weight: 700; }
 .co-ai { flex: 1; font-size: .8rem; }
 .co-ds .nut-x { width: 24px; height: 24px; }
+
+/* ---------- Nhóm gia đình (cùng kiểu trang Tài khoản: căn giữa, thẻ có đầu thẻ) ---------- */
+.ng-trang { max-width: 760px; margin: 0 auto; display: grid; gap: 18px; }
+.ng-trang > .thong-bao { margin: 0; }
+.ng-h1 { margin-bottom: 4px; }
+.ng-mo-ta { margin: 0; max-width: 560px; }
+.ng-trang > .tieu-de-trang { align-items: flex-start; }
+.ng-trang > .tieu-de-trang > .nut { flex: none; white-space: nowrap; margin-top: 4px; }
+.ng-the { padding: 0; overflow: hidden; box-shadow: var(--bong-nhe); }
+.ng-hai-cot { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ng-buoc { padding: 22px; display: flex; flex-direction: column; }
+.ng-buoc h2 { margin: 10px 0 4px; }
+.ng-buoc > .mo { margin: 0 0 14px; flex: 1; }
+.ng-buoc label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; margin-bottom: 14px; }
+.ng-icon-to { width: 48px; height: 48px; border-radius: 14px; background: var(--canh-nen); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+.ng-o-ma { font-family: ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.ng-trong { margin: 0; padding: 18px 22px; color: var(--mo); }
+.ng-dong { display: flex; align-items: center; gap: 14px; padding: 14px 22px; transition: background .15s; }
+.ng-dong:hover { background: var(--nen); }
+.ng-the > .ng-dong + .ng-dong, .ng-muc + .ng-muc > .ng-dong { border-top: 1px solid var(--vien); }
+.ng-dong-chu { flex: 1; min-width: 0; }
+.ng-dong-ten { font-weight: 600; overflow-wrap: anywhere; }
+.ng-dong-phu { color: var(--mo); font-size: .85rem; margin-top: 2px; }
+.ng-ban { color: var(--mo); font-weight: 400; }
+.ng-anh { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--the-2); color: var(--nhan-o); display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 1.05rem; }
+.ng-anh-chu { background: var(--canh-nen); color: var(--canh); box-shadow: 0 0 0 2px var(--phu-vang); }
+.ng-anh-nhom { font-size: 1.2rem; }
+.ng-hai-nut { display: flex; gap: 8px; flex: none; }
+.ng-dong .nut { flex: none; white-space: nowrap; }
+.ng-nut-xoa:hover { color: var(--loi); border-color: var(--loi); background: var(--loi-nen); }
+.ng-dau { background: var(--the); border: 1px solid var(--vien); border-radius: var(--bo); overflow: hidden; box-shadow: var(--bong-nhe); }
+.ng-bia { height: 96px; background: linear-gradient(120deg, var(--phu-bac-ha) 0%, var(--phu-ngoc) 45%, var(--phu-vang) 100%); }
+.ng-dau-than { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -46px; padding: 0 24px 22px; }
+.ng-anh-to { width: 92px; height: 92px; border-radius: 50%; border: 5px solid var(--the); background: var(--the-2); display: flex; align-items: center;
+  justify-content: center; font-size: 2.6rem; box-shadow: var(--bong-nhe); }
+.ng-ten-nhom { margin-top: 10px; font-size: 1.45rem; font-weight: 700; overflow-wrap: anywhere; }
+.ng-ma-khung { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 18px 22px 0; padding: 14px 18px;
+  border: 2px dashed var(--chinh); border-radius: 12px; background: var(--nen); }
+.ng-ma { font-family: ui-monospace, Consolas, monospace; font-size: 1.6rem; font-weight: 700; letter-spacing: .14em; color: var(--chinh-chu);
+  overflow-wrap: anywhere; user-select: all; }
+.ng-ma-nut { display: flex; gap: 8px; flex-wrap: wrap; }
+.ng-ma-han { margin: 10px 22px 18px; color: var(--mo); font-size: .85rem; }
+.ng-co-cho { border-color: var(--chinh); }
+.ng-co-cho .tk-the-dau { background: var(--canh-nen); }
+.ng-dem { position: static; display: inline-flex; vertical-align: 2px; margin-left: 6px; }
+.ng-nguy { border-color: var(--loi-nen); box-shadow: none; }
+.ng-nguy .tk-the-dau { border-bottom: 0; }
+.ng-nguy h2 { color: var(--loi); }
+.ng-the .hoi { margin: 0 22px 18px; }
+.ng-muc > .hoi { margin-top: 4px; }
+@media (max-width: 640px) {
+  .ng-hai-cot { grid-template-columns: 1fr; }
+  .ng-dong { flex-wrap: wrap; padding: 14px 16px; }
+  .ng-dong-chu { flex-basis: calc(100% - 56px); }
+  .ng-hai-nut, .ng-dong > .nut, .ng-dong > .nhan { margin-left: 56px; }
+  .ng-ma { font-size: 1.3rem; }
+  .ng-the .hoi { margin: 0 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .ng-dong { transition: none; } }
+
+/* ---------- Hỏi xác nhận ngay trong trang (thay window.confirm) ---------- */
+.hoi { display: flex; gap: 14px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--loi); border-radius: 12px; background: var(--loi-nen); }
+.hoi-icon { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--loi); color: #fff; font-weight: 800; display: flex;
+  align-items: center; justify-content: center; }
+.hoi-than strong { color: var(--loi); }
+.hoi-than p { margin: 4px 0 0; color: var(--chu); font-size: .92rem; }
+.hoi-than .hang-nut { margin-top: 10px; }
