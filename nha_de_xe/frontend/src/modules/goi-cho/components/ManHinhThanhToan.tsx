@@ -101,7 +101,7 @@ export function ManHinhThanhToan({ donBanDau, khiKetThuc, khiDong }: {
             </ThongBao>
           )}
           {don.trangThai === 'THAT_BAI' && <ThongBao loai="loi">Thanh toán không thành công. {don.lyDo}</ThongBao>}
-          {don.trangThai === 'HUY' && <ThongBao loai="tin">Đã huỷ đơn {don.maDon}. Bạn chưa bị trừ tiền.</ThongBao>}
+          {don.trangThai === 'HUY' && <ThongBao loai="tin">Đã huỷ đơn {don.maDon}, chưa trừ tiền.</ThongBao>}
           <div className="hang-nut"><button className="nut nut-phu" onClick={khiDong}>Đóng</button></div>
         </>
       )}

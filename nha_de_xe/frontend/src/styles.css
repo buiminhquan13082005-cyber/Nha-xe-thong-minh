@@ -423,7 +423,7 @@ details summary { cursor: pointer; }
 .ten-nguoi-dung span { color: var(--chu-goi-y); font-size: .78rem; font-weight: 500; }
 .man-che { display: none; }
 @media (max-width: 900px) {
-  .khung-doc { grid-template-columns: 1fr; }
+  .khung-doc { grid-template-columns: minmax(0, 1fr); } /* minmax(0,…): bảng rộng chỉ cuộn trong khung của nó, không đẩy cả trang */
   .khung-doc > .noi-dung { grid-column: 1; padding: 16px 16px 40px; }
   .thanh-tren { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 30; padding: 10px 16px;
     background: var(--the); box-shadow: var(--bong-nhe); border-bottom: 1px solid var(--vien); }
@@ -869,3 +869,74 @@ button.o-do:focus-visible { outline: 3px solid var(--chu); outline-offset: 3px; 
 .hoi-than strong { color: var(--loi); }
 .hoi-than p { margin: 4px 0 0; color: var(--chu); font-size: .92rem; }
 .hoi-than .hang-nut { margin-top: 10px; }
+
+/* ---------- Ra vào: nút báo mất xe nhẹ, chỉ đỏ khi rê chuột ---------- */
+.rv-o-bao { text-align: right; }
+.rv-nut-bao { font: inherit; font-size: .82rem; font-weight: 600; color: var(--mo); background: transparent; border: 1px solid var(--vien);
+  border-radius: 8px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.rv-nut-bao:hover:not(:disabled), .rv-nut-bao:focus-visible { color: var(--loi); border-color: var(--loi); background: var(--loi-nen); }
+.rv-nut-bao:disabled { opacity: .5; cursor: default; }
+.yeu-cau .hoi { margin-top: 10px; }
+
+/* ---------- Xe của tôi: công tắc chia sẻ, nút xoá nhẹ ---------- */
+.xe-chia-se { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 10px; background: var(--nen); }
+.xe-cong-tac { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 600; }
+.xe-cong-tac input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--chinh-dam); cursor: pointer; }
+.xe-cong-tac input:disabled { cursor: default; }
+.xe-cong-tac small { display: block; margin-top: 2px; font-weight: 400; font-size: .82rem; color: var(--mo); }
+.xe-nut { align-items: center; }
+.xe-nut-xoa { margin-left: auto; font: inherit; font-size: .85rem; font-weight: 600; color: var(--mo); background: none; border: 0; padding: 6px 4px;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.xe-nut-xoa:hover:not(:disabled) { color: var(--loi); }
+.xe-nut-xoa:disabled { opacity: .45; cursor: default; text-decoration: none; }
+.xe-ghi-chu-xoa { margin: 6px 0 0; text-align: right; font-size: .78rem; color: var(--chu-goi-y); }
+.xe-the .hoi { margin-top: 12px; }
+
+/* ---------- Chọn ảnh tiếng Việt (ẩn ô file mặc định) ---------- */
+.chon-anh-nut { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; }
+.an-o-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.chon-anh-nut:focus-within .nut { outline: 2px solid var(--chinh); outline-offset: 2px; }
+.chon-anh-ten { font-size: .88rem; color: var(--mo); overflow-wrap: anywhere; min-width: 0; }
+
+/* ---------- Quên mật khẩu (bước 2) ---------- */
+.xt-o-ma { font-family: ui-monospace, Consolas, monospace; font-size: 1.4rem; letter-spacing: .5em; text-align: center; }
+.xt-phu { display: flex; justify-content: space-between; gap: 12px; }
+.xt-nut-chu { font: inherit; font-size: 14px; font-weight: 600; color: var(--chinh-chu); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.xt-nut-chu:hover:not(:disabled) { text-decoration: underline; }
+.xt-nut-chu:disabled { opacity: .5; cursor: default; }
+a.nut.xt-nut { text-decoration: none; }
+
+/* ---------- Admin Tài khoản: gọn để không bị cắt cột Thao tác ---------- */
+.tka-nguoi strong { margin-right: 6px; }
+.tka-email { display: block; margin-top: 2px; font-size: .82rem; color: var(--mo); }
+.tka-vai { vertical-align: 1px; }
+.tka-sua { display: grid; gap: 6px; min-width: 200px; }
+.tka-tt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.tka-nut { margin-top: 0; flex-wrap: nowrap; justify-content: flex-end; }
+.tka-cot-nut { text-align: right; }
+
+/* ---------- Admin Gói & giá ---------- */
+.gg-the + .gg-the { margin-top: 18px; }
+.gg-dau { align-items: center; margin-bottom: 10px; }
+.gg-dau h2 { margin: 0; }
+
+/* ---------- Admin Quản lý bãi ---------- */
+.qlb-nhom { margin-top: 22px; }
+.o-co-nhan { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; min-width: 0; font-size: .8rem; font-weight: 600; color: var(--mo); }
+.o-co-nhan input, .o-co-nhan select { flex: none; width: 100%; padding: 9px 12px; border: 1px solid var(--vien); border-radius: 10px; font: inherit; color: var(--chu); font-weight: 400; }
+.hang-form:has(.o-co-nhan) { align-items: flex-end; }
+
+/* ---------- Bảng thành thẻ trên điện thoại (Ra vào, lịch sử gói): mỗi dòng một khối, không phải kéo ngang ---------- */
+@media (max-width: 640px) {
+  .bang-the thead { display: none; }
+  .bang-the, .bang-the tbody { display: block; }
+  .bang-the tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 14px; border-bottom: 1px solid var(--vien); }
+  .bang-the tr:last-child { border-bottom: 0; }
+  .bang-the td { display: block; padding: 0; border: 0; white-space: normal; }
+  .bang-the td.bt-chinh { flex: 1 1 auto; font-weight: 700; order: 0; }
+  .bang-the td.bt-tt { order: 1; }
+  .bang-the td[data-nhan] { order: 2; flex: 1 0 100%; font-size: .85rem; color: var(--mo); }
+  .bang-the td[data-nhan]::before { content: attr(data-nhan) ": "; }
+  .bang-the td.bt-nut { order: 3; flex: 1 0 100%; text-align: left; margin-top: 4px; }
+  .bang-the td.bt-nut:empty { display: none; }
+}

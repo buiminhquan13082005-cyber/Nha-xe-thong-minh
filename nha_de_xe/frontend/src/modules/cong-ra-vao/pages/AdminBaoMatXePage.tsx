@@ -39,7 +39,7 @@ export function AdminBaoMatXePage() {
   return (
     <>
       <h1>Báo mất xe</h1>
-      <p className="mo">Khách báo mất xe hoặc lượt ra vào sai từ trang Ra vào. Bấm "Xem lượt" để xem ảnh đối chứng ở Cổng ra, liên hệ khách, rồi đánh dấu đã xử lý.</p>
+      <p className="mo">"Xem lượt" để đối chiếu ảnh ở cổng ra, liên hệ khách rồi đánh dấu đã xử lý.</p>
       <div className="tab" role="tablist">
         {TAB.map((t) => (
           <button key={t.ma} role="tab" aria-selected={tab === t.ma} className={tab === t.ma ? 'chon' : ''}

@@ -127,7 +127,6 @@ export function AdminCameraOPage() {
       <div className="tieu-de-trang">
         <div>
           <h1>Camera ô đỗ</h1>
-          <p className="mo">AI PKLot (YOLOv8n) nhìn ảnh camera giám sát khu ô tô và báo từng ô trống / có xe.</p>
         </div>
         {dsKhu.length > 0 && (
           <label className="co-khu">Khu
@@ -170,8 +169,8 @@ export function AdminCameraOPage() {
               </div>
             ) : (
               <div className="co-trong-anh">
-                <p>Tải ảnh chụp từ camera giám sát của khu (JPEG / PNG, nhìn từ trên cao, thấy rõ vạch ô).</p>
-                <p className="mo">Ảnh chỉ dùng để AI xem, không lưu lại trên máy chủ.</p>
+                <p>Ảnh camera giám sát của khu: JPEG / PNG, chụp từ trên cao, rõ vạch ô.</p>
+                <p className="mo">Ảnh không lưu trên máy chủ.</p>
               </div>
             )}
 

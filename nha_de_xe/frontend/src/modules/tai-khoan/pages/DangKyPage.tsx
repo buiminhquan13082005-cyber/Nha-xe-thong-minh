@@ -34,7 +34,7 @@ export function DangKyPage() {
   }
   const truong = (id: string, nhan: string, o: ReactElement) => <div className="xt-truong"><label htmlFor={id}>{nhan}</label>{o}</div>;
   return (
-    <KhungXacThuc nhan="Tài khoản mới" tieuDe="Tạo tài khoản" moTa="Sau khi đăng ký, bạn thêm xe và mua gói chỗ ngay trong ứng dụng."
+    <KhungXacThuc nhan="Tài khoản mới" tieuDe="Tạo tài khoản"
       chan={<p className="xt-mo-ta">Đã có tài khoản? <Link to="/dang-nhap" className="xt-lien-ket">Đăng nhập</Link></p>}>
       {xong ? <ThongBao loai="ok">Đăng ký thành công. <Link to="/dang-nhap" className="xt-lien-ket">Đăng nhập</Link> bằng số điện thoại vừa đăng ký.</ThongBao> : (
         <form className="xt-form" onSubmit={gui}>

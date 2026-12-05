@@ -59,14 +59,14 @@ export function SoDoOKhuPage() {
           <div>
             <div className="nhan-nho">Mời đỗ vào ô</div>
             <div className="o-cua-toi-ma">{cuaToi.maO}</div>
-            <div className="mo">Giữ ô cho bạn còn {cuaToi.giuDenLuc ? <DemNguocGiuCho hetHanLuc={cuaToi.giuDenLuc} bayGio={sd.bayGio} /> : '…'}. Hết giờ chưa đỗ thì ô được trả lại.</div>
+            <div className="mo">Giữ ô còn {cuaToi.giuDenLuc ? <DemNguocGiuCho hetHanLuc={cuaToi.giuDenLuc} bayGio={sd.bayGio} /> : '…'}.</div>
           </div>
           <button type="button" className="nut" disabled={dangGui} onClick={() => void daDo(cuaToi.id)}>
             {dangGui ? 'Đang gửi…' : `Tôi đã đỗ ở ${cuaToi.maO}`}
           </button>
         </div>
       )}
-      {cuaToi?.trangThai === 'CO_XE' && !cheDoChon && <ThongBao loai="tin">Xe của bạn đang ở ô {cuaToi.maO}.</ThongBao>}
+      {cuaToi?.trangThai === 'CO_XE' && !cheDoChon && <ThongBao loai="tin">Xe đang ở ô {cuaToi.maO}.</ThongBao>}
       {tin && <ThongBao loai={tin.loai}>{tin.noiDung}</ThongBao>}
       {ds.loi && <ThongBao loai="loi">{ds.loi}</ThongBao>}
 
@@ -82,7 +82,7 @@ export function SoDoOKhuPage() {
       {sd && (sd.o.length > 0
         ? (
           <>
-            {cheDoChon && <ThongBao loai="tin">Bấm vào ô bạn đã đỗ xe.</ThongBao>}
+            {cheDoChon && <ThongBao loai="tin">Chọn ô đã đỗ xe.</ThongBao>}
             <div className="khung-luoi-o"><LuoiOKhu o={sd.o} chonId={chon?.id} onChon={cheDoChon ? setChon : undefined} /></div>
             {!laAdmin && (cheDoChon ? (
               <div className="hang-nut">

@@ -48,6 +48,9 @@ public class BaoMatXe
 public interface IBaoMatXeRepository
 {
     Task<bool> CoBaoCaoChoXuLyAsync(int luotGuiId, CancellationToken ct);
+    /// <summary>Trong các lượt cho trước, lượt nào đang có báo cáo chờ xử lý.</summary>
+    Task<IReadOnlyList<int>> LayLuotDangBaoAsync(IReadOnlyCollection<int> luotGuiIds, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<int>>(Array.Empty<int>());
     /// <summary>Số lần tài khoản đã báo kể từ tuLuc (để giới hạn số lần báo trong 24 giờ).</summary>
     Task<int> DemCuaTaiKhoanTuLucAsync(int taiKhoanId, DateTime tuLuc, CancellationToken ct);
     Task<int> DemChoXuLyAsync(CancellationToken ct);

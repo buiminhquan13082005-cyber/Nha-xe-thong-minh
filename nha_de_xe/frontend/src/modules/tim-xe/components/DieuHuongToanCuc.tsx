@@ -122,7 +122,7 @@ export function DieuHuongToanCuc() {
       }
       const ds = await services.timXe.laySoXeKhu().then((s) => s.khu).catch(() => undefined);
       if (ds) setKhu(ds);
-      const tenKhu = ds?.find((k) => k.id === tuKhuId)?.ten ?? 'khu của bạn';
+      const tenKhu = ds?.find((k) => k.id === tuKhuId)?.ten ?? 'khu đang đỗ';
       try { setRa({ tuDong: false, bienSo, tenKhu, duong: await services.dieuHuong.layDuongRa(tuKhuId) }); }
       catch (err) { setRa({ tuDong: false, bienSo, tenKhu, duong: null, loi: (err as Error).message }); }
     };

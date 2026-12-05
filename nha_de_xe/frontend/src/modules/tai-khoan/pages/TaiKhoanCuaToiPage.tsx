@@ -5,9 +5,9 @@ import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import type { ThongTinCuaToi } from '../models';
 import { duongTaiKhoan } from '../duongDan';
+import { hienThiSdt } from '@/shared/utils/sdt';
 
 /** "0383542109" -> "0383 542 109" */
-const hienThiSdt = (sdt: string) => sdt.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
 /** Chữ cái đầu của tên gọi (từ cuối của họ tên), làm ảnh đại diện. */
 const chuDau = (hoTen: string) => (hoTen.trim().split(/\s+/).pop() ?? '').charAt(0).toUpperCase() || '?';
 const ngay = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -46,24 +46,24 @@ export function TaiKhoanCuaToiPage() {
 
     <section className="the tk-the">
       <div className="tk-the-dau">
-        <div><h2>Thông tin cá nhân</h2><p className="tk-mo-ta">Họ tên và email bạn dùng với nhà xe.</p></div>
+        <div><h2>Thông tin cá nhân</h2></div>
         {!dangSua && <button className="nut nut-phu nut-nho" onClick={() => { setThanhCong(''); setDangSua(true); }}>✎ Cập nhật</button>}
       </div>
       {dangSua
         ? <FormSuaThongTin tt={tt} khiLuu={khiLuu} khiHuy={() => setDangSua(false)} />
         : <>
           <Dong icon="👤" nhan="Họ tên">{tt.hoTen}</Dong>
-          <Dong icon="📱" nhan="Số điện thoại" goiY={laAdmin ? 'Dùng để đăng nhập. Sửa ở mục Hệ thống → Tài khoản.' : 'Dùng để đăng nhập. Cần đổi thì liên hệ nhân viên bãi xe.'}>{hienThiSdt(tt.sdt)}</Dong>
-          <Dong icon="✉️" nhan="Email" goiY="Nhận mã khi bạn quên mật khẩu.">{tt.email ?? <span className="tk-trong">Chưa có</span>}</Dong>
+          <Dong icon="📱" nhan="Số điện thoại" goiY={laAdmin ? 'Đổi ở Hệ thống → Tài khoản.' : 'Muốn đổi: liên hệ nhân viên bãi xe.'}>{hienThiSdt(tt.sdt)}</Dong>
+          <Dong icon="✉️" nhan="Email" goiY="Dùng để lấy lại mật khẩu.">{tt.email ?? <span className="tk-trong">Chưa có</span>}</Dong>
           <Dong icon="📅" nhan="Ngày tham gia">{ngay(tt.taoLuc)}</Dong>
         </>}
     </section>
 
     <section className="the tk-the">
-      <div className="tk-the-dau"><div><h2>Bảo mật</h2><p className="tk-mo-ta">Giữ tài khoản và xe của bạn an toàn.</p></div></div>
+      <div className="tk-the-dau"><div><h2>Bảo mật</h2></div></div>
       <div className="tk-dong tk-dong-nut">
         <span className="tk-icon" aria-hidden="true">🔒</span>
-        <span className="tk-gt">Mật khẩu<span className="tk-goi-y">Sau khi đổi mật khẩu, bạn cần đăng nhập lại.</span></span>
+        <span className="tk-gt">Mật khẩu</span>
         <Link className="nut nut-nho" to={duongTaiKhoan(laAdmin).doiMatKhau}>Đổi mật khẩu</Link>
       </div>
     </section>
@@ -100,7 +100,7 @@ function FormSuaThongTin({ tt, khiLuu, khiHuy }: { tt: ThongTinCuaToi; khiLuu: (
     <label>Email<input type="email" required maxLength={255} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
     {doiEmail && <label>Mật khẩu hiện tại
       <input type="password" required autoComplete="current-password" value={matKhau} onChange={e => setMatKhau(e.target.value)} />
-      <span className="tk-goi-y">Đổi email cần nhập mật khẩu, vì mã quên mật khẩu sẽ gửi tới email mới.</span>
+      <span className="tk-goi-y">Bắt buộc khi đổi email.</span>
     </label>}
     {loi && <ThongBao loai="loi">{loi}</ThongBao>}
     <div className="hang-nut">

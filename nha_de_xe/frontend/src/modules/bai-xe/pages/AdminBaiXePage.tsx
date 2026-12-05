@@ -35,10 +35,10 @@ export function AdminBaiXePage() {
       {bai.dangTai && !bai.duLieu && <DangTai />}
       {bai.duLieu && (
         <>
-          <p className="mo">Cập nhật lúc {dinhDangNgay(bai.duLieu.capNhatLuc)}. Vị trí xe lấy từ lần quét camera gần nhất.</p>
+          <p className="mo">Cập nhật lúc {dinhDangNgay(bai.duLieu.capNhatLuc)}.</p>
 
           <h2>Sức chứa</h2>
-          <p className="mo">Đổi sức chứa và giá gói ở trang <Link to="/admin/goi-gia">Gói &amp; giá</Link> (module Đăng ký xe và mua gói).</p>
+          <p className="mo">Sức chứa và giá gói: <Link to="/admin/goi-gia">Gói &amp; giá</Link>.</p>
           <div className="luoi-suc-chua">
             {bai.duLieu.sucChua.map((s) => <SucChuaThe key={s.loaiXeId} s={s} />)}
           </div>

@@ -14,6 +14,9 @@ export function chuanHoaKhiGoSdt(nhap: string): string {
   return so.slice(0, 10);
 }
 
+/** Hiển thị dễ đọc: 0987654321 → 0987 654 321 (chuỗi khác 10 số thì giữ nguyên). */
+export const hienThiSdt = (sdt: string) => sdt.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+
 export const sdtHopLe = (sdt: string) => /^0[0-9]{9}$/.test(sdt);
 
 /** null nếu đúng định dạng, ngược lại là câu báo lỗi. */

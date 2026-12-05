@@ -46,7 +46,7 @@ export function NhomGiaDinhPage() {
     <div className="tieu-de-trang">
       <div>
         <h1 className="ng-h1">Nhóm gia đình</h1>
-        <p className="mo ng-mo-ta">Người trong nhóm dùng chung được những xe chủ xe bật "Chia sẻ cho nhóm". Mỗi tài khoản thuộc tối đa một nhóm.</p>
+        <p className="mo ng-mo-ta">Mỗi tài khoản thuộc tối đa một nhóm.</p>
       </div>
       <button className="nut nut-phu nut-nho" disabled={ban || !ds} onClick={() => void lam(tai)}>↻ Tải lại</button>
     </div>
@@ -68,17 +68,15 @@ function ChuaCoNhom({ ds, ban, lam }: { ds: TrangThaiNhom; ban: boolean; lam: La
 
   return <>
     <div className="ng-hai-cot">
-      <form className="the ng-the ng-buoc" onSubmit={(e: FormEvent) => { e.preventDefault(); void lam(() => api.tao(ten), 'Đã tạo nhóm. Gửi mã mời cho người thân để họ xin vào.'); }}>
+      <form className="the ng-the ng-buoc" onSubmit={(e: FormEvent) => { e.preventDefault(); void lam(() => api.tao(ten), 'Đã tạo nhóm.'); }}>
         <span className="ng-icon-to" aria-hidden="true">🏠</span>
         <h2>Tạo nhóm mới</h2>
-        <p className="mo">Bạn làm chủ nhóm, nhận mã mời để gửi cho người thân.</p>
         <label>Tên nhóm<input required minLength={2} maxLength={100} placeholder="VD: Gia đình nhà An" value={ten} onChange={(e) => setTen(e.target.value)} /></label>
         <button className="nut nut-rong" disabled={ban}>Tạo nhóm</button>
       </form>
       <form className="the ng-the ng-buoc" onSubmit={(e: FormEvent) => { e.preventDefault(); void lam(() => api.xinThamGia(ma), 'Đã gửi yêu cầu. Chờ chủ nhóm duyệt.').then((ok) => ok && setMa('')); }}>
         <span className="ng-icon-to" aria-hidden="true">🔑</span>
         <h2>Vào nhóm bằng mã mời</h2>
-        <p className="mo">Nhập mã chủ nhóm gửi cho bạn (6 đến 10 chữ hoặc số).</p>
         <label>Mã mời<input className="ng-o-ma" required minLength={6} maxLength={10} placeholder="VD: 69C54EA0E8" autoComplete="off"
           value={ma} onChange={(e) => setMa(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, ''))} /></label>
         <button className="nut nut-rong" disabled={ban}>Gửi yêu cầu</button>
@@ -86,9 +84,9 @@ function ChuaCoNhom({ ds, ban, lam }: { ds: TrangThaiNhom; ban: boolean; lam: La
     </div>
 
     <section className="the ng-the">
-      <TheDau tieuDe="Yêu cầu của tôi" moTa="Các lần bạn xin vào nhóm, mới nhất ở trên." />
+      <TheDau tieuDe="Yêu cầu của tôi" />
       {ds.yeuCauCuaToi.length === 0
-        ? <p className="ng-trong">Bạn chưa xin vào nhóm nào.</p>
+        ? <p className="ng-trong">Chưa có yêu cầu nào.</p>
         : ds.yeuCauCuaToi.map((y) => {
           const tt = TT_YEU_CAU[y.trangThai] ?? { chu: y.trangThai, lop: 'nhan-tin' };
           return <Dong key={y.id} icon={<span className="ng-anh ng-anh-nhom" aria-hidden="true">👪</span>}
@@ -129,14 +127,14 @@ function CoNhom({ nhom, toi, ban, lam }: { nhom: Nhom; toi: number; ban: boolean
         <div className="ng-ten-nhom">{nhom.ten}</div>
         <div className="tk-phu">
           <span>{nhom.thanhVien.length} thành viên</span>
-          <span className={`nhan ${chu ? 'nhan-cho' : 'nhan-tin'}`}>{chu ? 'Bạn là chủ nhóm' : 'Bạn là thành viên'}</span>
+          <span className={`nhan ${chu ? 'nhan-cho' : 'nhan-tin'}`}>{chu ? 'Chủ nhóm' : 'Thành viên'}</span>
         </div>
       </div>
     </section>
 
     {chu && nhom.maMoi && (
       <section className="the ng-the">
-        <TheDau tieuDe="Mời người thân" moTa="Gửi mã này cho người thân. Họ nhập ở mục Nhóm gia đình, bạn duyệt là xong." />
+        <TheDau tieuDe="Mã mời" />
         <div className="ng-ma-khung">
           <code className="ng-ma">{nhom.maMoi}</code>
           <div className="ng-ma-nut">
@@ -144,14 +142,13 @@ function CoNhom({ nhom, toi, ban, lam }: { nhom: Nhom; toi: number; ban: boolean
             <button className="nut nut-phu nut-nho" disabled={ban} onClick={() => void lam(() => api.doiMa(), 'Đã tạo mã mới. Mã cũ không dùng được nữa.')}>Tạo mã mới</button>
           </div>
         </div>
-        <p className="ng-ma-han">Mã dùng được đến {ngayGio(nhom.maHetHanLuc)}. Tạo mã mới thì mã cũ hết hiệu lực ngay.</p>
+        <p className="ng-ma-han">Hết hạn {ngayGio(nhom.maHetHanLuc)} · Tạo mã mới thì mã cũ hết hiệu lực.</p>
       </section>
     )}
 
     {chu && (
       <section className={`the ng-the ${nhom.yeuCau.length ? 'ng-co-cho' : ''}`}>
-        <TheDau tieuDe={<>Chờ duyệt {nhom.yeuCau.length > 0 && <span className="so-dem ng-dem">{nhom.yeuCau.length}</span>}</>}
-          moTa="Kiểm tra đúng người quen rồi mới đồng ý: thành viên dùng được xe bạn chia sẻ." />
+        <TheDau tieuDe={<>Chờ duyệt {nhom.yeuCau.length > 0 && <span className="so-dem ng-dem">{nhom.yeuCau.length}</span>}</>} />
         {nhom.yeuCau.length === 0
           ? <p className="ng-trong">Không có yêu cầu mới.</p>
           : nhom.yeuCau.map((y) => (
@@ -167,19 +164,19 @@ function CoNhom({ nhom, toi, ban, lam }: { nhom: Nhom; toi: number; ban: boolean
     )}
 
     <section className="the ng-the">
-      <TheDau tieuDe={`Thành viên (${nhom.thanhVien.length})`} moTa="Mọi người trong nhóm dùng chung xe có bật chia sẻ."
+      <TheDau tieuDe={`Thành viên (${nhom.thanhVien.length})`}
         nut={<Link className="nut nut-phu nut-nho" to="/xe">Xem xe được chia sẻ →</Link>} />
       {thanhVien.map((v) => (
         <div key={v.taiKhoanId} className="ng-muc">
           <Dong icon={<span className={`ng-anh ${v.vaiTro === 'CHU' ? 'ng-anh-chu' : ''}`} aria-hidden="true">{chuDau(v.hoTen)}</span>}
-            ten={<>{tenHien(v.hoTen, v.taiKhoanId)}{v.taiKhoanId === toi && <span className="ng-ban"> (bạn)</span>}</>}
+            ten={<>{tenHien(v.hoTen, v.taiKhoanId)}{v.taiKhoanId === toi && <span className="ng-ban"> (tôi)</span>}</>}
             phu={<>{v.sdt && <>SĐT {v.sdt} · </>}vào nhóm {ngay(v.thamGiaLuc)}</>}
             nhan={v.vaiTro === 'CHU' ? <span className="nhan nhan-cho">👑 Chủ nhóm</span> : <span className="nhan nhan-tin">Thành viên</span>}
             nut={chu && v.taiKhoanId !== toi && xoa?.taiKhoanId !== v.taiKhoanId &&
               <button className="nut nut-phu nut-nho ng-nut-xoa" disabled={ban} onClick={() => setXoa(v)}>Xoá khỏi nhóm</button>} />
           {xoa?.taiKhoanId === v.taiKhoanId && (
             <HoiXacNhan tieuDe={`Xoá ${tenHien(v.hoTen, v.taiKhoanId)} khỏi nhóm?`}
-              noiDung="Người này mất quyền dùng xe được chia sẻ trong nhóm. Muốn vào lại, họ phải xin lại bằng mã mời."
+              noiDung="Mất quyền dùng xe chia sẻ. Muốn vào lại phải xin bằng mã mời."
               nutDongY="Xoá khỏi nhóm" ban={ban} khiHuy={() => setXoa(null)}
               khiDongY={() => void lam(() => api.xoaThanhVien(v.taiKhoanId), 'Đã xoá thành viên khỏi nhóm.').then((ok) => ok && setXoa(null))} />
           )}
@@ -189,15 +186,15 @@ function CoNhom({ nhom, toi, ban, lam }: { nhom: Nhom; toi: number; ban: boolean
 
     <section className="the ng-the ng-nguy">
       <TheDau tieuDe={chu ? 'Giải tán nhóm' : 'Rời nhóm'}
-        moTa={chu ? 'Xoá nhóm và mọi thành viên. Không hoàn tác được.' : 'Bạn sẽ không dùng được xe chia sẻ trong nhóm nữa.'}
+        moTa={chu ? 'Xoá nhóm và mọi thành viên. Không hoàn tác được.' : 'Mất quyền dùng xe chia sẻ trong nhóm.'}
         nut={!hoiRoi && <button className="nut nut-nguy nut-nho" disabled={ban} onClick={() => setHoiRoi(true)}>{chu ? 'Giải tán nhóm' : 'Rời nhóm'}</button>} />
       {hoiRoi && (
         <HoiXacNhan tieuDe={chu ? `Giải tán nhóm ${nhom.ten}?` : `Rời nhóm ${nhom.ten}?`}
           noiDung={chu
-            ? `Tất cả ${nhom.thanhVien.length} thành viên mất quyền dùng chung xe ngay lập tức. Mã mời cũng hết hiệu lực.`
-            : 'Muốn vào lại, bạn phải xin chủ nhóm mã mời mới và chờ duyệt.'}
+            ? `${nhom.thanhVien.length} thành viên mất quyền dùng chung xe. Không hoàn tác được.`
+            : 'Muốn vào lại phải xin mã mời mới.'}
           nutDongY={chu ? 'Giải tán nhóm' : 'Rời nhóm'} ban={ban} khiHuy={() => setHoiRoi(false)}
-          khiDongY={() => void lam(() => (chu ? api.giaiTan() : api.roi()), chu ? 'Đã giải tán nhóm.' : 'Bạn đã rời nhóm.').then((ok) => ok && setHoiRoi(false))} />
+          khiDongY={() => void lam(() => (chu ? api.giaiTan() : api.roi()), chu ? 'Đã giải tán nhóm.' : 'Đã rời nhóm.').then((ok) => ok && setHoiRoi(false))} />
       )}
     </section>
   </>;

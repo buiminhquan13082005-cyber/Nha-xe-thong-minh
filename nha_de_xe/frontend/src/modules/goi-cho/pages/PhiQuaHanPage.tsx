@@ -55,7 +55,7 @@ export function PhiQuaHanPage() {
             <div><dt>Số ngày quá hạn</dt><dd>{no.duLieu.soNgayConNo} ngày</dd></div>
             <div><dt>Số tiền</dt><dd className="chu-loi lon">{dinhDangTien(no.duLieu.soTienConNo)}</dd></div>
           </dl>
-          <p className="mo">Quá hạn dưới 1 ngày vẫn tính tròn 1 ngày. Phải trả hết phí quá hạn mới mua gói mới hoặc ra bãi được.</p>
+          <p className="mo">Dưới 1 ngày tính tròn 1 ngày. Trả hết phí mới mua gói hoặc ra bãi được.</p>
           {loi && <ThongBao loai="loi">{loi}</ThongBao>}
           <button className="nut nut-nguy" onClick={tra} disabled={dangTra}>{dangTra ? 'Đang tạo mã QR…' : 'Thanh toán bằng mã QR'}</button>
         </div>

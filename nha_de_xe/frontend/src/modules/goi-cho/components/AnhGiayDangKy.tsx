@@ -72,7 +72,12 @@ export function ChonAnh({ tep, onChon }: { tep: File | null; onChon: (f: File | 
   }, [tep]);
   return (
     <div className="chon-anh">
-      <input type="file" accept={KIEU_ANH} onChange={(e) => onChon(e.target.files?.[0] ?? null)} />
+      {/* Ô chọn file mặc định của trình duyệt hiện chữ tiếng Anh ("Choose File"): ẩn đi, dùng nhãn làm nút */}
+      <label className="chon-anh-nut">
+        <input type="file" accept={KIEU_ANH} className="an-o-file" onChange={(e) => onChon(e.target.files?.[0] ?? null)} />
+        <span className="nut nut-phu nut-nho" aria-hidden="true">📷 {tep ? 'Chọn ảnh khác' : 'Chọn ảnh'}</span>
+        <span className="chon-anh-ten">{tep ? tep.name : 'Chưa chọn ảnh giấy đăng ký'}</span>
+      </label>
       <span className="mo">JPG hoặc PNG, tối đa {ANH_TOI_DA_MB} MB. Chụp rõ biển số và tên chủ xe.</span>
       {xemTruoc && <img className="anh-gdk anh-gdk-nho" src={xemTruoc} alt="Xem trước ảnh giấy đăng ký" />}
     </div>

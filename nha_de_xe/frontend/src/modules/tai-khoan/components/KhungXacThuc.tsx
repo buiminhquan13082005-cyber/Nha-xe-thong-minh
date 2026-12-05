@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
  * hai ô bên tô nhạt bạc hà / vàng theo logo; logo nằm giữa ô; dưới là nhãn nhỏ, tiêu đề, mô tả rồi tới form.
  * Màu nền chuyển dần phải trùng --nen trong styles.css (#fbf6ef).
  */
-export function KhungXacThuc({ nhan, tieuDe, moTa, children, chan }: { nhan: string; tieuDe: string; moTa: string; children: ReactNode; chan?: ReactNode }) {
+export function KhungXacThuc({ nhan, tieuDe, moTa, children, chan }: { nhan: string; tieuDe: string; moTa?: string; children: ReactNode; chan?: ReactNode }) {
   return (
     <div className="trang-xac-thuc">
       <div className="xt-hero" aria-hidden="true">
@@ -30,7 +30,7 @@ export function KhungXacThuc({ nhan, tieuDe, moTa, children, chan }: { nhan: str
       <div className="xt-than">
         <span className="nhan-nho">{nhan}</span>
         <h1 className="xt-tieu-de">{tieuDe}</h1>
-        <p className="xt-mo-ta">{moTa}</p>
+        {moTa && <p className="xt-mo-ta">{moTa}</p>}
         {children}
       </div>
       {chan && <div className="xt-chan">{chan}</div>}

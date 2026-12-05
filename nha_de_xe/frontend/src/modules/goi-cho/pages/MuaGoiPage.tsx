@@ -55,7 +55,7 @@ export function MuaGoiPage() {
         <h1>Mua / gia hạn gói</h1>
         <ThongBao loai="loi">
           {xe ? `Xe ${hienThiBienSo(xe.bienSo)} hiện không mua gói được (chưa được duyệt hoặc đã bị gỡ).`
-              : 'Xe này hiện không mua gói được (không còn thuộc tài khoản của bạn hoặc đã bị gỡ).'}
+              : 'Xe này không mua gói được (không còn thuộc tài khoản này hoặc đã bị gỡ).'}
         </ThongBao>
         {dsDuyet.length > 0 ? (
           <div className="hang-nut">
@@ -94,7 +94,7 @@ export function MuaGoiPage() {
     setDangHuy(true);
     try {
       const kq = await services.xe.huyGoi(huy.dk.id, lyDoHuy, gopY.trim());
-      setThongBaoHuy({ loai: 'ok', noiDung: `Đã huỷ gói ${kq.tenGoi}, hoàn lại ${dinhDangTien(kq.soTienHoan)}. Suất đã trả lại cho bãi. Cảm ơn bạn đã góp ý.${kq.soTienHoan > 0 ? ` ${LIEN_HE_HOAN_TIEN}` : ''}` });
+      setThongBaoHuy({ loai: 'ok', noiDung: `Đã huỷ gói ${kq.tenGoi}, hoàn lại ${dinhDangTien(kq.soTienHoan)}.${kq.soTienHoan > 0 ? ` ${LIEN_HE_HOAN_TIEN}` : ''}` });
       setHuy(null);
       await Promise.all([dsXe.taiLai(), bangGia.taiLai(), lichSu.taiLai()]);
     } catch (e) {
@@ -140,11 +140,11 @@ export function MuaGoiPage() {
           <div><dt>Hết hạn</dt><dd>{dinhDangNgay(xeDuocChon.hetHanLuc)}</dd></div>
           <div><dt>Trạng thái</dt><dd>{giuSuat ? 'Đang giữ suất' : 'Chưa giữ suất'}</dd></div>
         </div>
-        {!xeDuocChon.laChuXe && <ThongBao loai="canh-bao">Đây là xe được chia sẻ. Theo quy định, chỉ chủ xe mới được mua gói.</ThongBao>}
+        {!xeDuocChon.laChuXe && <ThongBao loai="canh-bao">Xe được chia sẻ: chỉ chủ xe mua được gói.</ThongBao>}
       </div>
 
       {cho && <ChoConBanThe c={cho} />}
-      {hetCho && <ThongBao loai="loi">Loại xe này đã hết chỗ. Xe chưa giữ suất nên chưa mua được gói mới.</ThongBao>}
+      {hetCho && <ThongBao loai="loi">Loại xe này đã hết chỗ, chưa mua được gói mới.</ThongBao>}
 
       <h2>Chọn gói</h2>
       <section className="luoi-goi">
@@ -178,7 +178,7 @@ export function MuaGoiPage() {
               ? <>Gia hạn <strong>{goi.ten}</strong>, nối tiếp sau ngày hết hạn {dinhDangNgay(batDauDuKien)}. Không tốn thêm chỗ.</>
               : <>Mua mới <strong>{goi.ten}</strong>, bắt đầu ngay khi thanh toán.</>}
           </p>
-          <p>Số tiền: <strong>{dinhDangTien(goi.gia)}</strong> <span className="mo">(bấm Thanh toán để nhận mã QR, chưa trừ tiền ngay)</span></p>
+          <p>Số tiền: <strong>{dinhDangTien(goi.gia)}</strong></p>
           <div className="hang-nut">
             <button className="nut" onClick={mua} disabled={dangMua}>{dangMua ? 'Đang tạo mã QR…' : 'Thanh toán'}</button>
             <button className="nut nut-phu" onClick={() => setGoiId(null)}>Huỷ</button>
@@ -220,7 +220,7 @@ export function MuaGoiPage() {
               Góp ý cho nhà xe (không bắt buộc)
               <textarea value={gopY} maxLength={500} rows={3} onChange={(e) => setGopY(e.target.value)}
                         placeholder="VD: nên có gói 3 tháng, lối vào khu B hơi tối…" />
-              <span className="mo">{gopY.length}/500 · Admin sẽ đọc được góp ý này</span>
+              <span className="mo">{gopY.length}/500</span>
             </label>
           </div>
           <div className="hang-nut">
@@ -232,15 +232,16 @@ export function MuaGoiPage() {
       {lichSu.duLieu && lichSu.duLieu.length === 0 && <p className="mo">Xe chưa mua gói nào.</p>}
       {lichSu.duLieu && lichSu.duLieu.length > 0 && (
         <div className="bang-cuon">
-          <table className="bang">
+          <table className="bang bang-the">
             <thead><tr><th>Gói</th><th>Bắt đầu</th><th>Kết thúc</th><th>Số tiền</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody>
               {lichSu.duLieu.map((d) => (
                 <tr key={d.id}>
-                  <td>{d.tenGoi}</td><td>{dinhDangNgay(d.ngayBatDau)}</td><td>{dinhDangNgay(d.ngayKetThuc)}</td>
-                  <td>{dinhDangTien(d.soTien)}</td>
-                  <td>{tenTrangThaiGoi(d)}</td>
-                  <td>
+                  <td className="bt-chinh">{d.tenGoi}</td>
+                  <td data-nhan="Bắt đầu">{dinhDangNgay(d.ngayBatDau)}</td><td data-nhan="Kết thúc">{dinhDangNgay(d.ngayKetThuc)}</td>
+                  <td data-nhan="Số tiền">{dinhDangTien(d.soTien)}</td>
+                  <td className="bt-tt">{tenTrangThaiGoi(d)}</td>
+                  <td className="bt-nut">
                     {xeDuocChon.laChuXe && goiHuyDuoc?.id === d.id && (
                       <button className="nut nut-phu nut-nho" onClick={() => moHuy(d)}>Huỷ gói</button>
                     )}
@@ -256,7 +257,7 @@ export function MuaGoiPage() {
 }
 
 function tenTrangThaiGoi(d: DangKyCho) {
-  if (d.trangThai === 'HUY') return d.huyBoiAdmin ? `Admin huỷ: ${d.lyDoHuy ?? 'không ghi lý do'}` : `Bạn đã huỷ${d.lyDoHuy ? ` (${d.lyDoHuy})` : ''}`;
+  if (d.trangThai === 'HUY') return d.huyBoiAdmin ? `Admin huỷ: ${d.lyDoHuy ?? 'không ghi lý do'}` : `Đã huỷ${d.lyDoHuy ? ` (${d.lyDoHuy})` : ''}`;
   const bayGio = Date.now();
   if (new Date(d.ngayKetThuc).getTime() <= bayGio) return 'Hết hạn';
   if (new Date(d.ngayBatDau).getTime() > bayGio) return 'Chưa bắt đầu';

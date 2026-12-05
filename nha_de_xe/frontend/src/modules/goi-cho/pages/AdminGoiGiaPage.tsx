@@ -22,14 +22,13 @@ export function AdminGoiGiaPage() {
         <button className="nut nut-phu nut-nho" onClick={() => bang.taiLai()} disabled={bang.dangTai}>Tải lại</button>
       </div>
       <ThongBao loai="tin">
-        Giá mới chỉ áp cho <strong>lần mua sau</strong>. Gói khách đã mua giữ nguyên số tiền đã trả, nếu huỷ thì hoàn theo số tiền đã trả.
-        Khách đang mở trang Mua gói với giá cũ sẽ được báo giá đã đổi và phải xác nhận lại, không bị trừ tiền theo giá mới mà chưa thấy.
+        Giá mới chỉ áp dụng cho <strong>lần mua sau</strong>; gói đã mua giữ nguyên giá.
       </ThongBao>
       {thongBao && <ThongBao loai="ok">{thongBao}</ThongBao>}
       {bang.loi && <ThongBao loai="loi">{bang.loi}</ThongBao>}
       {bang.dangTai && !bang.duLieu && <DangTai />}
       {bang.duLieu && bang.duLieu.sucChua.map((s) => (
-        <section key={s.loaiXeId} className="the">
+        <section key={s.loaiXeId} className="the gg-the">
           <SucChuaPhan s={s} khiDoi={(tb) => { setThongBao(tb); void bang.taiLai(); }} />
           <h3 style={{ marginTop: 20 }}>Các gói {tenLoaiXe(s.loaiXe).toLowerCase()}</h3>
           <div className="bang-cuon">
@@ -129,7 +128,7 @@ function SucChuaPhan({ s, khiDoi }: { s: SucChuaLoaiXe; khiDoi: (thongBao: strin
 
   return (
     <>
-      <div className="xe-dau">
+      <div className="xe-dau gg-dau">
         <h2>{tenLoaiXe(s.loaiXe)}</h2>
         <span className={`nhan ${s.hetCho ? 'nhan-loi' : 'nhan-ok'}`}>{s.hetCho ? 'Hết chỗ' : `Còn bán ${s.soChoConBan} chỗ`}</span>
       </div>

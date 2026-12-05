@@ -103,7 +103,7 @@ export function BanDoBai({ khu, duong, khuDichId, khuChonId, hienViTri = false, 
       </svg>
 
       {hienViTri && (
-        <div className="nhan-ghim nhan-o-day" style={{ left: `${viTri.x * 100}%`, top: `${viTri.y * 100}%` }}>Bạn đang ở đây</div>
+        <div className="nhan-ghim nhan-o-day" style={{ left: `${viTri.x * 100}%`, top: `${viTri.y * 100}%` }}>Đang ở đây</div>
       )}
       {nhanCuoi && cuoi && (
         <>

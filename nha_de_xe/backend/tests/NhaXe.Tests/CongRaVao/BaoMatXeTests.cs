@@ -38,6 +38,9 @@ internal sealed class FakeBaoMatXeRepository : IBaoMatXeRepository
     public Task<BaoMatXe?> TimAsync(int id, CancellationToken ct) => Task.FromResult(Ds.FirstOrDefault(x => x.Id == id));
     public Task<IReadOnlyList<BaoMatXe>> LayDanhSachAsync(string? trangThai, int soDong, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<BaoMatXe>>(Ds.Where(x => trangThai == null || x.TrangThai == trangThai).Take(soDong).ToList());
+    public Task<IReadOnlyList<int>> LayLuotDangBaoAsync(IReadOnlyCollection<int> luotGuiIds, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<int>>(Ds.Where(x => luotGuiIds.Contains(x.LuotGuiId) && x.TrangThai == TrangThaiBaoMat.ChoXuLy)
+            .Select(x => x.LuotGuiId).Distinct().ToList());
     public void Them(BaoMatXe baoCao) { baoCao.Id = Ds.Count + 1; Ds.Add(baoCao); }
     public Task LuuAsync(CancellationToken ct) => Task.CompletedTask;
 }
@@ -112,6 +115,19 @@ public class BaoMatXeTests
         repo.Ds[0].DanhDauDaXuLy(1, "Đã gọi khách, xe vẫn trong bãi", new DateTime(2026, 11, 5, 9, 0, 0));
         await uc.ThucHienAsync(10, 1, new BaoMatXeLenh("Lại thấy lạ"));
         Assert.Equal(2, repo.Ds.Count);
+    }
+
+    [Fact]
+    public async Task TrangRaVao_LuotDangBaoMat_CoCoDangBaoMat_ConLuotKhacThiKhong()
+    {
+        var cong = CongCo(3);
+        var repo = new FakeBaoMatXeRepository();
+        repo.Them(new BaoMatXe { LuotGuiId = 2, TaiKhoanId = 10, TrangThai = TrangThaiBaoMat.ChoXuLy, TaoLuc = new DateTime(2026, 11, 2) });
+        repo.Them(new BaoMatXe { LuotGuiId = 3, TaiKhoanId = 10, TrangThai = TrangThaiBaoMat.DaXuLy, TaoLuc = new DateTime(2026, 11, 2) });
+        var goiCho = new FakeGoiChoForBaoMat();
+        var uc = new LayRaVaoCuaToiUseCase(cong, goiCho, new GhepYeuCau(goiCho, new FakeTaiKhoanModule()), new FakeClock(), repo);
+        var kq = await uc.ThucHienAsync(10);
+        Assert.Equal([2], kq.LichSu.Where(l => l.DangBaoMat).Select(l => l.Id));
     }
 
     [Fact]

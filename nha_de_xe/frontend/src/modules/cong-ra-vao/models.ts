@@ -83,6 +83,8 @@ export interface LuotGui {
   /** Yêu cầu xác nhận ra gần nhất của lượt (để báo "đã hết hạn lúc …" khi mở từ thông báo cũ). */
   yeuCauKetQua?: 'CHO' | 'DONG_Y' | 'TU_CHOI' | 'HET_HAN' | null;
   yeuCauHetHanLuc?: string | null;
+  /** Lượt đang có báo cáo mất xe chờ Admin xử lý (máy chủ trả, không mất khi tải lại trang). */
+  dangBaoMat?: boolean;
 }
 
 export interface RaVaoCuaToi { bayGio: string; dangCho: YeuCauXacNhan[]; lichSu: LuotGui[] }

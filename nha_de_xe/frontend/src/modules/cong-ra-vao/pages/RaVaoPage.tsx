@@ -10,6 +10,7 @@ import type { LuotGui, YeuCauXacNhan } from '../models';
 import { TEN_TRANG_THAI_LUOT } from '../models';
 import { DemNguoc } from '../components/DemNguoc';
 import { LoiApi } from '@/shared/models';
+import { HoiXacNhan } from '@/shared/ui/HoiXacNhan';
 
 /**
  * Trang khách "Ra vào": xe ở cổng ra thì bấm "Đúng là tôi" (giống 2FA) hoặc "Không phải tôi" trong 60 giây.
@@ -25,23 +26,24 @@ export function RaVaoPage() {
   // Mở từ thông báo: ?luot=123 (&xacNhan=1 nếu là yêu cầu xác nhận ra). Đọc một lần rồi xoá khỏi URL.
   const [thamSo] = useThamSoMotLan('luot', 'xacNhan');
   const [tinMo, setTinMo] = useState<{ loai: 'tin' | 'canh-bao'; noiDung: string } | null>(null);
-  const [baoLoi, setBaoLoi] = useState<string | null>(null);
+  const [ketQuaBao, setKetQuaBao] = useState<{ loai: 'ok' | 'loi'; noiDung: string } | null>(null);
+  const [hoiBao, setHoiBao] = useState<LuotGui | null>(null);
   const [dangBao, setDangBao] = useState<number | null>(null);
   const [daBao, setDaBao] = useState<ReadonlySet<number>>(new Set());
   const d = rv.duLieu;
 
   async function baoMat(luotGuiId: number, bienSo: string) {
-    if (!confirm(`Gửi cảnh báo cho Admin về xe ${hienThiBienSo(bienSo)}? Admin sẽ kiểm tra lượt gửi và ảnh đối chứng.`)) return;
-    setBaoLoi(null); setDangBao(luotGuiId);
+    setKetQuaBao(null); setDangBao(luotGuiId);
     try {
       await services.congRaVao.baoMatXe(luotGuiId);
       setDaBao((s) => new Set(s).add(luotGuiId));
-      setBaoLoi(`Đã gửi cảnh báo về xe ${hienThiBienSo(bienSo)} cho Admin. Admin sẽ kiểm tra và liên hệ bạn.`);
+      setKetQuaBao({ loai: 'ok', noiDung: `Đã gửi cảnh báo xe ${hienThiBienSo(bienSo)} cho Admin.` });
+      void rv.taiLai();
     } catch (e) {
       if (e instanceof LoiApi && e.ma === 'DA_BAO_MAT') setDaBao((s) => new Set(s).add(luotGuiId));
-      setBaoLoi((e as Error).message);
+      setKetQuaBao({ loai: 'loi', noiDung: (e as Error).message });
     }
-    finally { setDangBao(null); }
+    finally { setDangBao(null); setHoiBao(null); }
   }
   useKhiMoTuThongBao(thamSo, !!d, (t) => {
     const luotMo = soId(t.luot);
@@ -64,31 +66,38 @@ export function RaVaoPage() {
       {rv.loi && <ThongBao loai="loi">{rv.loi}</ThongBao>}
       {rv.dangTai && !rv.duLieu && <DangTai />}
       {tinMo && <ThongBao loai={tinMo.loai}>{tinMo.noiDung}</ThongBao>}
-      {baoLoi && <ThongBao loai="tin">{baoLoi}</ThongBao>}
+      {ketQuaBao && <ThongBao loai={ketQuaBao.loai}>{ketQuaBao.noiDung}</ThongBao>}
       {rv.duLieu && (
         <>
           {choTra.map((l) => <ChoThanhToan key={l.id} l={l} />)}
 
-          <h2>Cần bạn xác nhận</h2>
+          <h2>Chờ xác nhận ra</h2>
           {rv.duLieu.dangCho.length === 0
-            ? <p className="mo">Không có xe nào của bạn đang ở cổng ra.</p>
+            ? <p className="mo">Không có xe nào ở cổng ra.</p>
             : <div className="luoi-xe">{rv.duLieu.dangCho.map((y) => <XacNhanRa key={y.id} y={y} khiXong={() => rv.taiLai()} />)}</div>}
 
           <h2>Lịch sử ra vào</h2>
+          {hoiBao && (
+            <HoiXacNhan tieuDe={`Báo mất xe / ra vào sai cho xe ${hienThiBienSo(hoiBao.bienSo)}?`}
+              noiDung={<>Lượt vào {dinhDangNgay(hoiBao.thoiGianVao)}. Admin sẽ đối chiếu ảnh ở cổng và liên hệ lại.</>}
+              nutDongY="Gửi cảnh báo cho Admin" ban={dangBao !== null} khiHuy={() => setHoiBao(null)}
+              khiDongY={() => void baoMat(hoiBao.id, hoiBao.bienSo)} />
+          )}
           {rv.duLieu.lichSu.length === 0 ? <p className="mo">Chưa có lượt gửi nào.</p> : (
             <div className="bang-cuon">
-              <table className="bang">
-                <thead><tr><th>Biển số</th><th>Vào lúc</th><th>Ra lúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <table className="bang bang-the">
+                <thead><tr><th>Biển số</th><th>Vào lúc</th><th>Ra lúc</th><th>Trạng thái</th><th aria-label="Báo mất xe" /></tr></thead>
                 <tbody>
                   {rv.duLieu.lichSu.map((l) => (
                     <tr key={l.id} data-dich={`luot-${l.id}`}>
-                      <td className="bien-so nho">{hienThiBienSo(l.bienSo)}</td>
-                      <td>{dinhDangNgay(l.thoiGianVao)}</td>
-                      <td>{dinhDangNgay(l.thoiGianRa)}</td>
-                      <td><span className={`nhan ${l.trangThai === 'NGHI_MAT' ? 'nhan-loi' : l.trangThai === 'DA_RA' ? 'nhan-ok' : 'nhan-cho'}`}>{TEN_TRANG_THAI_LUOT[l.trangThai]}</span></td>
-                      <td>{daBao.has(l.id)
+                      <td className="bien-so nho bt-chinh">{hienThiBienSo(l.bienSo)}</td>
+                      <td data-nhan="Vào lúc">{dinhDangNgay(l.thoiGianVao)}</td>
+                      <td data-nhan="Ra lúc">{dinhDangNgay(l.thoiGianRa)}</td>
+                      <td className="bt-tt"><span className={`nhan ${l.trangThai === 'NGHI_MAT' ? 'nhan-loi' : l.trangThai === 'DA_RA' ? 'nhan-ok' : 'nhan-cho'}`}>{TEN_TRANG_THAI_LUOT[l.trangThai]}</span></td>
+                      <td className="rv-o-bao bt-nut">{l.dangBaoMat || daBao.has(l.id)
                         ? <span className="nhan nhan-cho">Đã báo, chờ Admin</span>
-                        : <button className="nut nut-nguy nut-nho" disabled={dangBao === l.id} onClick={() => void baoMat(l.id, l.bienSo)}>{dangBao === l.id ? 'Đang gửi…' : 'Báo mất xe / Báo sai'}</button>}</td>
+                        : <button className="rv-nut-bao" disabled={dangBao !== null} title="Xe bị lấy không rõ lý do hoặc lượt ra vào sai"
+                            onClick={() => { setKetQuaBao(null); setHoiBao(l); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>⚠ Báo mất / sai</button>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -132,10 +141,10 @@ function XacNhanRa({ y, khiXong }: { y: YeuCauXacNhan; khiXong: () => void }) {
   const { services } = useApp();
   const [loi, setLoi] = useState<string | null>(null);
   const [dangGui, setDangGui] = useState(false);
+  const [hoiKhong, setHoiKhong] = useState(false);
 
   async function traLoi(dongY: boolean) {
-    if (!dongY && !confirm('Báo KHÔNG phải bạn? Barrier sẽ không mở và quản lý bãi được báo ngay.')) return;
-    setLoi(null); setDangGui(true);
+    setLoi(null); setDangGui(true); setHoiKhong(false);
     try { await services.congRaVao.nguoiDungXeTraLoi(y.id, dongY); khiXong(); }
     catch (e) { setLoi((e as Error).message); khiXong(); }
     finally { setDangGui(false); }
@@ -152,11 +161,14 @@ function XacNhanRa({ y, khiXong }: { y: YeuCauXacNhan; khiXong: () => void }) {
       </div>
       {y.nguoiDungXeDongY === null ? (
         <>
-          <p className="mo">Có phải bạn đang lấy xe không? Quá 60 giây không ai trả lời thì barrier không mở.</p>
-          <div className="hang-nut">
+          <p className="mo">Quá 60 giây không xác nhận thì barrier không mở.</p>
+          {!hoiKhong && <div className="hang-nut">
             <button className="nut" onClick={() => traLoi(true)} disabled={dangGui}>Đúng là tôi</button>
-            <button className="nut nut-nguy" onClick={() => traLoi(false)} disabled={dangGui}>Không phải tôi</button>
-          </div>
+            <button className="nut nut-nguy" onClick={() => setHoiKhong(true)} disabled={dangGui}>Không phải tôi</button>
+          </div>}
+          {/* Hỏi lại ngay trong thẻ: hộp confirm của trình duyệt làm đứng đồng hồ đếm ngược */}
+          {hoiKhong && <HoiXacNhan tieuDe="Xác nhận không phải tôi lấy xe?" noiDung="Barrier không mở, quản lý bãi được báo ngay."
+            nutDongY="Đúng, không phải tôi" ban={dangGui} khiHuy={() => setHoiKhong(false)} khiDongY={() => void traLoi(false)} />}
         </>
       ) : <p className="mo">Đã được {y.nguoiDungXeTraLoi ?? 'người dùng xe'} {y.nguoiDungXeDongY ? 'xác nhận' : 'báo không phải mình'}.</p>}
       {loi && <ThongBao loai="canh-bao">{loi}</ThongBao>}
