@@ -71,6 +71,23 @@ export interface KetQuaMuaGoi {
   laGiaHan: boolean;
 }
 
+/** Đơn thanh toán qua cổng (QR). CHO: đang chờ quét (hạn 10 phút); DANG_XU_LY: cổng vừa báo, đang kích hoạt. */
+export type TrangThaiDon = 'CHO' | 'DANG_XU_LY' | 'THANH_CONG' | 'THAT_BAI' | 'HUY';
+export interface DonThanhToan {
+  maDon: string;
+  loai: 'MUA_GOI' | 'PHI_QUA_HAN';
+  xeId: number;
+  soTien: number;
+  noiDung: string;
+  trangThai: TrangThaiDon;
+  taoLuc: string;
+  hetHanLuc: string;
+  noiDungQr: string | null;
+  maGiaoDich: string | null;
+  lyDo: string | null;
+  dangKyChoId: number | null;
+}
+
 export interface PhiQuaHan {
   luotGuiId: number;
   hetHanLuc: string;
@@ -178,3 +195,6 @@ export interface BangGiaAdmin {
   sucChua: SucChuaLoaiXe[];
   goi: GoiAdmin[];
 }
+
+/** Huỷ gói có tiền hoàn: khách liên hệ số này (cùng câu với NoiDungThongBao.LienHeHoanTien ở backend). */
+export const LIEN_HE_HOAN_TIEN = 'Liên hệ Zalo số 0987654321 để thanh toán hoàn tiền.';

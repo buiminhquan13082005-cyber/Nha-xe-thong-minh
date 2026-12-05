@@ -7,11 +7,13 @@ type Props = TextInputProps & {
   nhan: string;
   /** true: ô mật khẩu, có nút con mắt hiện / ẩn. */
   matKhau?: boolean;
+  /** Câu báo lỗi ngay dưới ô (viền đỏ). null / undefined: không lỗi. */
+  loi?: string | null;
   ref?: Ref<TextInputInstance>;
 };
 
 /** Ô nhập có nhãn (.xt-truong + .o-nhap ở web). Truyền ref để bấm "Tiếp" trên bàn phím thì nhảy sang ô sau. */
-export function ONhap({ nhan, matKhau = false, ref, style, ...props }: Props) {
+export function ONhap({ nhan, matKhau = false, loi, ref, style, ...props }: Props) {
   const [hien, setHien] = useState(false);
   const [dangChon, setDangChon] = useState(false);
   return (
@@ -28,7 +30,7 @@ export function ONhap({ nhan, matKhau = false, ref, style, ...props }: Props) {
           {...props}
           onFocus={(e) => { setDangChon(true); props.onFocus?.(e); }}
           onBlur={(e) => { setDangChon(false); props.onBlur?.(e); }}
-          style={[s.o, dangChon && s.oChon, matKhau && { paddingRight: 56 }, style]}
+          style={[s.o, dangChon && s.oChon, !!loi && s.oLoi, matKhau && { paddingRight: 56 }, style]}
         />
         {matKhau && (
           <Pressable
@@ -42,6 +44,7 @@ export function ONhap({ nhan, matKhau = false, ref, style, ...props }: Props) {
           </Pressable>
         )}
       </View>
+      {!!loi && <Text style={s.loi} accessibilityLiveRegion="polite">{loi}</Text>}
     </View>
   );
 }
@@ -76,5 +79,7 @@ const s = StyleSheet.create({
     backgroundColor: mau.the, fontSize: 16, color: mau.chu,
   },
   oChon: { borderColor: mau.chinh },
+  oLoi: { borderColor: mau.loi },
+  loi: { fontSize: chu.nho, fontWeight: '500', color: mau.loi },
   mat: { position: 'absolute', right: 4, top: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
 });

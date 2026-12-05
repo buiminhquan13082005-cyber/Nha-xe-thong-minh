@@ -4,6 +4,7 @@
 |---|---|---|
 | `model_a_yolov8n.onnx` | **Model A** – YOLOv8n 1 lớp `bien_so`, đầu vào 1×3×640×640, đầu ra 1×5×8400 | `yolo/model_a.zip` → `runs/model_a/weights/best.onnx` (train Colab 05/11/2026, Ultralytics 8.4, export opset 12) |
 | `paddleocr_rec_bien_so.onnx` | **PaddleOCR** PP-OCRv5 mobile rec đã fine-tune biển VN, đọc 1 dòng, đầu vào 1×3×48×W (BGR) | `ocr/ocr_bien_so.zip` → `inference/rec_bien_so/` (Paddle 3.x) chuyển sang ONNX |
+| `pklot_yolov8n.onnx` | **AI ô trống** – YOLOv8n 2 lớp (`space-empty`, `space-occupied`), đầu vào 1×3×416×416, đầu ra 1×6×3549 | Train Colab 14/11/2026 trên PKLot (Roboflow), Ultralytics 8.4, export opset 12. Val: P 0,91 · R 0,92 · mAP50 0,91; 7 % ô có xe bị đoán là trống |
 | `dict_bien_so.txt` | Từ điển 36 ký tự (0–9, A–Z bỏ W, Đ); chỉ số 0 của mô hình là ký tự trống CTC | `ocr/ocr_bien_so.zip` → `inference/dict_bien_so.txt` |
 
 ## Cách chuyển PaddleOCR sang ONNX (để làm lại khi train lại)
@@ -29,3 +30,11 @@ paddle2onnx --model_dir inference/rec_bien_so --model_filename inference.json \
 - OCR, 1.216 biển dân sự của tập val `lp_ocr_dataset_vi`, cách tách đôi giữa: **đúng cả biển 75,7 %** (lúc train báo 76,7 %). Tách theo hàng sáng nhất chỉ được 71,2 % nên không dùng.
 - Cả chuỗi Model A → PaddleOCR, 20 ảnh ngẫu nhiên tập test Model A (10 ô tô, 10 xe máy): **đúng 16**, không đoán 2 (biển nghiêng / bị che, chuỗi sai định dạng), **sai 2 nhưng điểm vẫn ≥ 0,9** (51F-598.81 đọc thành 51F5981 vì CTC gộp hai số 8 liền nhau; biển xe máy bị che một phần). ~130 ms/ảnh.
 - Lưu ý: tập test của Model A có ảnh gần trùng với tập train (cùng xe nhiều khung hình), nên con số này lạc quan hơn camera thật. Cần đo lại bằng video bãi trường.
+
+## AI ô trống PKLot (`PkLotNhanDienO`, `MoHinhOTrongOnnx`)
+
+1. Letterbox 416 (viền 114), RGB/255 → YOLOv8n → lấy lớp điểm cao nhất, lọc điểm ≥ 0,25 → NMS IoU 0,45 không phân lớp.
+2. Trả khung theo tỉ lệ 0..1 của ảnh. Module BaiXe ghép khung với vùng Admin đã gán cho từng ô (`o_do.vung_tren_anh`, IoU ≥ 0,3) rồi cập nhật trạng thái ô, nguồn `AI`. Ô không ghép được khung nào thì giữ nguyên trạng thái.
+3. Trang web: Admin → **Camera ô đỗ**.
+
+Mô hình học trên ảnh PKLot (camera trên cao, bãi ở Brazil): ảnh bãi khác góc nhìn có thể nhận sai, cần thử trên ảnh thật của bãi trước khi tin.

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { AdminBaiXePage, AdminQuanLyBaiPage } from '@/modules/bai-xe';
+import { AdminBaiXePage, AdminCameraOPage, AdminQuanLyBaiPage } from '@/modules/bai-xe';
 import { AdminBaoMatXePage, CameraCongPage, RaVaoPage } from '@/modules/cong-ra-vao';
 import { AdminDuyetXePage, AdminGoiGiaPage, MuaGoiPage, PhiQuaHanPage, XeCuaToiPage } from '@/modules/goi-cho';
 import { AdminTaiKhoanPage, BaoVe, DangNhapPage, DangKyPage, QuenMatKhauPage, DoiMatKhauPage, TaiKhoanCuaToiPage } from '@/modules/tai-khoan';
@@ -29,7 +29,7 @@ export function App() {
           <Route path="/ra-vao" element={<RaVaoPage />} />
           {/* 6. ThongBao (hộp thư khách) */}
           <Route path="/thong-bao" element={<ThongBaoPage />} />
-          {/* 8. TimXe (xe máy và ô tô, mức khu: khu đang ở, mời vào khu, đường đi, "Đã đỗ xe", mức chỗ). Ô trống từng ô ô tô (PKLot) chưa làm. */}
+          {/* 8. TimXe (xe máy và ô tô, mức khu: khu đang ở, mời vào khu, đường đi, "Đã đỗ xe", mức chỗ). Ô trống từng ô ô tô: AI PKLot ở trang Admin Camera ô đỗ. */}
           <Route path="/tim-xe" element={<TimXePage />} />
           <Route path="/cho-trong" element={<Navigate to="/so-do" replace />} />
           {/* Sơ đồ chỗ trống (người dùng và Admin cùng xem) */}
@@ -52,6 +52,8 @@ export function App() {
           {/* 7. BaiXe */}
           <Route path="/admin/bai-xe" element={<AdminBaiXePage />} />
           <Route path="/admin/quan-ly-bai" element={<AdminQuanLyBaiPage />} />
+          {/* 10. AI ô trống (PKLot): ảnh camera giám sát khu ô tô → trạng thái từng ô */}
+          <Route path="/admin/camera-o" element={<AdminCameraOPage />} />
           {/* 8. TimXe (Admin) */}
           <Route path="/admin/camera-khu" element={<AdminCameraKhuPage />} />
           <Route path="/admin/so-do" element={<SoDoChoTrongPage />} />

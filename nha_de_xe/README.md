@@ -9,7 +9,7 @@ Modular Monolith: một API ASP.NET Core trên .NET 10, chia 10 module, mỗi mo
 |---|---|
 | `backend/` | `NhaXe.slnx`, `src/SharedKernel` (IClock, LoiNghiepVu, sự kiện), `src/Api` (Program.cs chỉ lắp ráp, middleware lỗi, phát sự kiện), `src/Modules/` (thêm dần), `tests/NhaXe.Tests` |
 | `frontend/` | React + TypeScript (Vite). `src/app` (route, khung, composition root), `src/shared` (gọi API, giao diện chung), `src/modules/` (thêm dần) |
-| `database/` | `nha-xe.sql` (tạo mới: cấu hình, gói giá, sơ đồ bãi; **không có tài khoản**) + `migrations/V002..V024` (chạy lại nhiều lần vẫn an toàn; V017: 17 khu ô tô A–Q theo sơ đồ, sức chứa 0 để Admin nhập; V018: sơ đồ từng ô ô tô; V019: chia sẻ / xoá mềm xe; V020: dữ liệu huấn luyện biển số; V021: đếm nhập sai mã khôi phục; V022: cho đăng ký lại biển số của xe đã xoá; V023: lưu báo mất xe để Admin theo dõi; V024: mật khẩu tạm do Admin cấp) |
+| `database/` | `nha-xe.sql` (tạo mới: cấu hình, gói giá, sơ đồ bãi; **không có tài khoản**) + `migrations/V002..V025` (chạy lại nhiều lần vẫn an toàn; V017: 17 khu ô tô A–Q theo sơ đồ, sức chứa 0 để Admin nhập; V018: sơ đồ từng ô ô tô; V019: chia sẻ / xoá mềm xe; V020: dữ liệu huấn luyện biển số; V021: đếm nhập sai mã khôi phục; V022: cho đăng ký lại biển số của xe đã xoá; V023: lưu báo mất xe để Admin theo dõi; V024: mật khẩu tạm do Admin cấp; V025: đơn thanh toán qua cổng giả lập QR) |
 | `docker/` | Dockerfile API, Dockerfile web, `nginx.conf`, `db-init.sh` |
 | `models/` | File ONNX của Model A, PaddleOCR, PKLot (chép vào khi làm module AI) |
 | `docs/` | Kiến trúc module, hình luồng từng module và ghi chú chức năng bổ sung (`Cap-nhat-chuc-nang-theo-danh-sach.md`) |
@@ -30,6 +30,9 @@ docker compose up -d --build
 - Quên mật khẩu: API gửi **mã 6 số** tới email lúc đăng ký (không xác minh email). Mặc định thư vào **Mailpit**, hộp thư giả
   xem ở http://localhost:8025 (không gửi ra ngoài). Gửi thật (VPS): điền `SMTP_*` trong `.env` theo hướng dẫn trong `.env.example`.
   Mã hiệu lực 15 phút; nhập sai 5 lần thì mã bị huỷ, 15 phút sau mới xin mã mới (chống dò mã).
+- Thanh toán (web): mua gói / phí quá hạn tạo **đơn chờ 10 phút + mã QR**; bấm "Giả lập: tôi đã quét" thì cổng thanh toán giả
+  (`/api/cong-thanh-toan-gia`, cùng API) ký HMAC rồi gọi callback `/api/thanh-toan/callback`, đúng thì mới kích hoạt gói.
+  Khoá HMAC: `THANH_TOAN_KHOA` trong `.env` (trống thì tự sinh). App điện thoại tạm vẫn thanh toán ngay kiểu cũ.
 - **VPS 2 GB RAM**: thêm `COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml` vào `.env` của VPS
   (`docker-compose.vps.yml`: 1 bản API, SQL Server tối đa 800 MB RAM, tắt Swagger).
 - Xoá sạch CSDL, tạo lại từ đầu: đặt `RESET_DB=1` trong `.env` rồi `docker compose up db-init`, xong đặt lại `0` (mất mọi tài khoản đã đăng ký).

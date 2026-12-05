@@ -11,6 +11,9 @@ public static class DependencyInjection
         s.AddSingleton(new TuyChonMoHinh(thuMucMoHinh));
         s.AddSingleton<MoHinhDocBienSoOnnx>();
         s.AddSingleton<IMoHinhDocBienSo>(sp => sp.GetRequiredService<MoHinhDocBienSoOnnx>());
+        // AI ô trống (PKLot): BaiXe gọi qua NhaXe.Modules.AiBienSo.Contracts.IPhanLoaiO
+        s.AddSingleton<MoHinhOTrongOnnx>();
+        s.AddSingleton<NhaXe.Modules.AiBienSo.Contracts.IPhanLoaiO>(sp => sp.GetRequiredService<MoHinhOTrongOnnx>());
         s.AddAiBienSoApplication();
         return s;
     }

@@ -4,6 +4,8 @@ import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useApp } from '@/app/AppContext';
 import { dinhDangNgay } from '@/shared/utils/format';
 import type { TaiKhoanAdmin } from '../services/adminTaiKhoanService';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 
 /** Admin: danh sách tài khoản, tìm theo tên / SĐT, khoá và mở khoá (không khoá được tài khoản quản trị). */
 export function AdminTaiKhoanPage() {
@@ -41,7 +43,9 @@ export function AdminTaiKhoanPage() {
   }
 
   async function luuSua(id: number) {
-    setLoi(null); setOk(null); setDangLuuSua(true);
+    setLoi(null); setOk(null);
+    const ls = loiSdt(suaForm.sdt); if (ls) { setLoi(ls); return; }
+    setDangLuuSua(true);
     try {
       await services.adminTaiKhoan.sua(id, suaForm);
       setOk('Đã cập nhật thông tin tài khoản.'); setSuaId(null); await ds.taiLai();
@@ -88,7 +92,7 @@ export function AdminTaiKhoanPage() {
               {ds.duLieu.map((t) => (
                 <tr key={t.id}>
                   <td>{suaId === t.id ? <input aria-label="Họ tên" value={suaForm.hoTen} onChange={(e) => setSuaForm({ ...suaForm, hoTen: e.target.value })} /> : <strong>{t.hoTen}</strong>}</td>
-                  <td>{suaId === t.id ? <input aria-label="Số điện thoại" value={suaForm.sdt} onChange={(e) => setSuaForm({ ...suaForm, sdt: e.target.value })} /> : t.sdt}</td>
+                  <td>{suaId === t.id ? <ONhapSdt aria-label="Số điện thoại" id={`sdt-${t.id}`} value={suaForm.sdt} onChange={(v) => setSuaForm({ ...suaForm, sdt: v })} /> : t.sdt}</td>
                   <td>{suaId === t.id ? <input aria-label="Email" type="email" value={suaForm.email} onChange={(e) => setSuaForm({ ...suaForm, email: e.target.value })} /> : (t.email ?? '—')}</td>
                   <td>{t.vaiTro === 'ADMIN' ? 'Quản trị' : 'Người dùng'}</td>
                   <td>

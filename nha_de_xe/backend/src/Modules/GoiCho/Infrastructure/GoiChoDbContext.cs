@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NhaXe.Modules.GoiCho.Application;
 using NhaXe.Modules.GoiCho.Domain;
 using GoiChoEntity = NhaXe.Modules.GoiCho.Domain.GoiCho;
 
@@ -12,6 +13,7 @@ public class GoiChoDbContext : DbContext
     public DbSet<Xe> Xes => Set<Xe>();
     public DbSet<LoaiXe> LoaiXes => Set<LoaiXe>();
     public DbSet<GoiChoEntity> GoiChos => Set<GoiChoEntity>();
+    public DbSet<DonThanhToan> DonThanhToans => Set<DonThanhToan>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -53,6 +55,32 @@ public class GoiChoDbContext : DbContext
             e.Property(x => x.SoNgay).HasColumnName("so_ngay");
             e.Property(x => x.Gia).HasColumnName("gia").HasPrecision(12, 0);
             e.Property(x => x.DangBan).HasColumnName("dang_ban");
+        });
+
+        // V025: đơn thanh toán qua cổng (QR + callback ký HMAC)
+        b.Entity<DonThanhToan>(e =>
+        {
+            e.ToTable("don_thanh_toan");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.MaDon).HasColumnName("ma_don").HasMaxLength(20).IsUnicode(false);
+            e.Property(x => x.TaiKhoanId).HasColumnName("tai_khoan_id");
+            e.Property(x => x.Loai).HasColumnName("loai").HasMaxLength(12).IsUnicode(false);
+            e.Property(x => x.XeId).HasColumnName("xe_id");
+            e.Property(x => x.GoiChoId).HasColumnName("goi_cho_id");
+            e.Property(x => x.LuotGuiId).HasColumnName("luot_gui_id");
+            e.Property(x => x.SoTien).HasColumnName("so_tien").HasPrecision(12, 0);
+            e.Property(x => x.NoiDung).HasColumnName("noi_dung").HasMaxLength(200);
+            e.Property(x => x.TrangThai).HasColumnName("trang_thai").HasMaxLength(12).IsUnicode(false);
+            e.Property(x => x.TaoLuc).HasColumnName("tao_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.HetHanLuc).HasColumnName("het_han_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.MaHoaDon).HasColumnName("ma_hoa_don").HasMaxLength(40).IsUnicode(false);
+            e.Property(x => x.NoiDungQr).HasColumnName("noi_dung_qr").HasMaxLength(200).IsUnicode(false);
+            e.Property(x => x.MaGiaoDich).HasColumnName("ma_giao_dich").HasMaxLength(40).IsUnicode(false);
+            e.Property(x => x.XongLuc).HasColumnName("xong_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.LyDo).HasColumnName("ly_do").HasMaxLength(255);
+            e.Property(x => x.DangKyChoId).HasColumnName("dang_ky_cho_id");
+            e.Ignore(x => x.SoTienDong);
         });
     }
 }

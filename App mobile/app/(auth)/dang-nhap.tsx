@@ -6,6 +6,8 @@ import { kieuXacThuc as s } from '@/modules/tai-khoan/components/kieuXacThuc';
 import { thongDiepLoi } from '@/shared/api/loiApi';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { ONhap } from '@/shared/ui/ONhap';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 import { LienKet, Nut, ThongBao } from '@/shared/ui/ui';
 
 /**
@@ -24,6 +26,7 @@ export default function DangNhapScreen() {
     if (dangGui) return;
     // Web chặn bằng thuộc tính required của ô nhập; app không có form HTML nên kiểm tra ở đây (cùng câu với server)
     if (!sdt.trim() || !matKhau) { setLoi('Nhập số điện thoại và mật khẩu.'); return; }
+    const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; }
     setDangGui(true); setLoi(null);
     try {
       await dangNhap(sdt, matKhau);
@@ -46,9 +49,8 @@ export default function DangNhapScreen() {
       </>}
     >
       {thongBaoPhien && <ThongBao loai="canh">{thongBaoPhien}</ThongBao>}
-      <ONhap
-        nhan="Số điện thoại" placeholder="0912 345 678" value={sdt} onChangeText={setSdt}
-        keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber"
+      <ONhapSdt
+        value={sdt} onChangeText={setSdt}
         returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => oMatKhau.current?.focus()}
       />
       <View>

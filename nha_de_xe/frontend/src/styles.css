@@ -747,3 +747,57 @@ button.o-do:focus-visible { outline: 3px solid var(--chu); outline-offset: 3px; 
 /* Màn đặt mật khẩu mới (mật khẩu tạm) dùng khung Đăng nhập */
 .xt-hien { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--mo); font-size: .9rem; }
 .nut-chu { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+
+/* Ô nhập sai định dạng (số điện thoại chưa đủ 10 số...) và dòng báo lỗi ngay dưới ô */
+.o-loi, .o-loi:focus { border-color: var(--loi) !important; }
+.loi-nho { display: block; margin-top: 4px; color: var(--loi); font-size: .82rem; font-weight: 500; }
+
+/* Thanh toán qua cổng (QR giả lập): mua gói, phí quá hạn */
+.tt-khung { margin: 16px 0; }
+.tt-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.tt-dau h3 { margin: 0; }
+.tt-qr { display: grid; grid-template-columns: 236px 1fr; gap: 20px; align-items: center; }
+.tt-anh img, .tt-anh-trong { width: 236px; height: 236px; border-radius: 12px; border: 1px solid var(--vien); background: var(--the); padding: 8px; }
+.tt-anh-trong { display: flex; align-items: center; justify-content: center; color: var(--mo); }
+.tt-chu { min-width: 0; }
+.tt-tien { font-size: 1.7rem; font-weight: 700; color: var(--chinh-chu); }
+.tt-ma { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .5px; }
+.tt-dem { font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+@media (max-width: 640px) {
+  .tt-qr { grid-template-columns: 1fr; justify-items: center; }
+  .tt-chu { width: 100%; }
+}
+
+/* ---------- Camera ô đỗ (AI PKLot) ---------- */
+.co-khu { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.co-luoi { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; margin-top: 12px; }
+@media (max-width: 900px) { .co-luoi { grid-template-columns: 1fr; } }
+.co-thanh { margin: 0 0 12px; align-items: center; }
+.co-khung-anh { position: relative; line-height: 0; border-radius: 10px; overflow: hidden; background: var(--chu); }
+.co-khung-anh img { width: 100%; height: auto; display: block; }
+.co-hop { position: absolute; padding: 0; border: 2px solid; background: transparent; cursor: pointer; border-radius: 3px; }
+.co-hop.trong { border-color: var(--phu-bac-ha); background: rgba(151, 212, 200, .18); }
+.co-hop.co-xe { border-color: var(--chinh); background: rgba(238, 138, 118, .2); }
+.co-hop:hover, .co-hop:focus-visible { outline: 2px solid var(--the); outline-offset: 1px; }
+.co-hop.dang-chon { outline: 3px solid var(--phu-vang); outline-offset: 1px; z-index: 2; }
+.co-vung { position: absolute; border: 2px dashed var(--the); pointer-events: none; border-radius: 3px; }
+.co-vung.moi { border-color: var(--phu-vang); }
+.co-vung span { position: absolute; left: 2px; top: 2px; line-height: 1.2; font-size: .7rem; font-weight: 700; padding: 1px 4px; border-radius: 4px;
+  background: var(--chu); color: var(--the); }
+.co-trong-anh { border: 2px dashed var(--vien); border-radius: 10px; padding: 48px 16px; text-align: center; }
+.co-chu-thich { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: .9rem; }
+.co-mau { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; border: 2px solid; }
+.co-mau.trong { border-color: var(--phu-bac-ha); background: var(--ok-nen); }
+.co-mau.co-xe { border-color: var(--chinh); background: var(--loi-nen); }
+.co-mau.vung { border: 2px dashed var(--chu); }
+.co-chu-trong { color: var(--ok); }
+.co-ben { display: flex; flex-direction: column; gap: 12px; }
+.co-ben .hang-nut { margin-top: 0; }
+.co-gan label { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; font-weight: 600; }
+.co-huong-dan ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .9rem; }
+.co-ds ul { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.co-ds li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--vien); }
+.co-ds li:first-child { border-top: 0; }
+.co-ds code { min-width: 44px; font-weight: 700; }
+.co-ai { flex: 1; font-size: .8rem; }
+.co-ds .nut-x { width: 24px; height: 24px; }

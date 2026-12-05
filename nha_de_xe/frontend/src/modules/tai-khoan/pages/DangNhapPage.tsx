@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ThongBao } from '@/shared/ui/ui';
 import { useApp } from '@/app/AppContext';
 import { KhungXacThuc } from '../components/KhungXacThuc';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 
 export function DangNhapPage() {
   const { phien, dangNhap, thongBaoPhien } = useApp();
@@ -17,6 +19,7 @@ export function DangNhapPage() {
 
   async function gui(e: FormEvent) {
     e.preventDefault();
+    const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; }
     setDangGui(true); setLoi(null);
     try {
       const p = await dangNhap(sdt, matKhau);
@@ -35,8 +38,7 @@ export function DangNhapPage() {
         {thongBaoPhien && <ThongBao loai="canh-bao">{thongBaoPhien}</ThongBao>}
         <div className="xt-truong">
           <label htmlFor="sdt">Số điện thoại</label>
-          <input id="sdt" className="o-nhap" type="tel" inputMode="numeric" autoComplete="tel" placeholder="0912 345 678"
-                 value={sdt} onChange={(e) => setSdt(e.target.value)} required />
+          <ONhapSdt id="sdt" className="o-nhap" required value={sdt} onChange={setSdt} />
         </div>
         <div className="xt-truong">
           <label htmlFor="mk">Mật khẩu</label>

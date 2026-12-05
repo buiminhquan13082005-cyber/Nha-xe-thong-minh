@@ -62,6 +62,7 @@ services:
       # Thông báo đẩy lên điện thoại qua Expo Push (tắt mặc định). Xem .env.example
       ThongBaoDay__Bat: ${THONG_BAO_DAY_BAT:-false}
       ThongBaoDay__AccessToken: ${THONG_BAO_DAY_ACCESS_TOKEN:-}
+      ThanhToan__Khoa: ${THANH_TOAN_KHOA:-}         # khoá HMAC cổng thanh toán giả (trống: tự sinh mỗi lần chạy)
       Swagger: "true"
       TZ: Asia/Ho_Chi_Minh                      # DateTime.Now cùng múi giờ với SQL Server
     volumes:

@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { ThongBao } from '@/shared/ui/ui';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 
 /**
  * Quên mật khẩu: nhập số điện thoại → hệ thống gửi MÃ 6 SỐ tới email lúc đăng ký (email không được xác minh,
@@ -19,6 +21,7 @@ export function QuenMatKhauPage() {
   const [ban, setBan] = useState(false);
   async function gui(e: FormEvent, datLai: boolean) {
     e.preventDefault(); setLoi(''); setTin('');
+    const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; }
     if (datLai && matKhau !== xacNhan) { setLoi('Mật khẩu xác nhận không khớp.'); return; }
     setBan(true);
     try {
@@ -33,7 +36,7 @@ export function QuenMatKhauPage() {
     <h1>Khôi phục mật khẩu</h1>
     <p className="mo">Mã 6 số sẽ được gửi tới email bạn đã nhập lúc đăng ký. Không thấy thư thì xem cả mục Spam / Quảng cáo.</p>
     <form className="form" onSubmit={e => void gui(e, false)}>
-      <label>Số điện thoại<input required inputMode="tel" autoComplete="tel" value={sdt} onChange={e => setSdt(e.target.value)} /></label>
+      <label>Số điện thoại<ONhapSdt id="sdt" required value={sdt} onChange={setSdt} /></label>
       <button className="nut nut-phu" disabled={ban}>Gửi mã qua email</button>
     </form>
     <form className="form" onSubmit={e => void gui(e, true)}>

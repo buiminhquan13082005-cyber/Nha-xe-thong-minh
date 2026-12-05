@@ -102,3 +102,21 @@ export const TEN_TRANG_THAI_O: Record<TrangThaiO, string> = { TRONG: 'Trống', 
 export const TEN_VAI_TRO_CAMERA: Record<VaiTroCamera, string> = {
   KHU_VAO: 'Camera khu · hướng vào', KHU_RA: 'Camera khu · hướng ra', LOI_VAO_KHU: 'Lối vào khu (2 hướng, cũ)', GIAM_SAT: 'Giám sát',
 };
+
+// ---------- Camera ô đỗ + AI PKLot (Admin) ----------
+
+/** Hình chữ nhật trên ảnh camera, tỉ lệ 0..1 theo chiều rộng / cao ảnh. */
+export interface VungO { x: number; y: number; rong: number; cao: number }
+/** Một ô AI khoanh trên ảnh. oId / maO: ô đã gán vùng trùng với khung này (null: chưa thuộc ô nào). */
+export interface KhungODo extends VungO { chiSo: number; coXe: boolean; doTinCay: number; oId: number | null; maO: string | null }
+/** trangThaiAi: AI thấy gì ở ô này (null: ô chưa gán vùng hoặc không khớp khung nào). daCapNhat: lần này đã đổi trạng thái ô. */
+export interface OCamera {
+  oId: number; maO: string; hang: number | null; cot: number | null; vung: VungO | null;
+  trangThai: TrangThaiO; trangThaiAi: TrangThaiO | null; doTinCay: number | null; daCapNhat: boolean;
+}
+export interface KetQuaNhanDienO {
+  khuId: number; tenKhu: string; soKhungTrong: number; soKhungCoXe: number; soOCoVung: number; soODaCapNhat: number;
+  khung: KhungODo[]; o: OCamera[];
+}
+/** Gán vùng cho ô (x..cao đủ) hoặc bỏ vùng (x = null). */
+export interface VungOLenh { oId: number; x: number | null; y: number | null; rong: number | null; cao: number | null }

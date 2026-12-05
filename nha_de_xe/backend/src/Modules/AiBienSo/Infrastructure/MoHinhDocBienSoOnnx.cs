@@ -13,6 +13,8 @@ public record TuyChonMoHinh(string ThuMuc, float NguongModelA = 0.4f, int SoBien
     public string ModelA => Path.Combine(ThuMuc, "model_a_yolov8n.onnx");
     public string Ocr => Path.Combine(ThuMuc, "paddleocr_rec_bien_so.onnx");
     public string TuDien => Path.Combine(ThuMuc, "dict_bien_so.txt");
+    /// <summary>Mô hình ô trống PKLot (YOLOv8n 2 lớp, 416).</summary>
+    public string PkLot => Path.Combine(ThuMuc, "pklot_yolov8n.onnx");
 }
 
 /// <summary>

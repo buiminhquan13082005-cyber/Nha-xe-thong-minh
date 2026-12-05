@@ -6,11 +6,13 @@ import { kieuXacThuc as s } from '@/modules/tai-khoan/components/kieuXacThuc';
 import { thongDiepLoi } from '@/shared/api/loiApi';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { ONhap } from '@/shared/ui/ONhap';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 import { LienKet, Nut, ThongBao } from '@/shared/ui/ui';
 
 /**
  * Đăng ký (giống DangKyPage.tsx của web): tạo tài khoản xong thì đăng nhập luôn bằng SĐT + mật khẩu vừa nhập.
- * Số điện thoại gửi nguyên chuỗi; backend tự bỏ khoảng trắng / dấu chấm và kiểm tra 10 số bắt đầu bằng 0 (như web).
+ * Ô số điện thoại chỉ nhận 10 chữ số (ONhapSdt), backend vẫn kiểm tra lại 10 số bắt đầu bằng 0 (như web).
  */
 export default function DangKyScreen() {
   const { services, dangNhap } = useAuth();
@@ -32,6 +34,7 @@ export default function DangKyScreen() {
     setLoi('');
     // Web chặn bằng required của ô nhập; độ dài, định dạng SĐT / email để server kiểm tra và trả câu cụ thể
     if (!hoTen.trim() || !sdt.trim() || !email.trim() || !matKhau) { setLoi('Hãy điền đủ họ tên, số điện thoại, email và mật khẩu.'); return; }
+    const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; }
     if (matKhau !== xacNhan) { setLoi('Mật khẩu xác nhận không khớp.'); return; }
     setDangGui(true);
     try { await services.auth.dangKy(hoTen, sdt, email, matKhau); }
@@ -63,9 +66,8 @@ export default function DangKyScreen() {
             autoCapitalize="words" autoComplete="name" textContentType="name"
             returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => oSdt.current?.focus()}
           />
-          <ONhap
-            ref={oSdt} nhan="Số điện thoại" placeholder="0912 345 678" value={sdt} onChangeText={setSdt}
-            keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber"
+          <ONhapSdt
+            ref={oSdt} value={sdt} onChangeText={setSdt}
             returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => oEmail.current?.focus()}
           />
           <ONhap

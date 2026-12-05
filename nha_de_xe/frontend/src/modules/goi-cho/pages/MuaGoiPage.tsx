@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChoConBanThe } from '../components/GoiChoUi';
+import { ManHinhThanhToan } from '../components/ManHinhThanhToan';
 import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useApp } from '@/app/AppContext';
 import { LoiApi } from '@/shared/models';
-import type { DangKyCho, KetQuaMuaGoi, XemHuyGoi } from '../models';
+import type { DangKyCho, DonThanhToan, XemHuyGoi } from '../models';
+import { LIEN_HE_HOAN_TIEN } from '../models';
 import { dinhDangNgay, dinhDangTien, hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
 
 export function MuaGoiPage() {
@@ -28,7 +30,7 @@ export function MuaGoiPage() {
 
   const [goiId, setGoiId] = useState<number | null>(null);
   const [dangMua, setDangMua] = useState(false);
-  const [ketQua, setKetQua] = useState<KetQuaMuaGoi | null>(null);
+  const [don, setDon] = useState<DonThanhToan | null>(null); // đơn QR đang thanh toán
   const [loi, setLoi] = useState<LoiApi | null>(null);
   // giá cũ của gói vừa bị Admin đổi giá, để hiện gạch ngang bên cạnh giá mới
   const [giaCu, setGiaCu] = useState<Record<number, number>>({});
@@ -42,7 +44,7 @@ export function MuaGoiPage() {
   useEffect(() => { services.xe.layLyDoHuy().then(setDsLyDo).catch(() => setDsLyDo([])); }, [services]);
   const [thongBaoHuy, setThongBaoHuy] = useState<{ loai: 'ok' | 'loi'; noiDung: string } | null>(null);
 
-  useEffect(() => { setGoiId(null); setKetQua(null); setLoi(null); setHuy(null); setThongBaoHuy(null); setGiaCu({}); }, [xeDuocChon?.xeId]);
+  useEffect(() => { setGoiId(null); setDon(null); setLoi(null); setHuy(null); setThongBaoHuy(null); setGiaCu({}); }, [xeDuocChon?.xeId]);
 
   if (dsXe.dangTai && !dsXe.duLieu) return <DangTai />;
   if (dsXe.loi) return <ThongBao loai="loi">{dsXe.loi}</ThongBao>;
@@ -92,7 +94,7 @@ export function MuaGoiPage() {
     setDangHuy(true);
     try {
       const kq = await services.xe.huyGoi(huy.dk.id, lyDoHuy, gopY.trim());
-      setThongBaoHuy({ loai: 'ok', noiDung: `Đã huỷ gói ${kq.tenGoi}, hoàn lại ${dinhDangTien(kq.soTienHoan)}. Suất đã trả lại cho bãi. Cảm ơn bạn đã góp ý.` });
+      setThongBaoHuy({ loai: 'ok', noiDung: `Đã huỷ gói ${kq.tenGoi}, hoàn lại ${dinhDangTien(kq.soTienHoan)}. Suất đã trả lại cho bãi. Cảm ơn bạn đã góp ý.${kq.soTienHoan > 0 ? ` ${LIEN_HE_HOAN_TIEN}` : ''}` });
       setHuy(null);
       await Promise.all([dsXe.taiLai(), bangGia.taiLai(), lichSu.taiLai()]);
     } catch (e) {
@@ -103,13 +105,11 @@ export function MuaGoiPage() {
 
   async function mua() {
     if (!goi) return;
-    setDangMua(true); setLoi(null); setKetQua(null);
+    setDangMua(true); setLoi(null); setDon(null);
     try {
-      // gửi kèm giá đang hiện trên màn hình: Admin vừa đổi giá thì server báo GIA_DA_DOI, không trừ tiền
-      setKetQua(await services.goiCho.muaGoi(xeDuocChon!.xeId, goi.id, goi.gia));
-      setGoiId(null);
+      // Tạo đơn chờ + mã QR (chưa trừ tiền). Gửi kèm giá đang hiện: Admin vừa đổi giá thì server báo GIA_DA_DOI
+      setDon(await services.goiCho.taoDonMuaGoi(xeDuocChon!.xeId, goi.id, goi.gia));
       setGiaCu({});
-      await Promise.all([dsXe.taiLai(), bangGia.taiLai(), lichSu.taiLai()]);
     } catch (e) {
       const l = e instanceof LoiApi ? e : new LoiApi(0, 'LOI', (e as Error).message);
       setLoi(l);
@@ -149,7 +149,7 @@ export function MuaGoiPage() {
       <h2>Chọn gói</h2>
       <section className="luoi-goi">
         {goiCuaLoai.map((g) => (
-          <button key={g.id} type="button" className={`the goi ${goiId === g.id ? 'goi-chon' : ''}`} onClick={() => { setGoiId(g.id); setKetQua(null); setLoi(null); setGiaCu({}); }}>
+          <button key={g.id} type="button" className={`the goi ${goiId === g.id ? 'goi-chon' : ''}`} onClick={() => { setGoiId(g.id); setDon(null); setLoi(null); setGiaCu({}); }}>
             <div className="goi-ten">{g.ten}</div>
             <div className="goi-gia">
               {giaCu[g.id] !== undefined && giaCu[g.id] !== g.gia && <span className="gia-cu">{dinhDangTien(giaCu[g.id])}</span>}
@@ -160,7 +160,17 @@ export function MuaGoiPage() {
         ))}
       </section>
 
-      {goi && (
+      {don && (
+        <ManHinhThanhToan key={don.maDon} donBanDau={don}
+          khiKetThuc={(d) => {
+            if (d.trangThai !== 'THANH_CONG') return;
+            setGoiId(null);
+            void Promise.all([dsXe.taiLai(), bangGia.taiLai(), lichSu.taiLai()]);
+          }}
+          khiDong={() => setDon(null)} />
+      )}
+
+      {goi && !don && (
         <div className="the xac-nhan">
           <h3>Xác nhận thanh toán</h3>
           <p>
@@ -168,19 +178,14 @@ export function MuaGoiPage() {
               ? <>Gia hạn <strong>{goi.ten}</strong>, nối tiếp sau ngày hết hạn {dinhDangNgay(batDauDuKien)}. Không tốn thêm chỗ.</>
               : <>Mua mới <strong>{goi.ten}</strong>, bắt đầu ngay khi thanh toán.</>}
           </p>
-          <p>Số tiền: <strong>{dinhDangTien(goi.gia)}</strong> <span className="mo">(thanh toán giả lập)</span></p>
+          <p>Số tiền: <strong>{dinhDangTien(goi.gia)}</strong> <span className="mo">(bấm Thanh toán để nhận mã QR, chưa trừ tiền ngay)</span></p>
           <div className="hang-nut">
-            <button className="nut" onClick={mua} disabled={dangMua}>{dangMua ? 'Đang xử lý…' : 'Thanh toán'}</button>
+            <button className="nut" onClick={mua} disabled={dangMua}>{dangMua ? 'Đang tạo mã QR…' : 'Thanh toán'}</button>
             <button className="nut nut-phu" onClick={() => setGoiId(null)}>Huỷ</button>
           </div>
         </div>
       )}
 
-      {ketQua && (
-        <ThongBao loai="ok">
-          {ketQua.laGiaHan ? 'Gia hạn' : 'Mua gói'} thành công: hiệu lực từ {dinhDangNgay(ketQua.ngayBatDau)} đến {dinhDangNgay(ketQua.ngayKetThuc)}, đã trả {dinhDangTien(ketQua.soTien)}.
-        </ThongBao>
-      )}
       {loi && (
         <ThongBao loai={loi.ma === 'GIA_DA_DOI' ? 'canh-bao' : 'loi'}>
           {loi.message}
@@ -199,6 +204,7 @@ export function MuaGoiPage() {
               ? <>Gói chưa bắt đầu nên được hoàn <strong>toàn bộ {dinhDangTien(huy.xem.soTienHoan)}</strong>.</>
               : <>Còn {huy.xem.soNgayConLai} ngày chưa dùng, được hoàn <strong>{dinhDangTien(huy.xem.soTienHoan)}</strong> (tính theo ngày, làm tròn xuống).</>}
           </p>
+          {huy.xem.soTienHoan > 0 && <p className="mo">Sau khi huỷ: {LIEN_HE_HOAN_TIEN}</p>}
           {!huy.xem.chuaBatDau && xeDuocChon.dangTrongBai && (
             <ThongBao loai="canh-bao">Xe đang trong bãi: phải đưa xe ra trước mới huỷ được gói đang dùng.</ThongBao>
           )}

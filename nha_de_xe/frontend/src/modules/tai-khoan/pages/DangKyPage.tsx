@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { ThongBao } from '@/shared/ui/ui';
 import { KhungXacThuc } from '../components/KhungXacThuc';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 
 export function DangKyPage() {
   const { services, phien, dangNhap } = useApp();
@@ -20,6 +22,7 @@ export function DangKyPage() {
 
   async function gui(e: FormEvent) {
     e.preventDefault(); setLoi('');
+    const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; }
     if (matKhau !== xacNhan) { setLoi('Mật khẩu xác nhận không khớp.'); return; }
     setBan(true);
     try { await services.auth.dangKy(hoTen, sdt, email, matKhau); }
@@ -36,7 +39,7 @@ export function DangKyPage() {
       {xong ? <ThongBao loai="ok">Đăng ký thành công. <Link to="/dang-nhap" className="xt-lien-ket">Đăng nhập</Link> bằng số điện thoại vừa đăng ký.</ThongBao> : (
         <form className="xt-form" onSubmit={gui}>
           {truong('ht', 'Họ và tên', <input id="ht" className="o-nhap" required minLength={2} maxLength={100} autoComplete="name" placeholder="Nguyễn Văn An" value={hoTen} onChange={e => setHoTen(e.target.value)} />)}
-          {truong('sdt', 'Số điện thoại', <input id="sdt" className="o-nhap" required type="tel" inputMode="numeric" autoComplete="tel" placeholder="0912 345 678" value={sdt} onChange={e => setSdt(e.target.value)} />)}
+          {truong('sdt', 'Số điện thoại', <ONhapSdt id="sdt" className="o-nhap" required value={sdt} onChange={setSdt} />)}
           {truong('em', 'Email', <input id="em" className="o-nhap" required type="email" maxLength={255} autoComplete="email" placeholder="ban@email.com" value={email} onChange={e => setEmail(e.target.value)} />)}
           {truong('mk', 'Mật khẩu', <input id="mk" className="o-nhap" required type="password" minLength={8} maxLength={64} autoComplete="new-password" placeholder="Từ 8 đến 64 ký tự" value={matKhau} onChange={e => setMatKhau(e.target.value)} />)}
           {truong('mk2', 'Nhập lại mật khẩu', <input id="mk2" className="o-nhap" required type="password" autoComplete="new-password" placeholder="Nhập lại mật khẩu" value={xacNhan} onChange={e => setXacNhan(e.target.value)} />)}
