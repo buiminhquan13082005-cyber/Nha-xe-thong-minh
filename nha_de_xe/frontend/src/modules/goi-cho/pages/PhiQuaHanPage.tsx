@@ -4,7 +4,8 @@ import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useApp } from '@/app/AppContext';
 import { useVeKhongMoDuoc } from '@/shared/ui/useDichDen';
-import type { PhiQuaHan } from '../models';
+import type { DonThanhToan } from '../models';
+import { ManHinhThanhToan } from '../components/ManHinhThanhToan';
 import { dinhDangNgay, dinhDangTien, hienThiBienSo } from '@/shared/utils/format';
 
 export function PhiQuaHanPage() {
@@ -13,7 +14,8 @@ export function PhiQuaHanPage() {
   const xe = useTaiDuLieu(async () => (await services.xe.layDanhSach()).find((x) => x.xeId === xeId) ?? null, [xeId]);
   const no = useTaiDuLieu(() => services.xe.layPhiQuaHan(xeId), [xeId]);
   const [dangTra, setDangTra] = useState(false);
-  const [daTra, setDaTra] = useState<PhiQuaHan | null>(null);
+  const [don, setDon] = useState<DonThanhToan | null>(null); // đơn QR đang thanh toán
+  const [daTra, setDaTra] = useState(false);
   const [loi, setLoi] = useState<string | null>(null);
 
   // Xe không còn thuộc tài khoản (mở từ thông báo cũ): về hộp thư, báo không mở được
@@ -22,7 +24,7 @@ export function PhiQuaHanPage() {
 
   async function tra() {
     setDangTra(true); setLoi(null);
-    try { setDaTra(await services.xe.traPhiQuaHan(xeId)); await no.taiLai(); }
+    try { setDon(await services.goiCho.taoDonPhiQuaHan(xeId)); }
     catch (e) { setLoi((e as Error).message); }
     finally { setDangTra(false); }
   }
@@ -34,14 +36,19 @@ export function PhiQuaHanPage() {
       <h1>Trả phí quá hạn {xe.duLieu && <span className="mo">· {hienThiBienSo(xe.duLieu.bienSo)}</span>}</h1>
       {no.loi && <ThongBao loai="loi">{no.loi}</ThongBao>}
 
-      {daTra && (
+      {don && (
+        <ManHinhThanhToan key={don.maDon} donBanDau={don}
+          khiKetThuc={(d) => { if (d.trangThai === 'THANH_CONG') { setDaTra(true); void no.taiLai(); } }}
+          khiDong={() => setDon(null)} />
+      )}
+      {daTra && !don && (
         <ThongBao loai="ok">
-          Đã thanh toán {dinhDangTien(daTra.soTienConNo)} cho {daTra.soNgayConNo} ngày quá hạn.{' '}
+          Đã thanh toán phí quá hạn. Nếu xe đang chờ ở cổng ra, barie sẽ tự mở.{' '}
           {xe.duLieu?.laChuXe && <Link to={`/mua-goi?xe=${xeId}`}>Mua gói mới cho xe này</Link>}
         </ThongBao>
       )}
 
-      {no.duLieu ? (
+      {no.duLieu && !don ? (
         <div className="the">
           <dl className="xe-tt">
             <div><dt>Gói hết hạn lúc</dt><dd>{dinhDangNgay(no.duLieu.hetHanLuc)}</dd></div>
@@ -50,10 +57,10 @@ export function PhiQuaHanPage() {
           </dl>
           <p className="mo">Quá hạn dưới 1 ngày vẫn tính tròn 1 ngày. Phải trả hết phí quá hạn mới mua gói mới hoặc ra bãi được.</p>
           {loi && <ThongBao loai="loi">{loi}</ThongBao>}
-          <button className="nut nut-nguy" onClick={tra} disabled={dangTra}>{dangTra ? 'Đang xử lý…' : 'Thanh toán (giả lập)'}</button>
+          <button className="nut nut-nguy" onClick={tra} disabled={dangTra}>{dangTra ? 'Đang tạo mã QR…' : 'Thanh toán bằng mã QR'}</button>
         </div>
       ) : (
-        !daTra && <ThongBao loai="tin">Xe này không còn phí quá hạn (khoản phí đã được thanh toán hoặc gói đã gia hạn). <Link to="/ra-vao">Mở Ra vào</Link> · <Link to="/xe">Xe của tôi</Link></ThongBao>
+        !daTra && !don && <ThongBao loai="tin">Xe này không còn phí quá hạn (khoản phí đã được thanh toán hoặc gói đã gia hạn). <Link to="/ra-vao">Mở Ra vào</Link> · <Link to="/xe">Xe của tôi</Link></ThongBao>
       )}
     </>
   );

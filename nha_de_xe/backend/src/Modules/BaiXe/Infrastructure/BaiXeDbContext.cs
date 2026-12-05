@@ -55,6 +55,7 @@ public class BaiXeDbContext : DbContext
             e.Property(x => x.MaQr).HasColumnName("ma_qr").HasMaxLength(50).IsUnicode(false);
             e.Property(x => x.Hang).HasColumnName("hang");
             e.Property(x => x.Cot).HasColumnName("cot");
+            e.Property(x => x.VungTrenAnh).HasColumnName("vung_tren_anh").HasMaxLength(2000);
         });
 
         b.Entity<TrangThaiO>(e =>

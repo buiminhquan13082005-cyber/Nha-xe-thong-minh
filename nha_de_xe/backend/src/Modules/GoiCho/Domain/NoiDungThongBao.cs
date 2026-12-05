@@ -11,8 +11,11 @@ public static class NoiDungThongBao
     /// <summary>30000 → "30.000" (giống FORMAT(..., 'N0', 'vi-VN') của SQL Server, không phụ thuộc ngôn ngữ của máy chủ).</summary>
     public static string Tien(decimal soTien) => soTien.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.');
 
+    /// <summary>Có tiền hoàn thì khách liên hệ Zalo này để nhận tiền (web dùng cùng số: LIEN_HE_HOAN_TIEN trong goi-cho/models.ts).</summary>
+    public const string LienHeHoanTien = "Liên hệ Zalo số 0987654321 để thanh toán hoàn tiền.";
+
     public static string KhachDaHuy(string tenGoi, string bienSo, decimal soTienHoan) =>
-        $"Đã huỷ gói {tenGoi} của xe {bienSo}, hoàn {Tien(soTienHoan)} đ.";
+        $"Đã huỷ gói {tenGoi} của xe {bienSo}, hoàn {Tien(soTienHoan)} đ." + (soTienHoan > 0 ? " " + LienHeHoanTien : "");
 
     /// <summary>Báo cho Admin: ai huỷ, lý do, góp ý (giúp Admin biết vì sao khách bỏ gói).</summary>
     public static string BaoAdminKhachHuy(string hoTen, string sdt, string tenGoi, string bienSo, decimal soTienHoan,
@@ -55,5 +58,5 @@ public static class NoiDungThongBao
 
     public static string AdminDaHuy(string tenGoi, string bienSo, string lyDo, decimal soTienHoan) =>
         $"Gói {tenGoi} của xe {bienSo} bị Admin huỷ. Lý do: {lyDo}"
-        + (soTienHoan > 0 ? $". Hoàn {Tien(soTienHoan)} đ." : ". Không hoàn tiền.");
+        + (soTienHoan > 0 ? $". Hoàn {Tien(soTienHoan)} đ. {LienHeHoanTien}" : ". Không hoàn tiền.");
 }

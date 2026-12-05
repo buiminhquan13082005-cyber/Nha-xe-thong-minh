@@ -37,6 +37,9 @@ var thuMucTep = cfg["LuuTru:ThuMuc"] ?? Path.Combine(AppContext.BaseDirectory, "
 builder.Services.AddScoped<IPhatSuKien, PhatSuKienTrongTienTrinh>();
 // GoiCho: xe, gói; nghe sự kiện cổng để giữ bản sao xe_trong_bai; quét nhắc gia hạn 72h mỗi phút
 builder.Services.AddGoiChoModule(connStr, thuMucTep, TimeSpan.FromMinutes(1));
+// Thanh toán qua cổng giả lập (QR + callback ký HMAC, giao thức như PaymentGateway của Cinema). Khoá: .env THANH_TOAN_KHOA
+// (trống thì tự sinh mỗi lần chạy). Cổng giả nằm cùng API nên tự gọi chính mình qua http://localhost:8080.
+builder.Services.AddThanhToanQuaCong(cfg["ThanhToan:Khoa"], cfg["ThanhToan:DiaChiNoiBo"] ?? "http://localhost:8080");
 builder.Services.AddNhomGiaDinhModule(connStr); // quản lý nhóm; GoiCho hỏi thành viên qua Contracts
 // CongRaVao: xe vào / ra, xác nhận kép 60 giây; quét yêu cầu quá hạn mỗi 5 giây
 builder.Services.AddCongRaVaoModule(connStr, TimeSpan.FromSeconds(5), thuMucTep);

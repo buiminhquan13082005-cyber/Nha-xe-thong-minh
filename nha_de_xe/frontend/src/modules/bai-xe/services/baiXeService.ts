@@ -1,4 +1,4 @@
-import type { CameraLenh, CauHinhBai, ChoTrong, KhuLenh, OLenh, SoDoBai, TrangThaiO } from '../models';
+import type { CameraLenh, CauHinhBai, ChoTrong, KetQuaNhanDienO, KhuLenh, OCamera, OLenh, SoDoBai, TrangThaiO, VungOLenh } from '../models';
 import type { IHttpClient } from '@/shared/api/httpClient';
 
 /** Mọi lời gọi API của module BaiXe. Trang chỉ biết interface này (DIP), không biết đường dẫn API. */
@@ -16,6 +16,11 @@ export interface IBaiXeService {
   suaCamera(id: number, l: CameraLenh): Promise<void>;
   xoaCamera(id: number): Promise<void>;
   layChoTrong(): Promise<ChoTrong>;
+  /** Camera ô đỗ (AI PKLot): các ô của khu kèm vùng đã gán trên ảnh camera. */
+  layVungO(khuId: number): Promise<OCamera[]>;
+  /** apDung = false: chỉ xem AI thấy gì. true: cập nhật trạng thái các ô đã gán vùng. */
+  nhanDienO(khuId: number, anh: Blob, apDung: boolean): Promise<KetQuaNhanDienO>;
+  ganVungO(khuId: number, ds: VungOLenh[]): Promise<number>;
 }
 
 export class ApiBaiXeService implements IBaiXeService {
@@ -33,4 +38,13 @@ export class ApiBaiXeService implements IBaiXeService {
   suaCamera(id: number, l: CameraLenh) { return this.http.put<void>(`/api/admin/bai/camera/${id}`, l); }
   xoaCamera(id: number) { return this.http.del<void>(`/api/admin/bai/camera/${id}`); }
   layChoTrong() { return this.http.get<ChoTrong>('/api/bai/cho-trong'); }
+  layVungO(khuId: number) { return this.http.get<OCamera[]>(`/api/admin/camera-o/khu/${khuId}`); }
+  nhanDienO(khuId: number, anh: Blob, apDung: boolean) {
+    const f = new FormData();
+    f.append('anh', anh, anh instanceof File ? anh.name : 'camera.jpg');
+    return this.http.postForm<KetQuaNhanDienO>(`/api/admin/camera-o/khu/${khuId}/nhan-dien?apDung=${apDung}`, f);
+  }
+  async ganVungO(khuId: number, danhSach: VungOLenh[]) {
+    return (await this.http.put<{ soO: number }>(`/api/admin/camera-o/khu/${khuId}/vung`, { danhSach })).soO;
+  }
 }

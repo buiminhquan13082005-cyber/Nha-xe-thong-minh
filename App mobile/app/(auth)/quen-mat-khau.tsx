@@ -6,6 +6,8 @@ import { kieuXacThuc as s } from '@/modules/tai-khoan/components/kieuXacThuc';
 import { thongDiepLoi } from '@/shared/api/loiApi';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { ONhap } from '@/shared/ui/ONhap';
+import { ONhapSdt } from '@/shared/ui/ONhapSdt';
+import { loiSdt } from '@/shared/utils/sdt';
 import { LienKet, Nut, ThongBao } from '@/shared/ui/ui';
 
 /**
@@ -30,6 +32,7 @@ export default function QuenMatKhauScreen() {
     if (dangGui) return;
     setLoi(''); setTin('');
     if (!sdt.trim()) { setLoi('Nhập số điện thoại của tài khoản.'); return; }
+    { const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; } }
     setDangGui('ma');
     try { setTin((await services.auth.quenMatKhau(sdt)).thongDiep); }
     catch (e) { setLoi(thongDiepLoi(e)); }
@@ -39,6 +42,7 @@ export default function QuenMatKhauScreen() {
   async function datLai() {
     if (dangGui) return;
     setLoi(''); setTin('');
+    { const ls = loiSdt(sdt); if (ls) { setLoi(ls); return; } }
     if (!ma.trim() || !matKhau) { setLoi('Nhập mã trong email và mật khẩu mới.'); return; }
     if (matKhau !== xacNhan) { setLoi('Mật khẩu xác nhận không khớp.'); return; }
     setDangGui('dat-lai');
@@ -64,9 +68,8 @@ export default function QuenMatKhauScreen() {
         <>
           <View style={s.phan}>
             <Text style={s.tieuDeNho}>1. Nhận mã</Text>
-            <ONhap
-              nhan="Số điện thoại" placeholder="0912 345 678" value={sdt} onChangeText={setSdt}
-              keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber"
+            <ONhapSdt
+              value={sdt} onChangeText={setSdt}
               returnKeyType="send" onSubmitEditing={() => void guiMa()}
             />
             <Nut kieu="phu" nhan={dangGui === 'ma' ? 'Đang gửi…' : 'Gửi mã qua email'} onPress={() => void guiMa()}

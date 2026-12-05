@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\GoiCho\Contracts\NhaXe.Modules.GoiCho.Contracts.csproj" />
     <ProjectReference Include="..\..\TaiKhoan\Contracts\NhaXe.Modules.TaiKhoan.Contracts.csproj" />
     <ProjectReference Include="..\..\CongRaVao\Contracts\NhaXe.Modules.CongRaVao.Contracts.csproj" />
+    <ProjectReference Include="..\..\AiBienSo\Contracts\NhaXe.Modules.AiBienSo.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

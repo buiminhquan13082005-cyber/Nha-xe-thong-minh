@@ -122,6 +122,22 @@ public class ODo
     public int? Hang { get; private set; }
     /// <summary>Cột của ô trên sơ đồ (1 = sát lối vào). Hàng và cột luôn cùng có hoặc cùng trống.</summary>
     public int? Cot { get; private set; }
+    /// <summary>
+    /// Vị trí ô trên ảnh camera giám sát (cột vung_tren_anh, JSON đa giác tỉ lệ 0..1: [[x1,y1],[x2,y1],[x2,y2],[x1,y2]]).
+    /// Admin gán một lần trên trang Camera ô đỗ; AI PKLot ghép khung nhận diện với vùng này. Có vùng thì phải có CameraId.
+    /// </summary>
+    public string? VungTrenAnh { get; private set; }
+
+    /// <summary>Gán vùng của ô trên ảnh camera (camera phải cùng khu).</summary>
+    public void DatVungTrenAnh(Camera camera, VungChuNhat vung)
+    {
+        if (camera.KhuId != KhuId)
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "CAMERA_KHAC_KHU", "Camera phải thuộc cùng khu với ô.");
+        CameraId = camera.Id;
+        VungTrenAnh = vung.ThanhJson();
+    }
+
+    public void BoVungTrenAnh() => VungTrenAnh = null;
 
     public const int HangToiDa = 50;
     public const int CotToiDa = 100;
@@ -145,6 +161,7 @@ public class ODo
             throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "CAMERA_KHAC_KHU", "Camera phải thuộc cùng khu với ô.");
         MaO = ma;
         MaQr = "QR-" + ma;
+        if (camera?.Id != CameraId) VungTrenAnh = null; // vùng vẽ trên ảnh của camera cũ không còn đúng
         CameraId = camera?.Id;
     }
 
@@ -254,5 +271,46 @@ public static class DuongNganNhat
         while (ds[^1] != nguon) ds.Add(truoc[ds[^1]]);
         ds.Reverse();
         return ds;
+    }
+}
+
+/// <summary>Hình chữ nhật trên ảnh camera, tỉ lệ 0..1 theo chiều rộng / cao ảnh (không phụ thuộc độ phân giải camera).</summary>
+public record VungChuNhat(double X, double Y, double Rong, double Cao)
+{
+    public static VungChuNhat Tao(double x, double y, double rong, double cao)
+    {
+        if (!(x >= 0 && y >= 0 && rong > 0.002 && cao > 0.002 && x + rong <= 1.0001 && y + cao <= 1.0001))
+            throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "VUNG_O_SAI", "Vùng ô trên ảnh phải nằm trong ảnh (toạ độ 0..1).");
+        return new VungChuNhat(Math.Round(x, 4), Math.Round(y, 4), Math.Round(rong, 4), Math.Round(cao, 4));
+    }
+
+    public string ThanhJson()
+    {
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        string D(double v) => Math.Round(v, 4).ToString("0.####", ci);
+        double x2 = X + Rong, y2 = Y + Cao;
+        return $"[[{D(X)},{D(Y)}],[{D(x2)},{D(Y)}],[{D(x2)},{D(y2)}],[{D(X)},{D(y2)}]]";
+    }
+
+    /// <summary>Đọc đa giác JSON (lấy hình chữ nhật bao quanh). null: không có vùng hoặc JSON hỏng.</summary>
+    public static VungChuNhat? TuJson(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try
+        {
+            var diem = System.Text.Json.JsonSerializer.Deserialize<double[][]>(json);
+            if (diem is null || diem.Length < 2 || diem.Any(d => d.Length < 2)) return null;
+            double x1 = diem.Min(d => d[0]), y1 = diem.Min(d => d[1]), x2 = diem.Max(d => d[0]), y2 = diem.Max(d => d[1]);
+            return x2 > x1 && y2 > y1 ? new VungChuNhat(Math.Round(x1, 4), Math.Round(y1, 4), Math.Round(x2 - x1, 4), Math.Round(y2 - y1, 4)) : null;
+        }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    public double Iou(VungChuNhat b)
+    {
+        var ix = Math.Max(0, Math.Min(X + Rong, b.X + b.Rong) - Math.Max(X, b.X));
+        var iy = Math.Max(0, Math.Min(Y + Cao, b.Y + b.Cao) - Math.Max(Y, b.Y));
+        var giao = ix * iy;
+        return giao / (Rong * Cao + b.Rong * b.Cao - giao + 1e-12);
     }
 }

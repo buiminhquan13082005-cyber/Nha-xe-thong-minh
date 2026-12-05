@@ -133,6 +133,7 @@ const NHOM_ADMIN: NhomMenu[] = [
   { ten: 'Bãi xe', muc: [
     { to: '/admin/so-do', ten: 'Sơ đồ chỗ trống', icon: '🗺' },
     { to: '/admin/quan-ly-bai', ten: 'Quản lý bãi', icon: '⚙' },
+    { to: '/admin/camera-o', ten: 'Camera ô đỗ', icon: '▣' },
     { to: '/admin/bai-xe', ten: 'Xe trong bãi', icon: '▦' },
   ] },
   { ten: 'Xe & gói', muc: [

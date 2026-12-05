@@ -21,6 +21,15 @@ public static class DependencyInjection
         s.AddScoped<MuaGoiUseCase>();
         s.AddScoped<XemPhiQuaHanUseCase>();
         s.AddScoped<TraPhiQuaHanUseCase>();
+        // Thanh toán qua cổng (QR + callback ký HMAC); cổng + khoá đăng ký ở Infrastructure: AddThanhToanQuaCong
+        s.AddScoped<DonCuaToi>();
+        s.AddScoped<TaoHoaDonChoDon>();
+        s.AddScoped<TaoDonMuaGoiUseCase>();
+        s.AddScoped<TaoDonPhiQuaHanUseCase>();
+        s.AddScoped<XemDonThanhToanUseCase>();
+        s.AddScoped<HuyDonThanhToanUseCase>();
+        s.AddScoped<GiaLapQuetQrUseCase>();
+        s.AddScoped<NhanCallbackThanhToanUseCase>();
         s.AddScoped<LayXeChoDuyetUseCase>();
         s.AddScoped<DuyetXeUseCase>();
         s.AddScoped<XemHuyGoiUseCase>();
