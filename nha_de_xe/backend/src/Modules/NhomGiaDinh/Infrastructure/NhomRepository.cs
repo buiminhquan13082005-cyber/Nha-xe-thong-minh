@@ -21,7 +21,11 @@ public class NhomRepository(NhomGiaDinhDbContext db) : INhomRepository
     public Task<bool> DaCoNhomAsync(int id, CancellationToken ct) => db.ThanhViens.AnyAsync(x => x.TaiKhoanId == id, ct);
     public async Task<IReadOnlyList<YeuCauDto>> LayYeuCauCuaAsync(int id, CancellationToken ct) =>
         await db.YeuCaus.AsNoTracking().Where(x => x.TaiKhoanId == id).OrderByDescending(x => x.TaoLuc).Take(50)
-            .Select(x => new YeuCauDto(x.Id, x.NhomId, x.TaiKhoanId, x.TrangThai, x.TaoLuc)).ToListAsync(ct);
+            .Select(x => new YeuCauDto(x.Id, x.NhomId, x.TaiKhoanId, x.TrangThai, x.TaoLuc, null, null,
+                db.Nhoms.Where(n => n.Id == x.NhomId).Select(n => n.Ten).FirstOrDefault(),
+                db.Nhoms.Where(n => n.Id == x.NhomId).Select(n => (int?)n.ChuNhomId).FirstOrDefault(), null)).ToListAsync(ct);
+    public Task<int> XoaYeuCauChoDuyetAsync(int taiKhoanId, int yeuCauId, CancellationToken ct) =>
+        db.YeuCaus.Where(x => x.Id == yeuCauId && x.TaiKhoanId == taiKhoanId && x.TrangThai == "CHO_DUYET").ExecuteDeleteAsync(ct);
     public void Them(Nhom nhom) => db.Nhoms.Add(nhom);
     public void Xoa(Nhom nhom) => db.Nhoms.Remove(nhom);
     public Task LuuAsync(CancellationToken ct) => db.SaveChangesAsync(ct);

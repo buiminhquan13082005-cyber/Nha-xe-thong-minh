@@ -19,6 +19,10 @@ public class NhomGiaDinhController : ControllerBase
     [HttpPut("yeu-cau/{id:int}")]
     public Task<NhomDto> XuLy(int id, XuLyYeuCauLenh lenh, [FromServices] XuLyYeuCauUseCase uc, CancellationToken ct) =>
         uc.ThucHienAsync(User.TaiKhoanId(), id, lenh.DongY, ct);
+    /// <summary>Người xin tự huỷ yêu cầu đang chờ duyệt của mình.</summary>
+    [HttpDelete("yeu-cau/{id:int}")]
+    public async Task<IActionResult> HuyYeuCau(int id, [FromServices] HuyYeuCauUseCase uc, CancellationToken ct)
+    { await uc.ThucHienAsync(User.TaiKhoanId(), id, ct); return NoContent(); }
     [HttpPost("ma-moi")]
     public Task<NhomDto> DoiMa([FromServices] DoiMaMoiUseCase uc, CancellationToken ct) => uc.ThucHienAsync(User.TaiKhoanId(), ct);
     [HttpPost("roi-nhom")]

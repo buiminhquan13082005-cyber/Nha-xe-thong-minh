@@ -13,7 +13,15 @@ public class FakeNhomRepository : INhomRepository, IThanhVienNhomQuery
     public Task<Nhom?> TimTheoMaAsync(string ma, CancellationToken ct) => Task.FromResult(Ds.SingleOrDefault(x => x.MaMoi == ma));
     public Task<bool> DaCoNhomAsync(int id, CancellationToken ct) => Task.FromResult(Ds.Any(x => x.ThanhVien.Any(v => v.TaiKhoanId == id)));
     public Task<IReadOnlyList<YeuCauDto>> LayYeuCauCuaAsync(int id, CancellationToken ct) => Task.FromResult<IReadOnlyList<YeuCauDto>>(
-        Ds.SelectMany(x => x.YeuCau.Where(y => y.TaiKhoanId == id).Select(y => new YeuCauDto(y.Id, x.Id, id, y.TrangThai, y.TaoLuc))).ToArray());
+        Ds.SelectMany(x => x.YeuCau.Where(y => y.TaiKhoanId == id)
+            .Select(y => new YeuCauDto(y.Id, x.Id, id, y.TrangThai, y.TaoLuc, TenNhom: x.Ten, ChuNhomId: x.ChuNhomId))).ToArray());
+    public List<(int TaiKhoanId, int YeuCauId)> DaXoaYeuCau { get; } = [];
+    public Task<int> XoaYeuCauChoDuyetAsync(int taiKhoanId, int yeuCauId, CancellationToken ct)
+    {
+        var co = Ds.Any(x => x.YeuCau.Any(y => y.Id == yeuCauId && y.TaiKhoanId == taiKhoanId && y.TrangThai == "CHO_DUYET"));
+        if (co) DaXoaYeuCau.Add((taiKhoanId, yeuCauId));
+        return Task.FromResult(co ? 1 : 0);
+    }
     public void Them(Nhom n) => Ds.Add(n);
     public void Xoa(Nhom n) => Ds.Remove(n);
     public Task LuuAsync(CancellationToken ct) { SoLanLuu++; return Task.CompletedTask; }
@@ -111,6 +119,45 @@ public class NhomGiaDinhTests
         Assert.Equal("KHONG_PHAI_CHU_NHOM", (await Assert.ThrowsAsync<LoiNghiepVu>(() => new GiaiTanNhomUseCase(_repo).ThucHienAsync(3))).Ma);
         var dto = await new XemNhomUseCase(_repo).ThucHienAsync(3); Assert.Null(dto.Nhom!.MaMoi); Assert.Empty(dto.Nhom.YeuCau);
     }
+    [Fact]
+    public async Task ChuNhom_ThayHoTenVaSdtDaChe_NguoiXinVaThanhVien()
+    {
+        var n = await TaoAsync(); n.XinThamGia(3, _clock.BayGio);
+        var dto = (await new XemNhomUseCase(_repo, new FakeTaiKhoanModule()).ThucHienAsync(2)).Nhom!;
+        var yc = Assert.Single(dto.YeuCau);
+        Assert.Equal(("TK3", "090****003"), (yc.HoTen, yc.Sdt));
+        Assert.Equal(("TK2", "090****002"), (dto.ThanhVien[0].HoTen, dto.ThanhVien[0].Sdt));
+    }
+    [Fact]
+    public async Task ThanhVienThuong_ThayHoTen_KhongThaySdt()
+    {
+        var n = await TaoAsync(); n.XinThamGia(3, _clock.BayGio); n.XuLyYeuCau(2, 0, true, _clock.BayGio);
+        var dto = (await new XemNhomUseCase(_repo, new FakeTaiKhoanModule()).ThucHienAsync(3)).Nhom!;
+        Assert.All(dto.ThanhVien, t => { Assert.NotNull(t.HoTen); Assert.Null(t.Sdt); });
+    }
+    [Fact]
+    public async Task NguoiXin_ThayTenNhomVaTenChuNhom()
+    {
+        var n = await TaoAsync(); n.XinThamGia(3, _clock.BayGio);
+        var yc = Assert.Single((await new XemNhomUseCase(_repo, new FakeTaiKhoanModule()).ThucHienAsync(3)).YeuCauCuaToi);
+        Assert.Equal(("Gia đình An", "TK2", (string?)null), (yc.TenNhom, yc.TenChuNhom, yc.Sdt));
+    }
+    [Fact]
+    public async Task NguoiXin_HuyYeuCauDangCho_DaXuLyThiBaoLoi()
+    {
+        var n = await TaoAsync(); n.XinThamGia(3, _clock.BayGio);
+        await new HuyYeuCauUseCase(_repo).ThucHienAsync(3, 0);
+        Assert.Equal((3, 0), Assert.Single(_repo.DaXoaYeuCau));
+        n.XuLyYeuCau(2, 0, false, _clock.BayGio);
+        var ex = await Assert.ThrowsAsync<LoiNghiepVu>(() => new HuyYeuCauUseCase(_repo).ThucHienAsync(3, 0));
+        Assert.Equal("KHONG_CO_YEU_CAU_CHO", ex.Ma);
+        Assert.Equal("KHONG_CO_YEU_CAU_CHO", (await Assert.ThrowsAsync<LoiNghiepVu>(() => new HuyYeuCauUseCase(_repo).ThucHienAsync(4, 0))).Ma);
+    }
+    [Theory]
+    [InlineData("0987654321", "098****321")]
+    [InlineData("12345", "*****")]
+    [InlineData(null, "")]
+    public void CheSdt_ChiGiuDauVaDuoi(string? sdt, string kq) => Assert.Equal(kq, ThongTinNguoi.CheSdt(sdt));
     [Fact]
     public async Task ChuNhomDoiMa_MaCuKhongDungDuoc()
     {

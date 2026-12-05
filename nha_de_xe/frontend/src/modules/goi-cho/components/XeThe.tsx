@@ -7,11 +7,13 @@ import type { XeDuocDung } from '../models';
 import { dinhDangNgay, dinhDangTien, hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
 import { NhanTrangThai } from './GoiChoUi';
 import { ThongBao } from '@/shared/ui/ui';
+import { HoiXacNhan } from '@/shared/ui/HoiXacNhan';
 
 export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<void> | void }) {
   const { services } = useApp();
   const [dangLuuXe, setDangLuuXe] = useState(false);
   const [loiXe, setLoiXe] = useState<string | null>(null);
+  const [hoiXoa, setHoiXoa] = useState(false);
   const daDuyet = xe.trangThaiDuyet === 'DA_DUYET';
   const canAnh = xe.laChuXe && (xe.trangThaiDuyet === 'TU_CHOI' || (xe.trangThaiDuyet === 'CHO_DUYET' && !xe.coAnhGiayDangKy));
   return (
@@ -66,14 +68,19 @@ export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<voi
           </label>
           {xe.chiaSeNhom && xe.dangTrongBai && <p className="mo">Không thể tắt chia sẻ khi xe còn trong bãi.</p>}
           {loiXe && <ThongBao loai="loi">{loiXe}</ThongBao>}
-          <button className="nut nut-nguy nut-nho" disabled={dangLuuXe || xe.dangTrongBai || xe.conHan}
-            onClick={async () => {
-              if (!confirm(`Xoá xe ${hienThiBienSo(xe.bienSo)}? Hệ thống giữ lịch sử gửi xe, nhưng thao tác này không thể hoàn tác.`)) return;
-              setLoiXe(null); setDangLuuXe(true);
-              try { await services.xe.xoaXe(xe.xeId); await onDoi?.(); }
-              catch (err) { setLoiXe((err as Error).message); }
-              finally { setDangLuuXe(false); }
-            }}>Xoá xe</button>
+          {!hoiXoa && <button className="nut nut-nguy nut-nho" disabled={dangLuuXe || xe.dangTrongBai || xe.conHan}
+            onClick={() => { setLoiXe(null); setHoiXoa(true); }}>Xoá xe</button>}
+          {hoiXoa && (
+            <HoiXacNhan tieuDe={`Xoá xe ${hienThiBienSo(xe.bienSo)}?`}
+              noiDung="Hệ thống vẫn giữ lịch sử gửi xe, nhưng xe biến mất khỏi danh sách và không hoàn tác được."
+              nutDongY="Xoá xe" ban={dangLuuXe} khiHuy={() => setHoiXoa(false)}
+              khiDongY={async () => {
+                setLoiXe(null); setDangLuuXe(true);
+                try { await services.xe.xoaXe(xe.xeId); setHoiXoa(false); await onDoi?.(); }
+                catch (err) { setLoiXe((err as Error).message); }
+                finally { setDangLuuXe(false); }
+              }} />
+          )}
           {xe.dangTrongBai && <p className="mo">Lấy xe ra khỏi bãi trước khi xoá.</p>}
           {xe.conHan && <p className="mo">Huỷ gói còn hiệu lực trước khi xoá xe.</p>}
         </div>

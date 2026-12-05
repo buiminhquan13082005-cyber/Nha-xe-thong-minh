@@ -109,7 +109,8 @@ export default function NhomGiaDinhScreen() {
             {nhom.thanhVien.map((v) => (
               <View key={v.taiKhoanId} style={[kieuChung.dong, kieuChung.vach, { alignItems: 'center' }]}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={s.tv}>Tài khoản #{v.taiKhoanId}{v.taiKhoanId === phien?.id ? ' (bạn)' : ''}</Text>
+                  <Text style={s.tv}>{v.hoTen ?? `Tài khoản #${v.taiKhoanId}`}{v.taiKhoanId === phien?.id ? ' (bạn)' : ''}</Text>
+                  {!!v.sdt && <Text style={kieuChung.mo}>SĐT {v.sdt}</Text>}
                   <Nhan chu={v.vaiTro === 'CHU' ? 'Chủ nhóm' : 'Thành viên'} loai={v.vaiTro === 'CHU' ? 'tin' : 'mo'} />
                 </View>
                 {laChu && v.taiKhoanId !== phien?.id && (
@@ -127,7 +128,8 @@ export default function NhomGiaDinhScreen() {
               <Text style={kieuChung.tieuDeMuc}>Chờ duyệt</Text>
               {nhom.yeuCau.length === 0 ? <Text style={kieuChung.mo}>Không có yêu cầu mới.</Text> : nhom.yeuCau.map((y) => (
                 <View key={y.id} style={{ gap: khoang.s }}>
-                  <Text style={s.tv}>Tài khoản #{y.taiKhoanId} · gửi lúc {dinhDangNgay(y.taoLuc)}</Text>
+                  <Text style={s.tv}>{y.hoTen ?? `Tài khoản #${y.taiKhoanId}`}</Text>
+                  <Text style={kieuChung.mo}>{y.sdt ? `SĐT ${y.sdt} · ` : ''}mã tài khoản #{y.taiKhoanId} · gửi lúc {dinhDangNgay(y.taoLuc)}</Text>
                   <View style={kieuChung.hangNut}>
                     <Nut nhan="Đồng ý" tat={ban} style={kieuChung.nutGian} onPress={() => void lam(() => api.xuLy(y.id, true), 'Đã thêm thành viên vào nhóm.')} />
                     <Nut kieu="phu" nhan="Từ chối" tat={ban} style={kieuChung.nutGian} onPress={() => void lam(() => api.xuLy(y.id, false))} />
