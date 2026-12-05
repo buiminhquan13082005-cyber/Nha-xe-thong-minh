@@ -76,7 +76,7 @@ export function AdminBaoCaoPage() {
                 <div><dt>Người dùng bấm "Đã đỗ xe"</dt><dd>{d.dinhVi.soNguoiDungBao}</dd></div>
                 <div><dt>Admin gán tay</dt><dd>{d.dinhVi.soAdminGan}</dd></div>
               </dl>
-              <p className="mo">Số lần ghi theo nguồn; một lượt có thể được ghi nhiều lần (chuyển khu, ra vào khu).</p>
+              <p className="mo">Một lượt có thể được ghi nhiều lần (chuyển khu, ra vào khu).</p>
             </section>
           </div>
 

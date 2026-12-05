@@ -259,7 +259,7 @@ export function CameraCongPage({ cong }: { cong: Cong }) {
         <aside className="mc-ben">
           {hien ? <KhungKetQua h={hien} chiDan={chiDan} gio={gio} chon={guiTay}
                                boQua={() => { setHien(null); setDangQuet(!!nguon); }} />
-            : <div className="mc-kq mc-cho-xe"><div className="mc-tt">Đang chờ xe</div><p className="mo">Xe dừng trước camera {tenCong.toLowerCase()}, biển số rõ trong khung hình. Kết quả hiện ở đây.</p></div>}
+            : <div className="mc-kq mc-cho-xe"><div className="mc-tt">Đang chờ xe</div><p className="mo">Biển số cần nằm rõ trong khung hình.</p></div>}
           <div className="mc-dem">
             <div><b>{dem.qua}</b><span>{cong === 'vao' ? 'Đã cho vào' : 'Đã cho ra'}</span></div>
             <div><b>{dem.tuChoi}</b><span>Từ chối</span></div>

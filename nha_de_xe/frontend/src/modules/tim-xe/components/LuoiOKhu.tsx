@@ -29,7 +29,7 @@ export function LuoiOKhu({ o, gonGang = false, chonId, onChon }: {
         <Fragment key={dong[0]?.hang ?? i}>
           <div className="luoi-o-hang">
             {dong.map((x) => {
-              const nhan = x.cuaToi && x.trangThai === 'DANG_DO' ? 'Ô của bạn' : x.cuaToi ? 'Xe của bạn' : TEN_TRANG_THAI_O[x.trangThai];
+              const nhan = x.cuaToi && x.trangThai === 'DANG_DO' ? 'Ô của tôi' : x.cuaToi ? 'Xe của tôi' : TEN_TRANG_THAI_O[x.trangThai];
               const lop = `o-do o-${x.trangThai} ${x.cuaToi ? 'o-cua-toi' : ''} ${chonId === x.id ? 'o-dang-chon' : ''}`;
               const than = (
                 <>
@@ -65,7 +65,7 @@ export function ChuThichO() {
       <span><i className="o-mau o-TRONG" /> Trống</span>
       <span><i className="o-mau o-CO_XE" /> Có xe</span>
       <span><i className="o-mau o-DANG_DO o-mau-tinh" /> Đang đỗ (nhấp nháy, giữ tối đa 5 phút)</span>
-      <span><i className="o-mau o-cua-toi" /> Ô của bạn</span>
+      <span><i className="o-mau o-cua-toi" /> Ô của tôi</span>
     </div>
   );
 }

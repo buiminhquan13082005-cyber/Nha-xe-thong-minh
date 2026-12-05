@@ -15,6 +15,9 @@ export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<voi
   const [loiXe, setLoiXe] = useState<string | null>(null);
   const [hoiXoa, setHoiXoa] = useState(false);
   const daDuyet = xe.trangThaiDuyet === 'DA_DUYET';
+  // Gộp lý do chưa xoá được thành một dòng (trước đây hiện 2 dòng giải thích dưới nút Xoá)
+  const lyDoKhongXoa = xe.dangTrongBai && xe.conHan ? 'Chỉ xoá được khi xe đã ra bãi và không còn gói.'
+    : xe.dangTrongBai ? 'Chỉ xoá được khi xe đã ra bãi.' : xe.conHan ? 'Chỉ xoá được khi không còn gói.' : null;
   const canAnh = xe.laChuXe && (xe.trangThaiDuyet === 'TU_CHOI' || (xe.trangThaiDuyet === 'CHO_DUYET' && !xe.coAnhGiayDangKy));
   return (
     <article className="the xe-the" data-dich={`xe-${xe.xeId}`}>
@@ -37,9 +40,9 @@ export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<voi
           Quá hạn {xe.soNgayNo} ngày, còn nợ <strong>{dinhDangTien(xe.soTienNo)}</strong>
         </div>
       )}
-      {xe.trangThaiDuyet === 'CHO_DUYET' && xe.coAnhGiayDangKy && <p className="mo">Admin duyệt xong mới mua gói được.</p>}
+      {xe.trangThaiDuyet === 'CHO_DUYET' && xe.coAnhGiayDangKy && <p className="mo">Duyệt xong mới mua được gói.</p>}
       {xe.trangThaiDuyet === 'TU_CHOI' && (
-        <div className="thong-bao thong-bao-loi">Admin từ chối duyệt. Lý do: {xe.lyDoTuChoi ?? 'không ghi'}. Tải ảnh mới để gửi lại.</div>
+        <div className="thong-bao thong-bao-loi">Admin từ chối duyệt. Lý do: {boDauCham(xe.lyDoTuChoi) || 'không ghi'}. Tải ảnh mới để gửi lại.</div>
       )}
       {xe.trangThaiDuyet === 'CHO_DUYET' && !xe.coAnhGiayDangKy && (
         <div className="thong-bao thong-bao-canh-bao">Xe chưa có ảnh giấy đăng ký nên Admin chưa duyệt được.</div>
@@ -51,12 +54,12 @@ export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<voi
         </div>
       )}
       {xe.trangThaiDuyet === 'BI_GO' && (
-        <div className="thong-bao thong-bao-loi">Xe bị Admin gỡ khỏi hệ thống. Lý do: {xe.lyDoGo ?? 'không ghi'}</div>
+        <div className="thong-bao thong-bao-loi">Xe bị Admin gỡ khỏi hệ thống. Lý do: {boDauCham(xe.lyDoGo) || 'không ghi'}.</div>
       )}
 
       {xe.laChuXe && xe.trangThaiDuyet !== 'BI_GO' && (
-        <div className="the" style={{ marginTop: 8 }}>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="xe-chia-se">
+          <label className="xe-cong-tac">
             <input type="checkbox" checked={xe.chiaSeNhom} disabled={dangLuuXe || xe.dangTrongBai && xe.chiaSeNhom}
               onChange={async (e) => {
                 setLoiXe(null); setDangLuuXe(true);
@@ -64,33 +67,33 @@ export function XeThe({ xe, onDoi }: { xe: XeDuocDung; onDoi?: () => Promise<voi
                 catch (err) { setLoiXe((err as Error).message); }
                 finally { setDangLuuXe(false); }
               }} />
-            Chia sẻ cho nhóm
+            <span>Chia sẻ cho nhóm gia đình{xe.chiaSeNhom && xe.dangTrongBai && <small>Không tắt được khi xe còn trong bãi.</small>}</span>
           </label>
-          {xe.chiaSeNhom && xe.dangTrongBai && <p className="mo">Không thể tắt chia sẻ khi xe còn trong bãi.</p>}
-          {loiXe && <ThongBao loai="loi">{loiXe}</ThongBao>}
-          {!hoiXoa && <button className="nut nut-nguy nut-nho" disabled={dangLuuXe || xe.dangTrongBai || xe.conHan}
-            onClick={() => { setLoiXe(null); setHoiXoa(true); }}>Xoá xe</button>}
-          {hoiXoa && (
-            <HoiXacNhan tieuDe={`Xoá xe ${hienThiBienSo(xe.bienSo)}?`}
-              noiDung="Hệ thống vẫn giữ lịch sử gửi xe, nhưng xe biến mất khỏi danh sách và không hoàn tác được."
-              nutDongY="Xoá xe" ban={dangLuuXe} khiHuy={() => setHoiXoa(false)}
-              khiDongY={async () => {
-                setLoiXe(null); setDangLuuXe(true);
-                try { await services.xe.xoaXe(xe.xeId); setHoiXoa(false); await onDoi?.(); }
-                catch (err) { setLoiXe((err as Error).message); }
-                finally { setDangLuuXe(false); }
-              }} />
-          )}
-          {xe.dangTrongBai && <p className="mo">Lấy xe ra khỏi bãi trước khi xoá.</p>}
-          {xe.conHan && <p className="mo">Huỷ gói còn hiệu lực trước khi xoá xe.</p>}
         </div>
       )}
-      <div className="hang-nut">
+      {loiXe && <ThongBao loai="loi">{loiXe}</ThongBao>}
+      {hoiXoa && (
+        <HoiXacNhan tieuDe={`Xoá xe ${hienThiBienSo(xe.bienSo)}?`}
+          noiDung="Hệ thống vẫn giữ lịch sử gửi xe, nhưng xe biến mất khỏi danh sách và không hoàn tác được."
+          nutDongY="Xoá xe" ban={dangLuuXe} khiHuy={() => setHoiXoa(false)}
+          khiDongY={async () => {
+            setLoiXe(null); setDangLuuXe(true);
+            try { await services.xe.xoaXe(xe.xeId); setHoiXoa(false); await onDoi?.(); }
+            catch (err) { setLoiXe((err as Error).message); }
+            finally { setDangLuuXe(false); }
+          }} />
+      )}
+      <div className="hang-nut xe-nut">
         {xe.soNgayNo > 0 && <Link className="nut nut-nguy" to={`/phi-qua-han/${xe.xeId}`}>Trả phí quá hạn</Link>}
         {daDuyet && xe.laChuXe && (
           <Link className="nut" to={`/mua-goi?xe=${xe.xeId}`}>{xe.conHan ? 'Gia hạn gói' : 'Mua gói'}</Link>
         )}
+        {xe.laChuXe && xe.trangThaiDuyet !== 'BI_GO' && !hoiXoa && (
+          <button className="xe-nut-xoa" disabled={dangLuuXe || !!lyDoKhongXoa} title={lyDoKhongXoa ?? 'Xoá xe khỏi danh sách'}
+            onClick={() => { setLoiXe(null); setHoiXoa(true); }}>Xoá xe</button>
+        )}
       </div>
+      {xe.laChuXe && xe.trangThaiDuyet !== 'BI_GO' && lyDoKhongXoa && <p className="xe-ghi-chu-xoa">{lyDoKhongXoa}</p>}
     </article>
   );
 }
@@ -115,4 +118,9 @@ function TaiAnhLai({ xeId, guiLai, onXong }: { xeId: number; guiLai: boolean; on
       <button className="nut nut-nho" disabled={dangGui || !anh} onClick={gui}>{dangGui ? 'Đang gửi…' : guiLai ? 'Gửi lại để duyệt' : 'Tải ảnh lên'}</button>
     </div>
   );
+}
+
+/** Lý do Admin gõ thường có dấu chấm cuối; câu hiển thị tự thêm dấu chấm nên bỏ bớt để không ra "..". */
+function boDauCham(s: string | null | undefined) {
+  return (s ?? '').trim().replace(/[.。!\s]+$/u, '');
 }

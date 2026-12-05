@@ -89,7 +89,7 @@ export function SoDoChoTrongPage() {
         {chon?.loaiXeId === LOAI_O_TO && (
           <Link className="nut nut-nho the-khu-nut" to={`${laAdmin ? '/admin' : ''}/so-do/khu/${chon.id}`}>Xem từng ô của {chon.ten}</Link>
         )}
-        {!chon && <p className="mo">{laAdmin ? 'Chạm vào chấm khu để xem số liệu.' : 'Chạm vào chấm khu (R, S, Hầm cho xe máy; A–Q cho ô tô) để xem chỗ trống và đường đi từ Cổng vào X.'}</p>}
+        {!chon && <p className="mo">Chạm vào chấm khu để xem chi tiết.</p>}
         {loiDuong && <ThongBao loai="loi">{loiDuong}</ThongBao>}
         {duong && !chon && (
           <button className="nut nut-phu nut-nho" onClick={() => setDuong(null)}>Ẩn đường</button>

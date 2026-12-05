@@ -40,8 +40,8 @@ export function ThongBaoPage() {
           <button className="nut nut-phu nut-nho" onClick={() => hop.taiLai()} disabled={hop.dangTai}>Tải lại</button>
         </div>
       </div>
-      {loiUrl === LOI_KHONG_MO_DUOC && <ThongBao loai="loi">Không mở được nội dung này (không còn tồn tại hoặc bạn không có quyền xem).</ThongBao>}
-      {coYeuCauRa && <ThongBao loai="canh-bao">Có xe đang chờ bạn xác nhận ở cổng ra. <Link to="/ra-vao">Mở trang Ra vào</Link></ThongBao>}
+      {loiUrl === LOI_KHONG_MO_DUOC && <ThongBao loai="loi">Không mở được: nội dung không còn hoặc không có quyền xem.</ThongBao>}
+      {coYeuCauRa && <ThongBao loai="canh-bao">Có xe đang chờ xác nhận ở cổng ra. <Link to="/ra-vao">Mở trang Ra vào</Link></ThongBao>}
       {loi && <ThongBao loai="loi">{loi}</ThongBao>}
       {hop.loi && <ThongBao loai="loi">{hop.loi}</ThongBao>}
       {hop.dangTai && !hop.duLieu && <DangTai />}

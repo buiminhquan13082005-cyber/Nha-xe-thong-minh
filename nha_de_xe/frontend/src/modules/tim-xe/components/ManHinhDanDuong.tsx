@@ -86,14 +86,14 @@ function DangDan({ p, bayGio, khu, onDoiKhu }: { p: PhienDieuHuong; bayGio: stri
         <div className="mdd-cau">Đi tới <strong>{dich.ten}</strong>, còn {dich.conLai} chỗ</div>
         <div className="mo">
           {p.duong ? `Khoảng ${p.duong.tongMet} m từ Cổng vào X` : 'Chưa có đường đi trên sơ đồ'}
-          {p.khuGoiYId !== p.khuDich.id && ' · khu bạn tự chọn'}
+          {p.khuGoiYId !== p.khuDich.id && ' · khu tự chọn'}
         </div>
-        <div className="mdd-giu">Giữ chỗ cho bạn còn <DemNguocGiuCho hetHanLuc={p.hetHanLuc} bayGio={bayGio} /></div>
+        <div className="mdd-giu">Giữ chỗ còn <DemNguocGiuCho hetHanLuc={p.hetHanLuc} bayGio={bayGio} /></div>
       </div>
 
       {p.canhBao && (
         <div className="thong-bao thong-bao-canh-bao" role="alert">
-          <strong>{p.canhBao.ten} đã đầy</strong>, mời bạn sang <strong>{dich.ten}</strong> theo đường trên bản đồ.
+          <strong>{p.canhBao.ten} đã đầy</strong>, mời sang <strong>{dich.ten}</strong> theo đường trên bản đồ.
         </div>
       )}
       {tin && <div className={`thong-bao thong-bao-${tin.loai}`} role="status">{tin.noiDung}</div>}
@@ -105,7 +105,7 @@ function DangDan({ p, bayGio, khu, onDoiKhu }: { p: PhienDieuHuong; bayGio: stri
       {chonMoi
         ? <TheKhu khu={chonMoi} cheDo="dan-duong" laDich={chonMoi.id === p.khuDich.id} dangGui={dangGui}
                   onChiDuong={() => void doi(chonMoi)} onDong={() => setChon(null)} />
-        : <p className="mo mdd-goi-y">Muốn đỗ chỗ khác? Chạm vào {goiYCham(p.khuDich.loaiXeId)} trên bản đồ.</p>}
+        : <p className="mo mdd-goi-y">Đổi chỗ: chạm vào {goiYCham(p.khuDich.loaiXeId)} trên bản đồ.</p>}
 
       {p.duong && p.duong.diem.length > 1 && (
         <ol className="mdd-cac-buoc">
@@ -136,7 +136,7 @@ function KetThuc({ p, khu, onDong }: { p: PhienDieuHuong; khu: KhuCho[] | undefi
       {p.trangThai === 'TOI_KHU_KHAC' && thuc && (
         <div className="mdd-ket-qua mdd-tin">
           <div className="mdd-bieu-tuong" aria-hidden="true">i</div>
-          <h2>Bạn đã đỗ tại {thuc.ten}</h2>
+          <h2>Đã đỗ tại {thuc.ten}</h2>
           <p>Khác khu được chỉ định ({p.khuDich.ten}). Không sao, hệ thống ghi theo camera.</p>
           <p className="mo">Vào khu lúc {gioPhut(thuc.vaoLuc)} · đã đỗ <ThoiGianDaDo tu={thuc.vaoLuc} /></p>
         </div>
@@ -145,7 +145,7 @@ function KetThuc({ p, khu, onDong }: { p: PhienDieuHuong; khu: KhuCho[] | undefi
         <div className="mdd-ket-qua mdd-canh">
           <div className="mdd-bieu-tuong" aria-hidden="true">!</div>
           <h2>Chưa xác nhận được vị trí xe</h2>
-          <p>Hết thời gian giữ chỗ ở {p.khuDich.ten} mà camera khu chưa thấy xe. Đỗ xong, bạn có thể bấm "Đã đỗ xe" trong mục Tìm xe.</p>
+          <p>Hết thời gian giữ chỗ ở {p.khuDich.ten} mà camera khu chưa thấy xe. Đỗ xong bấm "Đã đỗ xe" ở mục Tìm xe.</p>
         </div>
       )}
       {p.trangThai === 'DA_DONG' && (

@@ -53,7 +53,7 @@ export interface KetQuaCameraKhu {
 }
 
 export const TEN_MUC: Record<MucCho, string> = { CON_NHIEU: 'Còn nhiều', SAP_DAY: 'Sắp đầy', DAY: 'Đầy' };
-export const TEN_NGUON: Record<NguonKhu, string> = { CAMERA_KHU: 'camera lối vào khu', QUET: 'camera', NGUOI_DUNG: 'bạn bấm "Đã đỗ xe"', ADMIN: 'quản lý bãi' };
+export const TEN_NGUON: Record<NguonKhu, string> = { CAMERA_KHU: 'camera lối vào khu', QUET: 'camera', NGUOI_DUNG: 'nút "Đã đỗ xe"', ADMIN: 'quản lý bãi' };
 
 // ---------------- Điều hướng trong bãi (mở rộng luồng chọn khu + giữ suất) ----------------
 

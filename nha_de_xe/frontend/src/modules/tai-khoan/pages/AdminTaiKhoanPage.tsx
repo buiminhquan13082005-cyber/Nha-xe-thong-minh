@@ -5,7 +5,7 @@ import { useApp } from '@/app/AppContext';
 import { dinhDangNgay } from '@/shared/utils/format';
 import type { TaiKhoanAdmin } from '../services/adminTaiKhoanService';
 import { ONhapSdt } from '@/shared/ui/ONhapSdt';
-import { loiSdt } from '@/shared/utils/sdt';
+import { hienThiSdt, loiSdt } from '@/shared/utils/sdt';
 
 /** Admin: danh sách tài khoản, tìm theo tên / SĐT, khoá và mở khoá (không khoá được tài khoản quản trị). */
 export function AdminTaiKhoanPage() {
@@ -71,7 +71,7 @@ export function AdminTaiKhoanPage() {
         <div className="the mk-tam" role="status">
           <div className="mk-tam-chu">
             <strong>Mật khẩu tạm của {matKhauTam.ten} ({matKhauTam.sdt})</strong>
-            <p className="mo">Đưa cho khách sau khi đã kiểm tra giấy tờ. Mật khẩu chỉ hiện một lần; khách đăng nhập xong phải đặt mật khẩu mới.</p>
+            <p className="mo">Chỉ hiện một lần. Khách phải đặt mật khẩu mới khi đăng nhập.</p>
           </div>
           <code className="mk-tam-ma">{matKhauTam.mk}</code>
           <div className="hang-nut">
@@ -87,29 +87,35 @@ export function AdminTaiKhoanPage() {
       {ds.duLieu && (
         <div className="bang-cuon">
           <table className="bang">
-            <thead><tr><th>Họ tên</th><th>SĐT</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th>Thao tác</th></tr></thead>
+            <thead><tr><th>Người dùng</th><th>SĐT</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th className="tka-cot-nut">Thao tác</th></tr></thead>
             <tbody>
               {ds.duLieu.map((t) => (
                 <tr key={t.id}>
-                  <td>{suaId === t.id ? <input aria-label="Họ tên" value={suaForm.hoTen} onChange={(e) => setSuaForm({ ...suaForm, hoTen: e.target.value })} /> : <strong>{t.hoTen}</strong>}</td>
-                  <td>{suaId === t.id ? <ONhapSdt aria-label="Số điện thoại" id={`sdt-${t.id}`} value={suaForm.sdt} onChange={(v) => setSuaForm({ ...suaForm, sdt: v })} /> : t.sdt}</td>
-                  <td>{suaId === t.id ? <input aria-label="Email" type="email" value={suaForm.email} onChange={(e) => setSuaForm({ ...suaForm, email: e.target.value })} /> : (t.email ?? '—')}</td>
-                  <td>{t.vaiTro === 'ADMIN' ? 'Quản trị' : 'Người dùng'}</td>
+                  <td className="tka-nguoi">{suaId === t.id ? <div className="tka-sua">
+                      <input aria-label="Họ tên" placeholder="Họ tên" value={suaForm.hoTen} onChange={(e) => setSuaForm({ ...suaForm, hoTen: e.target.value })} />
+                      <input aria-label="Email" placeholder="Email" type="email" value={suaForm.email} onChange={(e) => setSuaForm({ ...suaForm, email: e.target.value })} />
+                    </div> : <>
+                      <strong>{t.hoTen}</strong>{t.vaiTro === 'ADMIN' && <span className="nhan nhan-tin tka-vai">Quản trị</span>}
+                      <span className="tka-email">{t.email ?? 'Chưa có email'}</span>
+                    </>}</td>
+                  <td>{suaId === t.id ? <ONhapSdt aria-label="Số điện thoại" id={`sdt-${t.id}`} value={suaForm.sdt} onChange={(v) => setSuaForm({ ...suaForm, sdt: v })} /> : hienThiSdt(t.sdt)}</td>
                   <td>
-                    <span className={`nhan ${t.trangThai === 'KHOA' ? 'nhan-loi' : 'nhan-ok'}`}>{t.trangThai === 'KHOA' ? 'Đã khoá' : 'Hoạt động'}</span>
-                    {t.dangTamKhoaDangNhap && <span className="nhan nhan-cho">Tạm khoá đăng nhập</span>}
+                    <div className="tka-tt">
+                      <span className={`nhan ${t.trangThai === 'KHOA' ? 'nhan-loi' : 'nhan-ok'}`}>{t.trangThai === 'KHOA' ? 'Đã khoá' : 'Hoạt động'}</span>
+                      {t.dangTamKhoaDangNhap && <span className="nhan nhan-cho" title="Nhập sai mật khẩu nhiều lần, tạm khoá đăng nhập một lúc">Tạm khoá đăng nhập</span>}
+                    </div>
                   </td>
                   <td>{dinhDangNgay(t.dangNhapLuc)}</td>
-                  <td>
+                  <td className="tka-cot-nut">
                     {suaId === t.id ? (
-                      <div className="hang-nut">
+                      <div className="hang-nut tka-nut">
                         <button className="nut nut-nho" disabled={dangLuuSua} onClick={() => void luuSua(t.id)}>Lưu</button>
                         <button className="nut nut-phu nut-nho" onClick={() => setSuaId(null)}>Huỷ</button>
                       </div>
-                    ) : <div className="hang-nut">
+                    ) : <div className="hang-nut tka-nut">
                       <button className="nut nut-phu nut-nho" onClick={() => { setSuaId(t.id); setSuaForm({ hoTen: t.hoTen, sdt: t.sdt, email: t.email ?? '' }); }}>Sửa</button>
                       {t.vaiTro !== 'ADMIN' && t.trangThai !== 'KHOA' && (
-                        <button className="nut nut-phu nut-nho" onClick={() => void capMatKhauTam(t)}>Cấp mật khẩu tạm</button>
+                        <button className="nut nut-phu nut-nho" title="Cấp mật khẩu tạm (khách quên mật khẩu, không nhận được email)" onClick={() => void capMatKhauTam(t)}>🔑 Mật khẩu tạm</button>
                       )}
                       {t.vaiTro !== 'ADMIN' && (t.trangThai === 'KHOA'
                         ? <button className="nut nut-phu nut-nho" onClick={() => void doi(t.id, t.hoTen, false)}>Mở khoá</button>

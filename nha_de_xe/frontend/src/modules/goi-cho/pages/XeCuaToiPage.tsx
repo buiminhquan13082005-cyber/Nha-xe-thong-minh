@@ -27,7 +27,7 @@ export function XeCuaToiPage() {
       await ds.taiLai(); return;
     }
     const cho = timChoCon(bangGia.duLieu?.choConBan, loaiXeId);
-    const nhacHetCho = hetCho(cho) ? ` Lưu ý: ${tenLoaiXe(loaiXeId)} đang hết chỗ, duyệt xong bạn chưa mua gói được cho tới khi có chỗ trống.` : '';
+    const nhacHetCho = hetCho(cho) ? ` Lưu ý: ${tenLoaiXe(loaiXeId).toLowerCase()} đang hết chỗ, chỉ mua được gói khi có chỗ trống.` : '';
     setThanhCong(`Đã gửi đăng ký xe ${hienThiBienSo(bienSo.toUpperCase().replace(/[^0-9A-Z]/g, ''))}. Xe đang chờ Admin duyệt.${nhacHetCho}`);
     await Promise.all([ds.taiLai(), bangGia.taiLai()]);
   }
@@ -60,7 +60,7 @@ export function XeCuaToiPage() {
       {ds.loi && <ThongBao loai="loi">{ds.loi}</ThongBao>}
       {ds.dangTai && !ds.duLieu && <DangTai />}
 
-      {ds.duLieu && cuaToi.length === 0 && <p className="mo">Bạn chưa đăng ký xe nào.</p>}
+      {ds.duLieu && cuaToi.length === 0 && <p className="mo">Chưa có xe nào.</p>}
       <section className="luoi-xe">{cuaToi.map((x) => <XeThe key={x.xeId} xe={x} onDoi={ds.taiLai} />)}</section>
 
       {chiaSe.length > 0 && (

@@ -15,7 +15,7 @@ export function DoiMatKhauPage() {
     <section className="the tk-the">
       <div className="tk-the-dau tk-the-dau-icon">
         <span className="tk-icon" aria-hidden="true">🔒</span>
-        <div><h1 className="tk-tieu-de">Đổi mật khẩu</h1><p className="tk-mo-ta">Đổi xong bạn sẽ được đăng xuất và đăng nhập lại bằng mật khẩu mới.</p></div>
+        <div><h1 className="tk-tieu-de">Đổi mật khẩu</h1><p className="tk-mo-ta">Đổi xong phải đăng nhập lại.</p></div>
       </div>
       <form className="form tk-form" onSubmit={f.gui}>
         <label>Mật khẩu hiện tại<input type={f.kieuO} required autoComplete="current-password" value={f.cu} onChange={e => f.setCu(e.target.value)} /></label>

@@ -208,7 +208,7 @@ export function AdminCameraKhuPage() {
         <aside className="mc-ben">
           {hien ? <KhungKetQua kq={hien.kq} loai={hien.loai} chon={guiTay} boQua={() => { setHien(null); setDangQuet(!!nguon); }} />
             : <div className="mc-kq mc-cho-xe"><div className="mc-tt">Đang chờ xe</div>
-                <p className="mo">Xe đi qua camera {huong === 'vao' ? 'hướng vào' : 'hướng ra'} {tenKhu}: AI đọc biển, ghi xe {huong === 'vao' ? 'vào' : 'ra khỏi'} khu và {huong === 'vao' ? 'cộng' : 'trừ'} số xe của khu.</p></div>}
+                <p className="mo">Nhận diện biển xong sẽ {huong === 'vao' ? 'cộng 1' : 'trừ 1'} số xe của {tenKhu}.</p></div>}
           {khuSo && (
             <div className={`the khu-cho muc-${khuSo.muc}`}>
               <div className="khu-cho-dau"><strong>{khuSo.ten}</strong><span className={`nhan nhan-muc-${khuSo.muc}`}>{TEN_MUC[khuSo.muc]}</span></div>

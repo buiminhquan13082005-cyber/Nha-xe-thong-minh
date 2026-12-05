@@ -14,6 +14,6 @@ export function canhBaoChoKhach(c: ChoConBan | undefined): string | null {
   if (!c) return null;
   const ten = tenLoaiXe(c.loaiXeId);
   return hetCho(c)
-    ? `${ten} hiện đã hết chỗ (0 / ${c.sucChua}). Bạn vẫn đăng ký được để Admin duyệt xe, nhưng chỉ mua được gói khi có người trả chỗ.`
-    : `${ten} còn ${c.soChoConBan} / ${c.sucChua} chỗ. Duyệt xe không giữ chỗ: chỗ chỉ được trừ khi bạn mua gói.`;
+    ? `${ten} hiện đã hết chỗ (0 / ${c.sucChua}). Vẫn đăng ký xe được, nhưng chỉ mua gói được khi có chỗ trống.`
+    : `${ten} còn ${c.soChoConBan} / ${c.sucChua} chỗ. Chỗ chỉ bị trừ khi mua gói.`;
 }

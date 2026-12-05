@@ -24,7 +24,6 @@ export function AdminThongBaoPage() {
         <h1>Thông báo</h1>
         <button className="nut nut-phu nut-nho" onClick={() => hop.taiLai()} disabled={hop.dangTai}>Tải lại</button>
       </div>
-      <p className="mo">Khách tự huỷ gói (kèm lý do, góp ý), xe chờ duyệt, người dùng xe báo "Không phải tôi" ở cổng ra, xe chờ quá 60 giây không ai xác nhận, đối soát khu. Bấm vào thông báo để mở đúng chỗ cần xử lý.</p>
       {loiUrl === LOI_KHONG_MO_DUOC && <ThongBao loai="loi">Không mở được nội dung này (không còn tồn tại hoặc không có quyền xem).</ThongBao>}
       {hop.loi && <ThongBao loai="loi">{hop.loi}</ThongBao>}
       {hop.dangTai && !hop.duLieu && <DangTai />}

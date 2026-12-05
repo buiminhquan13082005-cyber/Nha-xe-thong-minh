@@ -93,7 +93,7 @@ export function TimXePage() {
       {tx.duLieu && (
         <>
           {trongBai.length === 0
-            ? <p className="mo">Không có xe nào của bạn đang ở trong bãi.</p>
+            ? <p className="mo">Không có xe nào trong bãi.</p>
             : <div className="luoi-xe">{trongBai.map((x) => <TheTimXe key={x.xeId} x={x} bayGio={tx.duLieu!.bayGio} khu={khuCua(x)} khiXong={() => tx.taiLai()} />)}</div>}
 
           {coXeMay && (
@@ -170,7 +170,7 @@ function TheTimXe({ x, bayGio, khu, khiXong }: { x: XeTimXe; bayGio: string; khu
 
       {x.hoTroDinhVi && x.khuId && (
         <div className="vi-tri-xe">
-          <div className="nhan-nho">Xe của bạn ở</div>
+          <div className="nhan-nho">Xe đang ở</div>
           <div className="vi-tri-khu">{x.khu}</div>
           <div className="mo">Từ {dinhDangNgay(x.vaoKhuLuc)}{x.nguonKhu ? `, ghi nhận bởi ${TEN_NGUON[x.nguonKhu]}` : ''}</div>
         </div>
@@ -185,7 +185,7 @@ function TheTimXe({ x, bayGio, khu, khiXong }: { x: XeTimXe; bayGio: string; khu
       )}
 
       {x.hoTroDinhVi && !x.khuId && !dangGiu && (
-        <p className="mo">Chưa có camera lối vào khu nào ghi nhận xe. Đỗ xong, bấm "Đã đỗ xe" và chọn khu.</p>
+        <p className="mo">Chưa rõ khu. Đỗ xong bấm "Đã đỗ xe" để chọn khu.</p>
       )}
 
       {duongRaHien ? (

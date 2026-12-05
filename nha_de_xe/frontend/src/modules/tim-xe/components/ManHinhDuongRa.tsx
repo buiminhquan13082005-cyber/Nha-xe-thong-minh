@@ -67,7 +67,7 @@ export function ManHinhDuongRa({ ra, khu, onDong }: { ra: DuongRaDangXem; khu: K
               {d.diem.filter((x) => x.ten).map((x, i) => <li key={i}>{x.ten}</li>)}
             </ol>
           )}
-          <p className="mo mdd-goi-y">Tới cổng, camera đọc biển số và app sẽ hỏi bạn xác nhận cho xe ra.</p>
+          <p className="mo mdd-goi-y">Tới cổng, xác nhận trên app để mở barrier.</p>
         </div>
       </section>
     </div>

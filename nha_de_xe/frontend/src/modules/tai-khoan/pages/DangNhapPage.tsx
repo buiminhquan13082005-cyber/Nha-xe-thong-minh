@@ -29,7 +29,7 @@ export function DangNhapPage() {
   }
 
   return (
-    <KhungXacThuc nhan="Nhà xe thông minh" tieuDe="Đăng nhập" moTa="Gửi xe, tìm lại xe và quản lý gói chỗ của bạn."
+    <KhungXacThuc nhan="Nhà xe thông minh" tieuDe="Đăng nhập"
       chan={<>
         <p className="xt-mo-ta">Chưa có tài khoản? <Link to="/dang-ky" className="xt-lien-ket">Tạo tài khoản</Link></p>
         <p className="xt-ghi-chu">Mỗi tài khoản đăng nhập trên một điện thoại.</p>

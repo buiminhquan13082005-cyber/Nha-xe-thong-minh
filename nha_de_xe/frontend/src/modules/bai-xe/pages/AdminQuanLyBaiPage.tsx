@@ -50,14 +50,14 @@ export function AdminQuanLyBaiPage() {
         <button className="nut nut-phu nut-nho" onClick={() => { void ch.taiLai(); void soXe.taiLai(); }} disabled={ch.dangTai}>Tải lại</button>
       </div>
       <h2 data-dich="so-xe-khu">Số xe trong các khu</h2>
-      <p className="mo">Camera khu hướng vào nhận diện xe → cộng 1 vào khu; camera hướng ra nhận diện xe → trừ 1. Tự cập nhật mỗi 5 giây.</p>
+      <p className="mo">Tự cập nhật mỗi 5 giây.</p>
       {soXe.loi && <ThongBao loai="loi">{soXe.loi}</ThongBao>}
       {/* Chỉ khu có chấm trên bản đồ: xe máy R, S, Hầm; ô tô A–Q. Khu không có trên ảnh (VD khu mẫu cũ) không hiện ở đây. */}
       {soXe.duLieu && (
         <>
-          <h3>Khu xe máy</h3>
+          <h3 className="qlb-nhom">Khu xe máy</h3>
           <MucChoKhu khu={khuXeMayTrenSoDo(soXe.duLieu.khu)} chiTiet />
-          <h3>Khu ô tô</h3>
+          <h3 className="qlb-nhom">Khu ô tô</h3>
           {khuOToTrenSoDo(soXe.duLieu.khu).some((k) => k.sucChua <= 0) && (
             <ThongBao loai="tin">Có khu ô tô chưa đặt sức chứa: khu đó không được chỉ dẫn xe vào. Nhập sức chứa ở bảng Khu bên dưới (nút Sửa).</ThongBao>
           )}
@@ -66,7 +66,7 @@ export function AdminQuanLyBaiPage() {
       )}
       <DiSaiKhuBang moId={diSaiMo} moThamSo={thamSo} />
       <h2>Cấu hình bãi</h2>
-      <p className="mo">Khai báo khu, ô đỗ và camera. Mỗi khu nên có 2 camera: một camera soi hướng vào, một camera soi hướng ra.</p>
+      <p className="mo">Mỗi khu nên có 2 camera: hướng vào và hướng ra.</p>
       <div className="tab">
         <button className={tab === 'khu' ? 'chon' : ''} onClick={() => setTab('khu')}>Khu</button>
         <button className={tab === 'o' ? 'chon' : ''} onClick={() => setTab('o')}>Ô đỗ</button>
@@ -179,12 +179,18 @@ function QuanLyKhu({ ch, lam, soXe }: { ch: CauHinhBai; lam: Lam; soXe: KhuCho[]
         e.preventDefault();
         if (await lam(() => services.baiXe.themKhu(moi), `Đã thêm khu ${moi.ten}.`)) setMoi({ ...moi, ten: '' });
       }}>
-        <input value={moi.ten} onChange={(e) => setMoi({ ...moi, ten: e.target.value })} placeholder="Tên khu, VD: Khu D" required />
-        <ChonLoaiXe ch={ch} value={moi.loaiXeId} onChange={(v) => setMoi({ ...moi, loaiXeId: v })} />
-        <input type="number" min={0} max={toiDa(ch, moi.loaiXeId)} value={moi.sucChua} onChange={(e) => setMoi({ ...moi, sucChua: Number(e.target.value) })}
-               aria-label="Sức chứa" placeholder="Sức chứa"
-               title={toiDa(ch, moi.loaiXeId) ? `Sức chứa, khu xe máy tối đa ${SUC_CHUA_TOI_DA_XE_MAY} xe` : 'Sức chứa (số xe tối đa của khu)'} />
-        <button className="nut">Thêm khu</button>
+        <label className="o-co-nhan">Tên khu
+          <input value={moi.ten} onChange={(e) => setMoi({ ...moi, ten: e.target.value })} placeholder="VD: Khu D" required />
+        </label>
+        <label className="o-co-nhan">Loại xe
+          <ChonLoaiXe ch={ch} value={moi.loaiXeId} onChange={(v) => setMoi({ ...moi, loaiXeId: v })} />
+        </label>
+        <label className="o-co-nhan">Sức chứa (số xe)
+          <input type="number" min={0} max={toiDa(ch, moi.loaiXeId)} value={moi.sucChua || ''} onChange={(e) => setMoi({ ...moi, sucChua: Number(e.target.value) })}
+                 placeholder={toiDa(ch, moi.loaiXeId) ? `Tối đa ${SUC_CHUA_TOI_DA_XE_MAY}` : 'VD: 12'}
+                 title={toiDa(ch, moi.loaiXeId) ? `Khu xe máy tối đa ${SUC_CHUA_TOI_DA_XE_MAY} xe` : 'Số xe tối đa của khu'} />
+        </label>
+        <button className="nut o-co-nhan-nut">Thêm khu</button>
       </form>
       <div className="bang-cuon">
         <table className="bang">
@@ -268,7 +274,7 @@ function QuanLyO({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
           {ch.khu.map((k) => <option key={k.id} value={k.id}>{k.ten}</option>)}
         </select>
       </div>
-      <p className="mo">Hàng / cột là vị trí ô trên sơ đồ từng ô (hàng 1 ở trên, cột 1 sát lối vào). Bỏ trống cả hai thì ô được xếp tạm ở cuối sơ đồ.</p>
+      <p className="mo">Hàng 1 ở trên, cột 1 sát lối vào. Để trống thì ô xếp cuối sơ đồ.</p>
       {ds.length === 0 ? <ThongBao loai="tin">Chưa có ô nào{locKhu ? ' trong khu này' : ''}. Khu không chia ô (VD xe máy) thì không cần thêm.</ThongBao> : (
         <div className="bang-cuon">
           <table className="bang">

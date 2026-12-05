@@ -69,9 +69,10 @@ public class LayRaVaoCuaToiUseCase
     private readonly IGoiChoModule _goiCho;
     private readonly GhepYeuCau _ghep;
     private readonly IClock _clock;
+    private readonly IBaoMatXeRepository? _baoMat;
 
-    public LayRaVaoCuaToiUseCase(ICongQuery q, IGoiChoModule goiCho, GhepYeuCau ghep, IClock clock)
-    { _q = q; _goiCho = goiCho; _ghep = ghep; _clock = clock; }
+    public LayRaVaoCuaToiUseCase(ICongQuery q, IGoiChoModule goiCho, GhepYeuCau ghep, IClock clock, IBaoMatXeRepository? baoMat = null)
+    { _q = q; _goiCho = goiCho; _ghep = ghep; _clock = clock; _baoMat = baoMat; }
 
     public async Task<RaVaoCuaToiDto> ThucHienAsync(int taiKhoanId, CancellationToken ct = default)
     {
@@ -85,10 +86,13 @@ public class LayRaVaoCuaToiUseCase
         var phi = new Dictionary<int, decimal>();
         foreach (var l in luot.Where(l => l.TrangThai == TrangThaiLuot.ChoThanhToan))
             phi[l.Id] = await _goiCho.LaySoTienNoAsync(l.XeId, ct);
-        var yc = await _q.LayYeuCauGanNhatAsync(luot.Select(l => l.Id).ToList(), ct);
+        var idLuot = luot.Select(l => l.Id).ToList();
+        var yc = await _q.LayYeuCauGanNhatAsync(idLuot, ct);
+        var dangBao = _baoMat is null ? new HashSet<int>() : (await _baoMat.LayLuotDangBaoAsync(idLuot, ct)).ToHashSet();
         var lichSu = luot.Select(l => new LuotGuiDto(l.Id, l.XeId, xe[l.XeId].BienSo, l.ThoiGianVao, l.ThoiGianRa, l.TrangThai,
                                                      phi.TryGetValue(l.Id, out var p) ? p : null,
-                                                     yc.GetValueOrDefault(l.Id)?.KetQua, yc.GetValueOrDefault(l.Id)?.HetHanLuc)).ToList();
+                                                     yc.GetValueOrDefault(l.Id)?.KetQua, yc.GetValueOrDefault(l.Id)?.HetHanLuc,
+                                                     dangBao.Contains(l.Id))).ToList();
         return new RaVaoCuaToiDto(bayGio, dangCho, lichSu);
     }
 }

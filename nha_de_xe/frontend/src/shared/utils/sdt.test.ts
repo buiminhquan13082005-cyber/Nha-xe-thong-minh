@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chuanHoaKhiGoSdt, loiSdt, nenBaoLoiSdt, sdtHopLe } from './sdt';
+import { chuanHoaKhiGoSdt, hienThiSdt, loiSdt, nenBaoLoiSdt, sdtHopLe } from './sdt';
 
 describe('số điện thoại', () => {
   it('chỉ giữ chữ số, tối đa 10 số', () => {
@@ -28,5 +28,10 @@ describe('số điện thoại', () => {
     expect(nenBaoLoiSdt('0912', true)).toBe(true);
     expect(nenBaoLoiSdt('9', false)).toBe(true);
     expect(nenBaoLoiSdt('0912345678', true)).toBe(false);
+  });
+
+  it('hienThiSdt tách nhóm 4-3-3, chuỗi khác 10 số giữ nguyên', () => {
+    expect(hienThiSdt('0987654321')).toBe('0987 654 321');
+    expect(hienThiSdt('12345')).toBe('12345');
   });
 });

@@ -21,8 +21,8 @@ export function DoiMatKhauBatBuocPage() {
 
   return (
     <KhungXacThuc nhan="Mật khẩu tạm" tieuDe="Đặt mật khẩu mới"
-      moTa="Bạn vừa đăng nhập bằng mật khẩu tạm do nhân viên bãi xe cấp. Hãy đặt mật khẩu của riêng bạn để tiếp tục."
-      chan={<p className="xt-mo-ta">Không phải bạn? <button type="button" className="xt-lien-ket nut-chu" onClick={() => void thoat()}>Đăng xuất</button></p>}>
+      moTa="Đang dùng mật khẩu tạm do nhân viên cấp. Đặt mật khẩu mới để tiếp tục."
+      chan={<p className="xt-mo-ta">Nhầm tài khoản? <button type="button" className="xt-lien-ket nut-chu" onClick={() => void thoat()}>Đăng xuất</button></p>}>
       <form className="xt-form" onSubmit={f.gui}>
         <div className="xt-truong">
           <label htmlFor="mk-tam">Mật khẩu tạm</label>

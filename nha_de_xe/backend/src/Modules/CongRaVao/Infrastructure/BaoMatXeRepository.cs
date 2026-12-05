@@ -10,6 +10,11 @@ public sealed class BaoMatXeRepository(CongRaVaoDbContext db) : IBaoMatXeReposit
     public Task<bool> CoBaoCaoChoXuLyAsync(int luotGuiId, CancellationToken ct) =>
         db.BaoCaoMatXe.AnyAsync(x => x.LuotGuiId == luotGuiId && x.TrangThai == TrangThaiBaoMat.ChoXuLy, ct);
 
+    public async Task<IReadOnlyList<int>> LayLuotDangBaoAsync(IReadOnlyCollection<int> luotGuiIds, CancellationToken ct) =>
+        luotGuiIds.Count == 0 ? Array.Empty<int>()
+            : await db.BaoCaoMatXe.Where(x => luotGuiIds.Contains(x.LuotGuiId) && x.TrangThai == TrangThaiBaoMat.ChoXuLy)
+                .Select(x => x.LuotGuiId).Distinct().ToListAsync(ct);
+
     public Task<int> DemCuaTaiKhoanTuLucAsync(int taiKhoanId, DateTime tuLuc, CancellationToken ct) =>
         db.BaoCaoMatXe.CountAsync(x => x.TaiKhoanId == taiKhoanId && x.TaoLuc >= tuLuc, ct);
 
