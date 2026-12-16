@@ -125,6 +125,7 @@ interface NhomMenu { ten: string | null; muc: MucMenu[] }
 /** Menu dọc. "Hành trình xe" gộp cổng vào, cổng ra và camera khu (module 5 + 8). */
 const NHOM_ADMIN: NhomMenu[] = [
   { ten: 'Hành trình xe', muc: [
+    { to: '/admin/man-hinh-bao-ve', ten: 'Màn hình bảo vệ', icon: '▣' },
     { to: '/admin/cong/vao', ten: 'Cổng vào', icon: '⇥' },
     { to: '/admin/cong/ra', ten: 'Cổng ra', icon: '⇤' },
     { to: '/admin/camera-khu', ten: 'Camera khu', icon: '◎' },

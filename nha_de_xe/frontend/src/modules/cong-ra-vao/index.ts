@@ -2,3 +2,4 @@
 export { RaVaoPage } from './pages/RaVaoPage';
 export { CameraCongPage } from './pages/CameraCongPage';
 export { AdminBaoMatXePage } from './pages/AdminBaoMatXePage';
+export { ManHinhBaoVePage } from './pages/ManHinhBaoVePage';

@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminBaiXePage, AdminCameraOPage, AdminQuanLyBaiPage } from '@/modules/bai-xe';
-import { AdminBaoMatXePage, CameraCongPage, RaVaoPage } from '@/modules/cong-ra-vao';
+import { AdminBaoMatXePage, CameraCongPage, ManHinhBaoVePage, RaVaoPage } from '@/modules/cong-ra-vao';
 import { AdminDuyetXePage, AdminGoiGiaPage, MuaGoiPage, PhiQuaHanPage, XeCuaToiPage } from '@/modules/goi-cho';
 import { AdminTaiKhoanPage, BaoVe, DangNhapPage, DangKyPage, QuenMatKhauPage, DoiMatKhauPage, TaiKhoanCuaToiPage } from '@/modules/tai-khoan';
 import { AdminCameraKhuPage, SoDoChoTrongPage, SoDoOKhuPage, TimXePage } from '@/modules/tim-xe';
@@ -42,6 +42,7 @@ export function App() {
         </Route>
       </Route>
       <Route element={<BaoVe vaiTro="ADMIN" />}>
+        <Route path="/admin/man-hinh-bao-ve" element={<ManHinhBaoVePage />} />
         <Route element={<Layout />}>
           {/* Hành trình xe (module 5 CongRaVao + 8 TimXe): camera cổng vào / ra, camera khu (hướng vào / hướng ra) */}
           <Route path="/admin/cong/vao" element={<CameraCongPage cong="vao" />} />
