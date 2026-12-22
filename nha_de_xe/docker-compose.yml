@@ -63,6 +63,13 @@ services:
       ThongBaoDay__Bat: ${THONG_BAO_DAY_BAT:-false}
       ThongBaoDay__AccessToken: ${THONG_BAO_DAY_ACCESS_TOKEN:-}
       ThanhToan__Khoa: ${THANH_TOAN_KHOA:-}         # khoá HMAC cổng thanh toán giả (trống: tự sinh mỗi lần chạy)
+      # Gateway camera IP / RTSP / NVR (go2rtc) và quét AI đồng thời trên tất cả camera
+      CameraGateway__GatewayUrl: ${CAMERA_GATEWAY_URL:-http://go2rtc:1984}
+      CameraGateway__BatTuDongAi: ${CAMERA_AI_BAT:-true}
+      CameraGateway__ChuKyQuetAiGiay: ${CAMERA_AI_CHU_KY_GIAY:-2}
+      CameraGateway__ChuKyQuetOTrongGiay: ${CAMERA_AI_O_TRONG_GIAY:-15}
+      CameraGateway__SoCameraAiDongThoi: ${CAMERA_AI_SONG_SONG:-4}
+      CameraGateway__NguongLoiMatKetNoi: ${CAMERA_NGUONG_MAT_KET_NOI:-3}
       Swagger: "true"
       TZ: Asia/Ho_Chi_Minh                      # DateTime.Now cùng múi giờ với SQL Server
     volumes:
@@ -74,6 +81,19 @@ services:
         condition: service_completed_successfully
       mailpit:
         condition: service_started
+      go2rtc:
+        condition: service_started
+    restart: unless-stopped
+
+  # Gateway chuyển luồng RTSP / NVR / IP camera sang WebRTC (WHEP), MJPEG và snapshot JPEG cho API & màn hình giám sát.
+  # Chỉ mở trong mạng nội bộ Docker (1984); trình duyệt truy cập qua /api/camera-gateway/* có xác thực JWT.
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    volumes:
+      - ./docker/go2rtc.yaml:/config/go2rtc.yaml:ro
+    ports:
+      - "${WEBRTC_PORT:-8555}:8555/tcp"
+      - "${WEBRTC_PORT:-8555}:8555/udp"
     restart: unless-stopped
 
   # Hộp thư giả để thử email (mã quên mật khẩu): API gửi vào cổng 1025, xem thư ở http://localhost:8025.

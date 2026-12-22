@@ -84,7 +84,44 @@ export interface OQuanLy {
  * LOI_VAO_KHU: kiểu cũ, một camera dùng chung hai hướng. GIAM_SAT: camera khác.
  */
 export type VaiTroCamera = 'KHU_VAO' | 'KHU_RA' | 'LOI_VAO_KHU' | 'GIAM_SAT';
-export interface CameraBai { id: number; khuId: number; ten: string; nguonAnh: string; dangBat: boolean; vaiTro: VaiTroCamera }
+export type TrangThaiKetNoiCamera = 'CHUA_KIEM_TRA' | 'TRUC_TUYEN' | 'LOI_KET_NOI' | 'MAT_KET_NOI' | 'TAM_TAT';
+export interface CameraBai {
+  id: number; khuId: number; ten: string; nguonAnh: string; dangBat: boolean; vaiTro: VaiTroCamera;
+  trangThaiKetNoi?: TrangThaiKetNoiCamera;
+  loiKetNoi?: string | null;
+  ketNoiCuoiLuc?: string | null;
+  kiemTraCuoiLuc?: string | null;
+  soLoiLienTiep?: number;
+}
+export interface TrangThaiCameraRuntime {
+  cameraId: number;
+  khuId: number;
+  ten: string;
+  vaiTro: VaiTroCamera;
+  dangBat: boolean;
+  trangThaiKetNoi: TrangThaiKetNoiCamera;
+  loiKetNoi: string | null;
+  ketNoiCuoiLuc: string | null;
+  kiemTraCuoiLuc: string | null;
+  soLoiLienTiep: number;
+  aiKetQuaCuoi?: string | null;
+  aiLuc?: string | null;
+  aiMs?: number | null;
+}
+export interface KetQuaQuetDongThoi {
+  tongCameraBat: number;
+  soCameraDaQuet: number;
+  soTrucTuyen: number;
+  soLoiHoacMatKetNoi: number;
+  chiTiet: TrangThaiCameraRuntime[];
+}
+export const TEN_TRANG_THAI_KET_NOI: Record<TrangThaiKetNoiCamera, string> = {
+  CHUA_KIEM_TRA: 'Chưa kiểm tra',
+  TRUC_TUYEN: 'Trực tuyến',
+  LOI_KET_NOI: 'Lỗi kết nối',
+  MAT_KET_NOI: 'Mất kết nối',
+  TAM_TAT: 'Tạm tắt',
+};
 export interface CauHinhBai { loaiXe: LoaiXe[]; khu: KhuQuanLy[]; o: OQuanLy[]; camera: CameraBai[] }
 
 export interface KhuLenh { ten: string; loaiXeId: number; sucChua?: number | null; dangDung?: boolean | null }

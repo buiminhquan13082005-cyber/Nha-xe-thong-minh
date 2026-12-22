@@ -38,7 +38,9 @@ public class LayCauHinhBaiUseCase
                 var t = tt.GetValueOrDefault(x.Id);
                 return new OQuanLyDto(x.Id, x.KhuId, x.MaO, x.MaQr, x.CameraId, TrangThaiO.HienThi(t), t?.Nguon, t?.CapNhatLuc, x.Hang, x.Cot);
             }).ToList(),
-            cam.OrderBy(c => c.Ten).Select(c => new CameraDto(c.Id, c.KhuId, c.Ten, c.NguonAnh, c.DangBat, c.VaiTro)).ToList());
+            cam.OrderBy(c => c.Ten).Select(c => new CameraDto(
+                c.Id, c.KhuId, c.Ten, c.NguonAnh, c.DangBat, c.VaiTro,
+                c.TrangThaiKetNoi, c.LoiKetNoi, c.KetNoiCuoiLuc, c.KiemTraCuoiLuc, c.SoLoiLienTiep)).ToList());
     }
 }
 
@@ -318,8 +320,31 @@ public class BaiXeModule : IBaiXeModule
     public async Task<CameraThongTin?> LayCameraAsync(int cameraId, CancellationToken ct = default)
     {
         var c = (await _q.LayCameraAsync(ct)).FirstOrDefault(c => c.Id == cameraId);
-        return c is null ? null : new CameraThongTin(c.Id, c.KhuId, c.Ten, c.VaiTro, c.DangBat);
+        return c is null ? null : TaoCameraThongTin(c);
     }
+
+    public async Task<IReadOnlyList<CameraThongTin>> LayTatCaCameraAsync(CancellationToken ct = default) =>
+        (await _q.LayCameraAsync(ct)).OrderBy(c => c.Id).Select(TaoCameraThongTin).ToList();
+
+    public async Task<KetQuaCapNhatTrangThaiCamera?> CapNhatTrangThaiKetNoiCameraAsync(
+        int cameraId, bool thanhCong, string? loi, int nguongMatKetNoi = 3, CancellationToken ct = default)
+    {
+        var c = await _repo.TimCameraAsync(cameraId, ct);
+        if (c is null) return null;
+        var truoc = c.TrangThaiKetNoi;
+        var loiTruoc = c.LoiKetNoi;
+        var bayGio = _clock.BayGio;
+        bool vuaMat = false, vuaKhoiPhuc = false;
+        if (thanhCong) vuaKhoiPhuc = c.GhiKetNoiThanhCong(bayGio);
+        else vuaMat = c.GhiKetNoiLoi(loi, bayGio, nguongMatKetNoi);
+        await _repo.LuuAsync(ct);
+        var thayDoi = truoc != c.TrangThaiKetNoi || !string.Equals(loiTruoc, c.LoiKetNoi, StringComparison.Ordinal);
+        return new KetQuaCapNhatTrangThaiCamera(TaoCameraThongTin(c), thayDoi, vuaMat, vuaKhoiPhuc);
+    }
+
+    private static CameraThongTin TaoCameraThongTin(Camera c) =>
+        new(c.Id, c.KhuId, c.Ten, c.VaiTro, c.DangBat, c.NguonAnh,
+            c.TrangThaiKetNoi, c.LoiKetNoi, c.KetNoiCuoiLuc, c.KiemTraCuoiLuc, c.SoLoiLienTiep);
 
     public async Task<DuongDiDto?> TimDuongAsync(int khuId, CancellationToken ct = default)
     {

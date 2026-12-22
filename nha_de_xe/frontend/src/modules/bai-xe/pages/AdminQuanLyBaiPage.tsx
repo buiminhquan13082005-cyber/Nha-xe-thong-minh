@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { soId, toSang, useKhiMoTuThongBao, useThamSoMotLan } from '@/shared/ui/useDichDen';
 import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useApp } from '@/app/AppContext';
 import { dinhDangNgay, hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
-import type { CameraBai, CauHinhBai, KhuQuanLy, OQuanLy, TrangThaiO, VaiTroCamera } from '../models';
-import { TEN_VAI_TRO_CAMERA } from '../models';
+import type { CameraBai, CauHinhBai, KhuQuanLy, OQuanLy, TrangThaiCameraRuntime, TrangThaiKetNoiCamera, TrangThaiO, VaiTroCamera } from '../models';
+import { TEN_TRANG_THAI_KET_NOI, TEN_VAI_TRO_CAMERA } from '../models';
 import { TEN_TRANG_THAI_O } from '../models';
 import { khuOToTrenSoDo, khuXeMayTrenSoDo, MucChoKhu } from '@/modules/tim-xe';
 import type { KhuCho } from '@/modules/tim-xe/models';
@@ -346,11 +346,79 @@ function ChonCamera({ ds, value, onChange }: { ds: CameraBai[]; value: number | 
 
 // ---------------- Camera ----------------
 
+function nhanKetNoi(tt: TrangThaiKetNoiCamera) {
+  if (tt === 'TRUC_TUYEN') return 'nhan nhan-ok';
+  if (tt === 'MAT_KET_NOI') return 'nhan nhan-nguy';
+  if (tt === 'LOI_KET_NOI') return 'nhan nhan-canh';
+  return 'nhan nhan-cho';
+}
+
 function QuanLyCamera({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
   const { services } = useApp();
   const trong = { khuId: ch.khu[0]?.id ?? 0, ten: '', nguonAnh: '', dangBat: true, vaiTro: 'KHU_VAO' as VaiTroCamera };
   const [moi, setMoi] = useState(trong);
   const [sua, setSua] = useState<CameraBai | null>(null);
+  const [rtMap, setRtMap] = useState<Record<number, TrangThaiCameraRuntime>>({});
+  const [dangKiemTra, setDangKiemTra] = useState<number | null>(null);
+  const [dangQuetAi, setDangQuetAi] = useState(false);
+
+  useEffect(() => {
+    void services.baiXe.layTrangThaiCamera().then((ds) => {
+      const m: Record<number, TrangThaiCameraRuntime> = {};
+      for (const item of ds) m[item.cameraId] = item;
+      setRtMap(m);
+    }).catch(() => {});
+    return services.thoiGianThuc.ngheCamera((ev) => {
+      setRtMap((cu) => ({
+        ...cu,
+        [ev.cameraId]: {
+          cameraId: ev.cameraId,
+          khuId: ev.khuId,
+          ten: ev.ten,
+          vaiTro: ev.vaiTro as VaiTroCamera,
+          dangBat: ev.dangBat,
+          trangThaiKetNoi: ev.trangThaiKetNoi,
+          loiKetNoi: ev.loiKetNoi,
+          ketNoiCuoiLuc: ev.ketNoiCuoiLuc,
+          kiemTraCuoiLuc: ev.kiemTraCuoiLuc,
+          soLoiLienTiep: ev.soLoiLienTiep,
+          aiKetQuaCuoi: ev.aiKetQuaCuoi,
+          aiLuc: ev.aiLuc,
+          aiMs: ev.aiMs,
+        },
+      }));
+    });
+  }, [services]);
+
+  async function kiemTra(c: CameraBai) {
+    setDangKiemTra(c.id);
+    try {
+      const kq = await services.baiXe.kiemTraCamera(c.id);
+      setRtMap((cu) => ({ ...cu, [kq.cameraId]: kq }));
+      await lam(async () => {}, kq.trangThaiKetNoi === 'TRUC_TUYEN'
+        ? `Camera ${c.ten} kết nối thành công.`
+        : `Camera ${c.ten}: ${kq.loiKetNoi ?? TEN_TRANG_THAI_KET_NOI[kq.trangThaiKetNoi]}.`);
+    } catch (e) {
+      await lam(async () => { throw e; }, '');
+    } finally {
+      setDangKiemTra(null);
+    }
+  }
+
+  async function quetAiTatCa() {
+    setDangQuetAi(true);
+    try {
+      const kq = await services.baiXe.quetAiTatCaCamera();
+      const capNhat: Record<number, TrangThaiCameraRuntime> = {};
+      for (const item of kq.chiTiet) capNhat[item.cameraId] = item;
+      setRtMap((cu) => ({ ...cu, ...capNhat }));
+      await lam(async () => {}, `Đã quét AI đồng thời ${kq.soCameraDaQuet}/${kq.tongCameraBat} camera: ${kq.soTrucTuyen} trực tuyến, ${kq.soLoiHoacMatKetNoi} lỗi/mất kết nối.`);
+    } catch (e) {
+      await lam(async () => { throw e; }, '');
+    } finally {
+      setDangQuetAi(false);
+    }
+  }
 
   return (
     <>
@@ -362,13 +430,16 @@ function QuanLyCamera({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
           {ch.khu.map((k) => <option key={k.id} value={k.id}>{k.ten}</option>)}
         </select>
         <input value={moi.ten} onChange={(e) => setMoi({ ...moi, ten: e.target.value })} placeholder="Tên camera" required />
-        <input value={moi.nguonAnh} onChange={(e) => setMoi({ ...moi, nguonAnh: e.target.value })} placeholder="rtsp://… hoặc /anh-mau/cam.jpg" required />
+        <input value={moi.nguonAnh} onChange={(e) => setMoi({ ...moi, nguonAnh: e.target.value })} placeholder="rtsp://user:pass@ip:554/Streaming/Channels/101 hoặc http://.../mjpeg" required />
         <ChonVaiTro value={moi.vaiTro} onChange={(v) => setMoi({ ...moi, vaiTro: v })} />
         <button className="nut">Thêm camera</button>
+        <button type="button" className="nut nut-phu" disabled={dangQuetAi} onClick={() => void quetAiTatCa()}>
+          {dangQuetAi ? 'Đang quét AI…' : 'Quét AI tất cả camera'}
+        </button>
       </form>
       <div className="bang-cuon">
         <table className="bang">
-          <thead><tr><th>Tên</th><th>Khu</th><th>Vai trò</th><th>Nguồn ảnh</th><th>Đang bật</th><th></th></tr></thead>
+          <thead><tr><th>Tên</th><th>Khu</th><th>Vai trò</th><th>Nguồn ảnh (IP / RTSP / NVR)</th><th>Trạng thái kết nối</th><th>Đang bật</th><th></th></tr></thead>
           <tbody>
             {ch.camera.map((c) => sua?.id === c.id ? (
               <tr key={c.id}>
@@ -376,6 +447,7 @@ function QuanLyCamera({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
                 <td>{tenKhu(ch, c.khuId)}</td>
                 <td><ChonVaiTro value={sua.vaiTro} onChange={(v) => setSua({ ...sua, vaiTro: v })} /></td>
                 <td><input value={sua.nguonAnh} onChange={(e) => setSua({ ...sua, nguonAnh: e.target.value })} /></td>
+                <td className="mo">—</td>
                 <td><input type="checkbox" checked={sua.dangBat} onChange={(e) => setSua({ ...sua, dangBat: e.target.checked })} /></td>
                 <td className="hang-nut">
                   <button className="nut nut-nho" onClick={async () => {
@@ -384,19 +456,32 @@ function QuanLyCamera({ ch, lam }: { ch: CauHinhBai; lam: Lam }) {
                   <button className="nut nut-phu nut-nho" onClick={() => setSua(null)}>Huỷ</button>
                 </td>
               </tr>
-            ) : (
-              <tr key={c.id}>
-                <td><strong>{c.ten}</strong></td>
-                <td>{tenKhu(ch, c.khuId)}</td>
-                <td>{TEN_VAI_TRO_CAMERA[c.vaiTro] ?? c.vaiTro}</td>
-                <td className="mo">{c.nguonAnh}</td>
-                <td>{c.dangBat ? <span className="nhan nhan-ok">Bật</span> : <span className="nhan nhan-cho">Tắt</span>}</td>
-                <td className="hang-nut">
-                  <button className="nut nut-phu nut-nho" onClick={() => setSua(c)}>Sửa</button>
-                  <button className="nut nut-nguy nut-nho" onClick={() => confirm(`Xoá ${c.ten}?`) && lam(() => services.baiXe.xoaCamera(c.id), `Đã xoá ${c.ten}.`)}>Xoá</button>
-                </td>
-              </tr>
-            ))}
+            ) : (() => {
+              const rt = rtMap[c.id];
+              const tt: TrangThaiKetNoiCamera = !c.dangBat ? 'TAM_TAT' : (rt?.trangThaiKetNoi ?? c.trangThaiKetNoi ?? 'CHUA_KIEM_TRA');
+              const loi = rt?.loiKetNoi ?? c.loiKetNoi;
+              return (
+                <tr key={c.id}>
+                  <td><strong>{c.ten}</strong></td>
+                  <td>{tenKhu(ch, c.khuId)}</td>
+                  <td>{TEN_VAI_TRO_CAMERA[c.vaiTro] ?? c.vaiTro}</td>
+                  <td className="mo">{c.nguonAnh}</td>
+                  <td>
+                    <span className={nhanKetNoi(tt)}>{TEN_TRANG_THAI_KET_NOI[tt]}</span>
+                    {loi && <div className="chu-loi" style={{ fontSize: 12, marginTop: 2 }}>{loi}</div>}
+                    {rt?.aiKetQuaCuoi && <div className="mo" style={{ fontSize: 12, marginTop: 2 }}>AI: {rt.aiKetQuaCuoi}</div>}
+                  </td>
+                  <td>{c.dangBat ? <span className="nhan nhan-ok">Bật</span> : <span className="nhan nhan-cho">Tắt</span>}</td>
+                  <td className="hang-nut">
+                    <button className="nut nut-phu nut-nho" disabled={!c.dangBat || dangKiemTra === c.id} onClick={() => void kiemTra(c)}>
+                      {dangKiemTra === c.id ? 'Đang thử…' : 'Kiểm tra'}
+                    </button>
+                    <button className="nut nut-phu nut-nho" onClick={() => setSua(c)}>Sửa</button>
+                    <button className="nut nut-nguy nut-nho" onClick={() => confirm(`Xoá ${c.ten}?`) && lam(() => services.baiXe.xoaCamera(c.id), `Đã xoá ${c.ten}.`)}>Xoá</button>
+                  </td>
+                </tr>
+              );
+            })())}
           </tbody>
         </table>
       </div>

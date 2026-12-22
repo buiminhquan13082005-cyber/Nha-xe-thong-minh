@@ -1031,3 +1031,23 @@ a.nut.xt-nut { text-decoration: none; }
 .bv-chan-trang { padding: 12px 0 4px; color: #687e8c; text-align: center; font-size: .6rem; letter-spacing: .12em; }
 @media (max-width: 1050px) { .bv-luoi-camera { grid-template-columns: repeat(2,minmax(0,1fr)); } .bv-thanh-tren { position: static; } }
 @media (max-width: 680px) { .bv-man-hinh { padding: 0 9px 12px; } .bv-thong-ke { grid-template-columns: repeat(2,minmax(0,1fr)); } .bv-luoi-camera { grid-template-columns: 1fr; } .bv-camera-phong-to { grid-column: auto; grid-row: auto; } .bv-dau-khu { flex-wrap: wrap; } .bv-so-xe-khu { min-width: 0; } .bv-camera-chan { align-items: stretch; flex-direction: column; } .bv-camera-chan small { max-width: 100%; } }
+
+
+/* Camera Gateway (WebRTC/MJPEG) & đồng bộ trạng thái mất kết nối / lỗi kết nối */
+.bv-dot-err { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, .7); }
+.bv-dot-warn { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, .6); }
+.bv-camera-mat-ket-noi { border-color: rgba(239, 68, 68, .65); }
+.bv-gateway-bar { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; z-index: 3; }
+.bv-mode-btn { padding: 3px 8px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: rgba(15,23,42,.75); color: #cbd5e1; cursor: pointer; }
+.bv-mode-btn.chon { background: #2563eb; border-color: #60a5fa; color: #fff; }
+.bv-feed-loading { position: absolute; inset: 0; background: rgba(15, 23, 42, .82); z-index: 2; }
+.bv-canh-bao-camera { background: rgba(127, 29, 29, .28); border: 1px solid rgba(239, 68, 68, .55); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.bv-canh-bao-camera strong { color: #fca5a5; display: block; margin-bottom: 8px; }
+.bv-danh-sach-loi-cam { display: flex; flex-wrap: wrap; gap: 8px; }
+.bv-chip-loi-cam { background: rgba(15, 23, 42, .8); border: 1px solid rgba(239, 68, 68, .4); border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 210px; }
+.bv-chip-loi-cam b { color: #fef2f2; font-size: 13px; }
+.bv-chip-loi-cam span { color: #fbbf24; font-size: 12px; font-weight: 600; }
+.bv-chip-loi-cam small { color: #cbd5e1; font-size: 11px; }
+.bv-camera-thong-tin-them { padding: 6px 10px; border-top: 1px solid rgba(148,163,184,.15); font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+.bv-camera-loi { color: #fca5a5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bv-camera-ai { color: #93c5fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -3,6 +3,9 @@
   <Folder Name="/src/Api/">
     <Project Path="src/Api/NhaXe.Api.csproj" />
   </Folder>
+  <Folder Name="/src/Camera/">
+    <Project Path="src/Camera/NhaXe.Camera.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/AiBienSo/" />
   <Folder Name="/src/Modules/AiBienSo/Application/">

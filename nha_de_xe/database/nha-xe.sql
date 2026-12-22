@@ -1,4 +1,4 @@
-﻿/* =====================================================================
+/* =====================================================================
    CSDL: Ứng dụng quản lý nhà xe thông minh tích hợp AI
    Hệ quản trị: Microsoft SQL Server 2022 (chạy trong SSMS: mở file, F5)
    Theo đề cương v10. Sau file này chạy database/migrations/V002..V004 theo thứ tự
@@ -227,11 +227,17 @@ CREATE TABLE dbo.camera (
     id                 INT IDENTITY(1,1) NOT NULL,
     khu_vuc_id         INT            NOT NULL,
     ten                NVARCHAR(50)   NOT NULL,
-    nguon_anh          VARCHAR(500)   NOT NULL,          -- URL luồng RTSP hoặc đường dẫn ảnh mẫu (demo)
+    nguon_anh          VARCHAR(500)   NOT NULL,          -- URL luồng RTSP/NVR/HTTP hoặc đường dẫn ảnh mẫu (demo)
     dang_bat           BIT            NOT NULL CONSTRAINT DF_camera_dang_bat DEFAULT 1,
+    trang_thai_ket_noi VARCHAR(20)    NOT NULL CONSTRAINT DF_camera_trang_thai_ket_noi DEFAULT 'CHUA_KIEM_TRA',
+    loi_ket_noi        NVARCHAR(300)  NULL,
+    ket_noi_cuoi_luc   DATETIME2(0)   NULL,
+    kiem_tra_cuoi_luc  DATETIME2(0)   NULL,
+    so_loi_lien_tiep   INT            NOT NULL CONSTRAINT DF_camera_so_loi_lien_tiep DEFAULT 0,
     CONSTRAINT PK_camera PRIMARY KEY (id),
     CONSTRAINT UQ_camera_ten UNIQUE (ten),
-    CONSTRAINT FK_camera_khu_vuc FOREIGN KEY (khu_vuc_id) REFERENCES dbo.khu_vuc(id)
+    CONSTRAINT FK_camera_khu_vuc FOREIGN KEY (khu_vuc_id) REFERENCES dbo.khu_vuc(id),
+    CONSTRAINT CK_camera_trang_thai_ket_noi CHECK (trang_thai_ket_noi IN ('CHUA_KIEM_TRA', 'TRUC_TUYEN', 'LOI_KET_NOI', 'MAT_KET_NOI', 'TAM_TAT'))
 );
 CREATE INDEX IX_camera_khu_vuc ON dbo.camera(khu_vuc_id);
 GO

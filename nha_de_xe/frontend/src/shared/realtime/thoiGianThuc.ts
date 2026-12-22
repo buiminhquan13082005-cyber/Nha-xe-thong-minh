@@ -10,6 +10,23 @@ export interface SuKienThoiGianThuc {
   thamChieuId?: number | null;
 }
 
+/** Trạng thái kết nối & quét AI tức thời của một camera do backend đẩy qua SignalR ("cameraTrangThai"). */
+export interface SuKienTrangThaiCamera {
+  cameraId: number;
+  khuId: number;
+  ten: string;
+  vaiTro: string;
+  dangBat: boolean;
+  trangThaiKetNoi: 'CHUA_KIEM_TRA' | 'TRUC_TUYEN' | 'LOI_KET_NOI' | 'MAT_KET_NOI' | 'TAM_TAT';
+  loiKetNoi: string | null;
+  ketNoiCuoiLuc: string | null;
+  kiemTraCuoiLuc: string | null;
+  soLoiLienTiep: number;
+  aiKetQuaCuoi?: string | null;
+  aiLuc?: string | null;
+  aiMs?: number | null;
+}
+
 /**
  * Kênh thời gian thực (DIP): trang chỉ biết interface này, không biết SignalR.
  * Khi kênh rớt (mạng yếu, server khởi động lại) trang vẫn tự tải lại theo chu kỳ, nên đây chỉ là "đến sớm hơn", không phải nguồn duy nhất.
@@ -18,6 +35,7 @@ export interface IKenhThoiGianThuc {
   ketNoi(layToken: () => string | null): void;
   ngat(): void;
   nghe(fn: (s: SuKienThoiGianThuc) => void): () => void;
+  ngheCamera(fn: (s: SuKienTrangThaiCamera) => void): () => void;
 }
 
 /**
@@ -28,6 +46,7 @@ export interface IKenhThoiGianThuc {
 export class SignalRKenh implements IKenhThoiGianThuc {
   private ketNoiHub: HubConnection | null = null;
   private readonly nguoiNghe = new Set<(s: SuKienThoiGianThuc) => void>();
+  private readonly nguoiNgheCamera = new Set<(s: SuKienTrangThaiCamera) => void>();
 
   ketNoi(layToken: () => string | null) {
     if (this.ketNoiHub) return;
@@ -41,6 +60,7 @@ export class SignalRKenh implements IKenhThoiGianThuc {
       .configureLogging(LogLevel.Warning)
       .build();
     hub.on('thongBao', (s: SuKienThoiGianThuc) => this.nguoiNghe.forEach((fn) => fn(s)));
+    hub.on('cameraTrangThai', (s: SuKienTrangThaiCamera) => this.nguoiNgheCamera.forEach((fn) => fn(s)));
     this.ketNoiHub = hub;
     hub.start().catch(() => { /* không nối được: các trang vẫn tự tải lại theo chu kỳ */ });
   }
@@ -54,5 +74,10 @@ export class SignalRKenh implements IKenhThoiGianThuc {
   nghe(fn: (s: SuKienThoiGianThuc) => void) {
     this.nguoiNghe.add(fn);
     return () => { this.nguoiNghe.delete(fn); };
+  }
+
+  ngheCamera(fn: (s: SuKienTrangThaiCamera) => void) {
+    this.nguoiNgheCamera.add(fn);
+    return () => { this.nguoiNgheCamera.delete(fn); };
   }
 }

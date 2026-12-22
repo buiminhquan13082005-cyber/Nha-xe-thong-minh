@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Api\NhaXe.Api.csproj" />
+    <ProjectReference Include="..\..\src\Camera\NhaXe.Camera.csproj" />
     <ProjectReference Include="..\..\src\Modules\TaiKhoan\Application\NhaXe.Modules.TaiKhoan.Application.csproj" />
     <ProjectReference Include="../../src/Modules/AiBienSo/Application/NhaXe.Modules.AiBienSo.Application.csproj" />
     <ProjectReference Include="../../src/Modules/AiBienSo/Infrastructure/NhaXe.Modules.AiBienSo.Infrastructure.csproj" />

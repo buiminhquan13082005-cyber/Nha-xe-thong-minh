@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using NhaXe.Api.Common;
+using NhaXe.Camera;
 using NhaXe.Modules.AiBienSo.Infrastructure;
 using NhaXe.Modules.BaiXe.Infrastructure;
 using NhaXe.Modules.CongRaVao.Infrastructure;
@@ -52,6 +53,21 @@ NhaXe.Modules.BaoCao.Application.DependencyInjection.AddBaoCaoModule(builder.Ser
 // Thông báo thời gian thực (SignalR): ThongBao lưu hộp thư xong thì đẩy tới máy đang mở app
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NhaXe.Modules.ThongBao.Application.IDayThoiGianThuc, NhaXe.Api.Common.DaySignalR>();
+// Camera IP / RTSP / NVR Gateway (go2rtc + FFmpeg dự phòng) + nhận diện AI đồng thời tất cả camera + đồng bộ trạng thái
+builder.Services.AddNhaXeCamera(new CameraGatewayOptions
+{
+    GatewayUrl = cfg["CameraGateway:GatewayUrl"],
+    FfmpegPath = cfg["CameraGateway:FfmpegPath"] ?? "ffmpeg",
+    ThuMucAnhMau = cfg["CameraGateway:ThuMucAnhMau"] ?? Path.Combine(AppContext.BaseDirectory, "wwwroot"),
+    BatTuDongAi = cfg.GetValue("CameraGateway:BatTuDongAi", true),
+    ChuKyQuetAiGiay = cfg.GetValue("CameraGateway:ChuKyQuetAiGiay", 2),
+    ChuKyQuetOTrongGiay = cfg.GetValue("CameraGateway:ChuKyQuetOTrongGiay", 15),
+    SoCameraAiDongThoi = cfg.GetValue("CameraGateway:SoCameraAiDongThoi", 4),
+    NguongLoiMatKetNoi = cfg.GetValue("CameraGateway:NguongLoiMatKetNoi", 3),
+    TimeoutKetNoiGiay = cfg.GetValue("CameraGateway:TimeoutKetNoiGiay", 5),
+});
+builder.Services.AddScoped<IBoXuLyAiCamera, BoXuLyAiCameraAdapter>();
+builder.Services.AddSingleton<IDayTrangThaiCamera, DayTrangThaiCameraSignalR>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -69,11 +85,13 @@ builder.Services
         o.Events = new JwtBearerEvents
         {
             // 1 tài khoản chỉ đăng nhập 1 máy: token của máy cũ mang phiên cũ thì bị từ chối.
-            // SignalR qua WebSocket không gửi được header: token đi theo query ?access_token=... (chỉ nhận cho /hub/)
+            // SignalR qua WebSocket và thẻ <img> MJPEG không gửi được header Authorization: nhận token qua query ?access_token=...
             OnMessageReceived = ctx =>
             {
                 var t = ctx.Request.Query["access_token"];
-                if (!string.IsNullOrEmpty(t) && ctx.HttpContext.Request.Path.StartsWithSegments("/hub")) ctx.Token = t;
+                if (!string.IsNullOrEmpty(t) && (ctx.HttpContext.Request.Path.StartsWithSegments("/hub")
+                    || ctx.HttpContext.Request.Path.StartsWithSegments("/api/camera-gateway")))
+                    ctx.Token = t;
                 return Task.CompletedTask;
             },
             OnTokenValidated = async ctx =>
@@ -182,6 +200,7 @@ app.Use(async (ctx, next) =>
 });
 app.UseAuthorization();
 app.MapControllers();
+app.MapCameraGatewayEndpoints();
 app.MapHub<NhaXe.Api.Common.ThongBaoHub>("/hub/thong-bao");
 app.MapGet("/api/health", () => Results.Ok(new { trangThai = "OK", instance })).WithTags("0. Hệ thống");
 

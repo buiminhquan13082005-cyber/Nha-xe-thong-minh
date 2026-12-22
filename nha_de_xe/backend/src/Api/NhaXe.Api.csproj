@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SharedKernel\NhaXe.SharedKernel.csproj" />
+    <ProjectReference Include="..\Camera\NhaXe.Camera.csproj" />
     <ProjectReference Include="..\Modules\TaiKhoan\Infrastructure\NhaXe.Modules.TaiKhoan.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/AiBienSo/Infrastructure/NhaXe.Modules.AiBienSo.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\GoiCho\Infrastructure\NhaXe.Modules.GoiCho.Infrastructure.csproj" />

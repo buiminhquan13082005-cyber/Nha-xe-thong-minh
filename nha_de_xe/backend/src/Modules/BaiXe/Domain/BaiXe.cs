@@ -59,6 +59,7 @@ public class KhuVuc
 
 public class Camera
 {
+    public const int DoDaiLoiToiDa = 300;
     public int Id { get; private set; }
     public int KhuId { get; private set; }
     public string Ten { get; private set; } = "";
@@ -69,6 +70,16 @@ public class Camera
     /// LOI_VAO_KHU: kiểu cũ, một camera dùng chung hai hướng. GIAM_SAT: nhìn ô đỗ khu ô tô (PKLot).
     /// </summary>
     public string VaiTro { get; private set; } = VaiTroCamera.GiamSat;
+    /// <summary>Trạng thái kết nối thực tế của camera: CHUA_KIEM_TRA, TRUC_TUYEN, LOI_KET_NOI, MAT_KET_NOI, TAM_TAT.</summary>
+    public string TrangThaiKetNoi { get; private set; } = TrangThaiKetNoiCamera.ChuaKiemTra;
+    /// <summary>Thông điệp lỗi gần nhất khi không lấy được luồng/khung hình.</summary>
+    public string? LoiKetNoi { get; private set; }
+    /// <summary>Thời điểm nhận được khung hình thành công gần nhất.</summary>
+    public DateTime? KetNoiCuoiLuc { get; private set; }
+    /// <summary>Thời điểm kiểm tra kết nối / quét gần nhất.</summary>
+    public DateTime? KiemTraCuoiLuc { get; private set; }
+    /// <summary>Số lần lỗi liên tiếp (đạt ngưỡng thì chuyển sang MAT_KET_NOI).</summary>
+    public int SoLoiLienTiep { get; private set; }
 
     private Camera() { }
 
@@ -95,10 +106,73 @@ public class Camera
             throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "TEN_CAMERA_SAI", "Tên camera phải có từ 1 đến 50 ký tự.");
         if (n.Length == 0 || n.Length > 500)
             throw new LoiNghiepVu(LoaiLoi.DuLieuKhongHopLe, "NGUON_ANH_SAI", "Nguồn ảnh (URL RTSP hoặc đường dẫn ảnh mẫu) không được rỗng.");
+        var doiNguon = !string.Equals(NguonAnh, n, StringComparison.Ordinal);
+        var vuaBatLai = !DangBat && dangBat;
         Ten = t;
         NguonAnh = n;
         DangBat = dangBat;
+        if (!dangBat)
+        {
+            TrangThaiKetNoi = TrangThaiKetNoiCamera.TamTat;
+            LoiKetNoi = null;
+            SoLoiLienTiep = 0;
+        }
+        else if (doiNguon || vuaBatLai || TrangThaiKetNoi == TrangThaiKetNoiCamera.TamTat)
+        {
+            TrangThaiKetNoi = TrangThaiKetNoiCamera.ChuaKiemTra;
+            LoiKetNoi = null;
+            SoLoiLienTiep = 0;
+        }
     }
+
+    /// <summary>Ghi nhận camera vừa đọc được khung hình thành công. Trả true nếu camera vừa khôi phục từ MAT_KET_NOI/LOI_KET_NOI.</summary>
+    public bool GhiKetNoiThanhCong(DateTime bayGio)
+    {
+        var truocDoLoi = TrangThaiKetNoi is TrangThaiKetNoiCamera.MatKetNoi or TrangThaiKetNoiCamera.LoiKetNoi;
+        TrangThaiKetNoi = DangBat ? TrangThaiKetNoiCamera.TrucTuyen : TrangThaiKetNoiCamera.TamTat;
+        LoiKetNoi = null;
+        SoLoiLienTiep = 0;
+        KetNoiCuoiLuc = bayGio;
+        KiemTraCuoiLuc = bayGio;
+        return truocDoLoi;
+    }
+
+    /// <summary>
+    /// Ghi nhận một lần kết nối/đọc khung hình lỗi. Dưới ngưỡng: LOI_KET_NOI; đạt ngưỡng: MAT_KET_NOI.
+    /// Trả true nếu camera vừa chuyển từ trạng thái khác sang MAT_KET_NOI (để gửi cảnh báo một lần).
+    /// </summary>
+    public bool GhiKetNoiLoi(string? loi, DateTime bayGio, int nguongMatKetNoi = 3)
+    {
+        var truoc = TrangThaiKetNoi;
+        var nguong = Math.Max(1, nguongMatKetNoi);
+        SoLoiLienTiep = Math.Min(int.MaxValue - 1, SoLoiLienTiep + 1);
+        var tin = string.IsNullOrWhiteSpace(loi) ? "Không thể kết nối tới luồng camera." : loi.Trim();
+        LoiKetNoi = tin.Length > DoDaiLoiToiDa ? tin[..DoDaiLoiToiDa] : tin;
+        KiemTraCuoiLuc = bayGio;
+        TrangThaiKetNoi = !DangBat
+            ? TrangThaiKetNoiCamera.TamTat
+            : SoLoiLienTiep >= nguong ? TrangThaiKetNoiCamera.MatKetNoi : TrangThaiKetNoiCamera.LoiKetNoi;
+        return truoc != TrangThaiKetNoiCamera.MatKetNoi && TrangThaiKetNoi == TrangThaiKetNoiCamera.MatKetNoi;
+    }
+
+    /// <summary>Che tài khoản/mật khẩu trong URL RTSP/HTTP (rtsp://user:pass@ip → rtsp://***@ip) trước khi trả về màn hình giám sát.</summary>
+    public static string AnMatKhauNguon(string? nguon)
+    {
+        if (string.IsNullOrWhiteSpace(nguon)) return "";
+        var s = nguon.Trim();
+        if (!Uri.TryCreate(s, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.UserInfo)) return s;
+        var builder = new UriBuilder(uri) { UserName = "***", Password = "" };
+        return builder.Uri.GetComponents(UriComponents.AbsoluteUri, UriFormat.Unescaped).Replace(":@", "@");
+    }
+}
+
+public static class TrangThaiKetNoiCamera
+{
+    public const string ChuaKiemTra = "CHUA_KIEM_TRA";
+    public const string TrucTuyen = "TRUC_TUYEN";
+    public const string LoiKetNoi = "LOI_KET_NOI";
+    public const string MatKetNoi = "MAT_KET_NOI";
+    public const string TamTat = "TAM_TAT";
 }
 
 public static class VaiTroCamera

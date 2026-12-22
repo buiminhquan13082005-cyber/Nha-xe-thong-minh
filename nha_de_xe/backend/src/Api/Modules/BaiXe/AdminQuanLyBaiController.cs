@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NhaXe.Camera;
 using NhaXe.Modules.BaiXe.Application;
 
 namespace NhaXe.Api.Modules.BaiXe;
@@ -57,4 +58,16 @@ public class AdminQuanLyBaiController : ControllerBase
     [HttpDelete("camera/{id:int}")]
     public async Task<IActionResult> XoaCamera(int id, [FromServices] XoaCameraUseCase uc, CancellationToken ct)
     { await uc.ThucHienAsync(id, ct); return NoContent(); }
+
+    /// <summary>Kiểm tra kết nối thực tế tới camera IP/RTSP/NVR ngay lập tức và đồng bộ trạng thái.</summary>
+    [HttpPost("camera/{id:int}/kiem-tra")]
+    public async Task<IActionResult> KiemTraCamera(int id, [FromServices] CameraAiCoordinator coordinator, CancellationToken ct) =>
+        await coordinator.KiemTraMotCameraAsync(id, ct) is { } kq
+            ? Ok(kq)
+            : NotFound(new { ma = "KHONG_TIM_THAY_CAMERA", thongDiep = "Không tìm thấy camera." });
+
+    /// <summary>Kích hoạt quét kết nối & nhận diện AI đồng thời ngay lập tức trên tất cả camera đang bật.</summary>
+    [HttpPost("camera/quet-ai-ngay")]
+    public Task<KetQuaQuetDongThoiDto> QuetAiTatCaCamera([FromServices] CameraAiCoordinator coordinator, CancellationToken ct) =>
+        coordinator.QuetTatCaCameraAsync(batBuoc: true, ct);
 }

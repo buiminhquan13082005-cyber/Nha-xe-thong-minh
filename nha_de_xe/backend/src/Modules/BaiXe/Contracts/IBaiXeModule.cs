@@ -26,6 +26,15 @@ public interface IBaiXeModule
     /// <summary>Một camera (TimXe hỏi camera lối vào khu thuộc khu nào). null: không có camera này.</summary>
     Task<CameraThongTin?> LayCameraAsync(int cameraId, CancellationToken ct = default);
 
+    /// <summary>Toàn bộ camera đã cấu hình (kèm nguồn ảnh và trạng thái kết nối) cho Camera Gateway và AI Worker.</summary>
+    Task<IReadOnlyList<CameraThongTin>> LayTatCaCameraAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<CameraThongTin>>(Array.Empty<CameraThongTin>());
+
+    /// <summary>Đồng bộ trạng thái kết nối/lỗi của camera vào CSDL. Trả về trạng thái sau cập nhật và cờ chuyển trạng thái.</summary>
+    Task<KetQuaCapNhatTrangThaiCamera?> CapNhatTrangThaiKetNoiCameraAsync(
+        int cameraId, bool thanhCong, string? loi, int nguongMatKetNoi = 3, CancellationToken ct = default) =>
+        Task.FromResult<KetQuaCapNhatTrangThaiCamera?>(null);
+
     /// <summary>Đường ngắn nhất từ cổng vào tới đầu khu (UC-U18). null: khu chưa có nút lối đi hoặc không đi tới được.</summary>
     Task<DuongDiDto?> TimDuongAsync(int khuId, CancellationToken ct = default);
 
@@ -39,7 +48,29 @@ public interface IBaiXeModule
 /// <param name="MaSoDo">Mã chấm trên ảnh sơ đồ (R, S, HAM). null: khu không có chấm.</param>
 /// <param name="DangDung">false: khu tạm tắt, không chọn khi chỉ dẫn và không hiện cho người dùng.</param>
 public record KhuThongTin(int Id, string Ten, int LoaiXeId, int SucChua, double? KhoangCachTuCong, string? MaSoDo = null, bool DangDung = true);
-public record CameraThongTin(int Id, int KhuId, string Ten, string VaiTro, bool DangBat);
+public record CameraThongTin(
+    int Id, int KhuId, string Ten, string VaiTro, bool DangBat,
+    string NguonAnh = "",
+    string TrangThaiKetNoi = TrangThaiKetNoiCameraCongKhai.ChuaKiemTra,
+    string? LoiKetNoi = null,
+    DateTime? KetNoiCuoiLuc = null,
+    DateTime? KiemTraCuoiLuc = null,
+    int SoLoiLienTiep = 0);
+
+public record KetQuaCapNhatTrangThaiCamera(
+    CameraThongTin Camera,
+    bool TrangThaiThayDoi,
+    bool VuaMatKetNoi,
+    bool VuaKhoiPhuc);
+
+public static class TrangThaiKetNoiCameraCongKhai
+{
+    public const string ChuaKiemTra = "CHUA_KIEM_TRA";
+    public const string TrucTuyen = "TRUC_TUYEN";
+    public const string LoiKetNoi = "LOI_KET_NOI";
+    public const string MatKetNoi = "MAT_KET_NOI";
+    public const string TamTat = "TAM_TAT";
+}
 public record DiemDuong(int NutId, string Ten, double X, double Y);
 public record DuongDiDto(int KhuId, double TongMet, IReadOnlyList<DiemDuong> Diem);
 /// <param name="Hang">Hàng trên sơ đồ từng ô; null: Admin chưa đặt vị trí.</param>

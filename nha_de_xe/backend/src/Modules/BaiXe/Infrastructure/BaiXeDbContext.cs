@@ -42,6 +42,11 @@ public class BaiXeDbContext : DbContext
             e.Property(x => x.NguonAnh).HasColumnName("nguon_anh").HasMaxLength(500).IsUnicode(false);
             e.Property(x => x.DangBat).HasColumnName("dang_bat");
             e.Property(x => x.VaiTro).HasColumnName("vai_tro").HasMaxLength(12).IsUnicode(false);
+            e.Property(x => x.TrangThaiKetNoi).HasColumnName("trang_thai_ket_noi").HasMaxLength(20).IsUnicode(false);
+            e.Property(x => x.LoiKetNoi).HasColumnName("loi_ket_noi").HasMaxLength(300);
+            e.Property(x => x.KetNoiCuoiLuc).HasColumnName("ket_noi_cuoi_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.KiemTraCuoiLuc).HasColumnName("kiem_tra_cuoi_luc").HasColumnType("datetime2(0)");
+            e.Property(x => x.SoLoiLienTiep).HasColumnName("so_loi_lien_tiep");
         });
 
         b.Entity<ODo>(e =>

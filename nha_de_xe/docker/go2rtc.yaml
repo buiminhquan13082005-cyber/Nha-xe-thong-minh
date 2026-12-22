@@ -1,0 +1,14 @@
+# Cấu hình go2rtc — Gateway chuyển đổi luồng RTSP / NVR / IP Camera sang WebRTC, MJPEG và JPEG snapshot.
+# Các luồng camera (cam_{id}) được API tự động đăng ký/cập nhật qua REST API nội bộ (PUT /api/streams).
+api:
+  listen: ":1984"
+  origin: "*"
+
+rtsp:
+  listen: ":8554"
+
+webrtc:
+  listen: ":8555"
+
+log:
+  level: info

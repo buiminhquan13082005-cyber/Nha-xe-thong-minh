@@ -1,3 +1,5 @@
+using NhaXe.Modules.BaiXe.Domain;
+
 namespace NhaXe.Modules.BaiXe.Application;
 
 /// <summary>Các truy vấn chỉ đọc, trả đúng tập dữ liệu tối thiểu cho màn hình nhân viên bảo vệ.</summary>
@@ -8,7 +10,9 @@ public class LayCauHinhManHinhBaoVeUseCase(LayCauHinhBaiUseCase cauHinh)
         var ch = await cauHinh.ThucHienAsync(ct);
         return new CauHinhManHinhBaoVeDto(
             ch.Khu.Select(k => new KhuGiamSatDto(k.Id, k.Ten, k.SucChua, k.DangDung)).ToList(),
-            ch.Camera.Select(c => new CameraGiamSatDto(c.Id, c.KhuId, c.Ten, c.NguonAnh, c.DangBat, c.VaiTro)).ToList());
+            ch.Camera.Select(c => new CameraGiamSatDto(
+                c.Id, c.KhuId, c.Ten, Camera.AnMatKhauNguon(c.NguonAnh), c.DangBat, c.VaiTro,
+                c.TrangThaiKetNoi, c.LoiKetNoi, c.KetNoiCuoiLuc, c.KiemTraCuoiLuc, c.SoLoiLienTiep)).ToList());
     }
 }
 

@@ -1,4 +1,4 @@
-import type { CameraLenh, CameraBai, CauHinhBai, ChoTrong, KetQuaNhanDienO, KhuLenh, KhuQuanLy, OCamera, OLenh, SoDoBai, TrangThaiO, VungOLenh } from '../models';
+import type { CameraLenh, CameraBai, CauHinhBai, ChoTrong, KetQuaNhanDienO, KetQuaQuetDongThoi, KhuLenh, KhuQuanLy, OCamera, OLenh, SoDoBai, TrangThaiCameraRuntime, TrangThaiO, VungOLenh } from '../models';
 import type { IHttpClient } from '@/shared/api/httpClient';
 import type { LoaiXeMa } from '@/shared/models';
 
@@ -23,6 +23,9 @@ export interface IBaiXeService {
   themCamera(l: CameraLenh): Promise<number>;
   suaCamera(id: number, l: CameraLenh): Promise<void>;
   xoaCamera(id: number): Promise<void>;
+  layTrangThaiCamera(): Promise<TrangThaiCameraRuntime[]>;
+  kiemTraCamera(id: number): Promise<TrangThaiCameraRuntime>;
+  quetAiTatCaCamera(): Promise<KetQuaQuetDongThoi>;
   layChoTrong(): Promise<ChoTrong>;
   /** Camera ô đỗ (AI PKLot): các ô của khu kèm vùng đã gán trên ảnh camera. */
   layVungO(khuId: number): Promise<OCamera[]>;
@@ -44,9 +47,12 @@ export class ApiBaiXeService implements IBaiXeService {
   suaO(id: number, l: OLenh) { return this.http.put<void>(`/api/admin/bai/o/${id}`, l); }
   xoaO(id: number) { return this.http.del<void>(`/api/admin/bai/o/${id}`); }
   datTrangThaiO(id: number, trangThai: TrangThaiO) { return this.http.put<void>(`/api/admin/bai/o/${id}/trang-thai`, { trangThai }); }
-  async themCamera(l: CameraLenh) { return (await this.http.post<{ id: number }>('/api/admin/bai/camera', l)).id; }
+  themCamera(l: CameraLenh) { return this.http.post<{ id: number }>('/api/admin/bai/camera', l).then((r) => r.id); }
   suaCamera(id: number, l: CameraLenh) { return this.http.put<void>(`/api/admin/bai/camera/${id}`, l); }
   xoaCamera(id: number) { return this.http.del<void>(`/api/admin/bai/camera/${id}`); }
+  layTrangThaiCamera() { return this.http.get<TrangThaiCameraRuntime[]>('/api/camera-gateway/trang-thai'); }
+  kiemTraCamera(id: number) { return this.http.post<TrangThaiCameraRuntime>(`/api/admin/bai/camera/${id}/kiem-tra`); }
+  quetAiTatCaCamera() { return this.http.post<KetQuaQuetDongThoi>('/api/admin/bai/camera/quet-ai-ngay'); }
   layChoTrong() { return this.http.get<ChoTrong>('/api/bai/cho-trong'); }
   layVungO(khuId: number) { return this.http.get<OCamera[]>(`/api/admin/camera-o/khu/${khuId}`); }
   nhanDienO(khuId: number, anh: Blob, apDung: boolean) {

@@ -64,7 +64,10 @@ public record KhuQuanLyDto(int Id, string Ten, int LoaiXeId, int SoO, int SoCame
 /// <param name="Hang">Hàng / cột trên sơ đồ từng ô (null: chưa đặt).</param>
 public record OQuanLyDto(int Id, int KhuId, string MaO, string MaQr, int? CameraId, string TrangThai, string? Nguon, DateTime? CapNhatLuc,
                          int? Hang = null, int? Cot = null);
-public record CameraDto(int Id, int KhuId, string Ten, string NguonAnh, bool DangBat, string VaiTro = "GIAM_SAT");
+public record CameraDto(
+    int Id, int KhuId, string Ten, string NguonAnh, bool DangBat, string VaiTro = "GIAM_SAT",
+    string TrangThaiKetNoi = "CHUA_KIEM_TRA", string? LoiKetNoi = null,
+    DateTime? KetNoiCuoiLuc = null, DateTime? KiemTraCuoiLuc = null, int SoLoiLienTiep = 0);
 public record CauHinhBaiDto(IReadOnlyList<LoaiXeDto> LoaiXe, IReadOnlyList<KhuQuanLyDto> Khu, IReadOnlyList<OQuanLyDto> O,
                             IReadOnlyList<CameraDto> Camera);
 
@@ -83,7 +86,10 @@ public record ChoTrongDto(DateTime CapNhatLuc, IReadOnlyList<KhuChoTrongDto> Khu
 
 // DTO giới hạn dữ liệu cho màn hình bảo vệ: chỉ trả thông tin phục vụ giám sát, không trả nợ/gói/QR/ID chủ xe.
 public record KhuGiamSatDto(int Id, string Ten, int SucChua, bool DangDung);
-public record CameraGiamSatDto(int Id, int KhuId, string Ten, string NguonAnh, bool DangBat, string VaiTro);
+public record CameraGiamSatDto(
+    int Id, int KhuId, string Ten, string NguonAnh, bool DangBat, string VaiTro,
+    string TrangThaiKetNoi = "CHUA_KIEM_TRA", string? LoiKetNoi = null,
+    DateTime? KetNoiCuoiLuc = null, DateTime? KiemTraCuoiLuc = null, int SoLoiLienTiep = 0);
 public record CauHinhManHinhBaoVeDto(IReadOnlyList<KhuGiamSatDto> Khu, IReadOnlyList<CameraGiamSatDto> Camera);
 public record KhuXeBaoVeDto(int Id, string Ten, int SoXe);
 public record XeGiamSatDto(int LuotGuiId, string BienSo, string LoaiXe, int? KhuId, string? MaO, string TenChuXe);
