@@ -1,6 +1,6 @@
 // Kiểu dùng chung cho mọi module (khớp DTO của API, tên trường camelCase).
 
-export type VaiTro = 'ADMIN' | 'USER';
+export type VaiTro = 'ADMIN' | 'USER' | 'BAO_VE';
 
 export type LoaiXeMa = 'O_TO' | 'XE_MAY';
 

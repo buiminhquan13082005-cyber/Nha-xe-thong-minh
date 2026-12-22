@@ -59,6 +59,22 @@ public class AdminTaiKhoanTests
         Assert.Equal("KHONG_KHOA_ADMIN", (await Assert.ThrowsAsync<LoiNghiepVu>(() => uc.ThucHienAsync(1, 3, true))).Ma);
     }
 
+
+    [Fact]
+    public async Task Admin_KhoaVaMoKhoaDuocTaiKhoanBaoVe()
+    {
+        var repo = new FakeTaiKhoanRepository();
+        repo.Ds.Add(new TK(1, "Admin", "0900000001", "hash:123456", "ADMIN"));
+        // Repository giả không tự cấp khóa identity như SQL Server/EF Core khi SaveChanges.
+        // Dùng Id=2 để mô phỏng tài khoản BAO_VE sau khi đã được lưu vào DB.
+        repo.Ds.Add(new TK(2, "Bảo vệ", "0900000002", "hash:123456", "BAO_VE"));
+        var uc = new KhoaTaiKhoanUseCase(repo);
+        await uc.ThucHienAsync(1, 2, true);
+        Assert.True(repo.Ds[1].BiKhoa);
+        await uc.ThucHienAsync(1, 2, false);
+        Assert.False(repo.Ds[1].BiKhoa);
+    }
+
     [Fact]
     public async Task Danh_sach_tim_theo_tu_khoa()
     {

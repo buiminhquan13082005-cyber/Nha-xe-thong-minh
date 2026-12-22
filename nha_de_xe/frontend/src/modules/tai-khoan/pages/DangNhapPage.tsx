@@ -5,6 +5,7 @@ import { useApp } from '@/app/AppContext';
 import { KhungXacThuc } from '../components/KhungXacThuc';
 import { ONhapSdt } from '@/shared/ui/ONhapSdt';
 import { loiSdt } from '@/shared/utils/sdt';
+import { duongMacDinh } from '../duongDan';
 
 export function DangNhapPage() {
   const { phien, dangNhap, thongBaoPhien } = useApp();
@@ -15,7 +16,7 @@ export function DangNhapPage() {
   const [loi, setLoi] = useState<string | null>(null);
   const [dangGui, setDangGui] = useState(false);
 
-  if (phien) return <Navigate to={phien.vaiTro === 'ADMIN' ? '/admin/cong' : '/tim-xe'} replace />;
+  if (phien) return <Navigate to={duongMacDinh(phien.vaiTro)} replace />;
 
   async function gui(e: FormEvent) {
     e.preventDefault();
@@ -23,7 +24,7 @@ export function DangNhapPage() {
     setDangGui(true); setLoi(null);
     try {
       const p = await dangNhap(sdt, matKhau);
-      nav(p.vaiTro === 'ADMIN' ? '/admin/cong' : '/tim-xe');
+      nav(duongMacDinh(p.vaiTro));
     } catch (er) { setLoi((er as Error).message); }
     finally { setDangGui(false); }
   }

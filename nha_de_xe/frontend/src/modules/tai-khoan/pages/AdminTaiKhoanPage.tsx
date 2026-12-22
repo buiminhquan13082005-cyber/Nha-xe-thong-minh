@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { DangTai, ThongBao } from '@/shared/ui/ui';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { useApp } from '@/app/AppContext';
@@ -20,10 +20,27 @@ export function AdminTaiKhoanPage() {
   const [dangLuuSua, setDangLuuSua] = useState(false);
   const [matKhauTam, setMatKhauTam] = useState<{ ten: string; sdt: string; mk: string } | null>(null);
   const [daChep, setDaChep] = useState(false);
+  const [formBaoVe, setFormBaoVe] = useState({ hoTen: '', sdt: '', email: '' });
+  const [dangTaoBaoVe, setDangTaoBaoVe] = useState(false);
 
-  /** Khách quên mật khẩu mà không nhận được email: kiểm tra giấy tờ tại quầy rồi cấp mật khẩu tạm. */
+  /** Admin tạo tài khoản bảo vệ riêng; mật khẩu chỉ hiển thị một lần. */
+  async function taoTaiKhoanBaoVe(e: FormEvent) {
+    e.preventDefault(); setLoi(null); setOk(null); setMatKhauTam(null); setDaChep(false);
+    const ls = loiSdt(formBaoVe.sdt); if (ls) { setLoi(ls); return; }
+    setDangTaoBaoVe(true);
+    try {
+      const kq = await services.adminTaiKhoan.taoBaoVe(formBaoVe);
+      setMatKhauTam({ ten: kq.hoTen, sdt: kq.sdt, mk: kq.matKhauTam });
+      setOk(`Đã tạo tài khoản nhân viên bảo vệ ${kq.hoTen}. Hãy chuyển mật khẩu tạm cho nhân viên qua kênh an toàn.`);
+      setFormBaoVe({ hoTen: '', sdt: '', email: '' });
+      await ds.taiLai();
+    } catch (e) { setLoi((e as Error).message); }
+    finally { setDangTaoBaoVe(false); }
+  }
+
+  /** Cấp lại mật khẩu tạm sau khi xác minh danh tính nhân viên/người dùng. */
   async function capMatKhauTam(t: TaiKhoanAdmin) {
-    if (!confirm(`Cấp mật khẩu tạm cho ${t.hoTen} (${t.sdt})?\n\nChỉ làm khi đã kiểm tra giấy tờ của khách. Máy đang đăng nhập của khách sẽ bị đăng xuất, mật khẩu cũ hết dùng, và khách phải đặt mật khẩu mới khi đăng nhập.`)) return;
+    if (!confirm(`Cấp mật khẩu tạm cho ${t.hoTen} (${t.sdt})?\n\nPhiên đang đăng nhập sẽ bị thu hồi, mật khẩu cũ hết hiệu lực và tài khoản phải đổi mật khẩu ngay lần tiếp theo.`)) return;
     setLoi(null); setOk(null); setMatKhauTam(null); setDaChep(false);
     try {
       const { matKhauTam: mk } = await services.adminTaiKhoan.capMatKhauTam(t.id);
@@ -55,7 +72,17 @@ export function AdminTaiKhoanPage() {
 
   return (
     <>
-      <h1>Tài khoản</h1>
+      <h1>Quản lý tài khoản</h1>
+      <section className="the" style={{ marginBottom: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Tạo tài khoản nhân viên bảo vệ</h2>
+        <p className="mo">Tài khoản được gán vai trò BAO_VE, không có quyền quản trị. Mật khẩu khởi tạo được tạo ngẫu nhiên và bắt buộc đổi sau lần đăng nhập đầu tiên.</p>
+        <form className="form tk-form" onSubmit={(e) => void taoTaiKhoanBaoVe(e)}>
+          <label>Họ và tên<input required minLength={2} maxLength={100} value={formBaoVe.hoTen} onChange={(e) => setFormBaoVe({ ...formBaoVe, hoTen: e.target.value })} placeholder="Nguyễn Văn Bảo" /></label>
+          <label>Số điện thoại<ONhapSdt aria-label="Số điện thoại bảo vệ" id="sdt-bao-ve" value={formBaoVe.sdt} onChange={(v) => setFormBaoVe({ ...formBaoVe, sdt: v })} /></label>
+          <label>Email khôi phục<input required type="email" maxLength={255} value={formBaoVe.email} onChange={(e) => setFormBaoVe({ ...formBaoVe, email: e.target.value })} placeholder="baove@example.com" /></label>
+          <div className="hang-nut"><button className="nut" disabled={dangTaoBaoVe}>{dangTaoBaoVe ? 'Đang tạo tài khoản…' : 'Tạo tài khoản bảo vệ'}</button></div>
+        </form>
+      </section>
       <form className="the hang-form" onSubmit={(e) => { e.preventDefault(); setLoc({ ...loc, tuKhoa }); }}>
         <input value={tuKhoa} onChange={(e) => setTuKhoa(e.target.value)} placeholder="Tìm theo tên hoặc số điện thoại" />
         <select value={loc.trangThai} onChange={(e) => setLoc({ ...loc, trangThai: e.target.value })} aria-label="Trạng thái">
@@ -71,7 +98,7 @@ export function AdminTaiKhoanPage() {
         <div className="the mk-tam" role="status">
           <div className="mk-tam-chu">
             <strong>Mật khẩu tạm của {matKhauTam.ten} ({matKhauTam.sdt})</strong>
-            <p className="mo">Chỉ hiện một lần. Khách phải đặt mật khẩu mới khi đăng nhập.</p>
+            <p className="mo">Chỉ hiện một lần. Tài khoản phải đặt mật khẩu mới khi đăng nhập.</p>
           </div>
           <code className="mk-tam-ma">{matKhauTam.mk}</code>
           <div className="hang-nut">
@@ -95,7 +122,7 @@ export function AdminTaiKhoanPage() {
                       <input aria-label="Họ tên" placeholder="Họ tên" value={suaForm.hoTen} onChange={(e) => setSuaForm({ ...suaForm, hoTen: e.target.value })} />
                       <input aria-label="Email" placeholder="Email" type="email" value={suaForm.email} onChange={(e) => setSuaForm({ ...suaForm, email: e.target.value })} />
                     </div> : <>
-                      <strong>{t.hoTen}</strong>{t.vaiTro === 'ADMIN' && <span className="nhan nhan-tin tka-vai">Quản trị</span>}
+                      <strong>{t.hoTen}</strong>{t.vaiTro === 'ADMIN' && <span className="nhan nhan-tin tka-vai">Quản trị</span>}{t.vaiTro === 'BAO_VE' && <span className="nhan nhan-cho tka-vai">Bảo vệ</span>}
                       <span className="tka-email">{t.email ?? 'Chưa có email'}</span>
                     </>}</td>
                   <td>{suaId === t.id ? <ONhapSdt aria-label="Số điện thoại" id={`sdt-${t.id}`} value={suaForm.sdt} onChange={(v) => setSuaForm({ ...suaForm, sdt: v })} /> : hienThiSdt(t.sdt)}</td>

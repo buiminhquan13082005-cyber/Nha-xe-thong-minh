@@ -7,7 +7,7 @@ namespace NhaXe.Api.Modules.ThongBao;
 
 /// <summary>Hộp thư của chính người đang đăng nhập (khách hoặc Admin). Id tài khoản lấy từ token, không lấy từ đường dẫn.</summary>
 [ApiController]
-[Authorize]
+[Authorize(Roles = "ADMIN,USER")]
 [Route("api/thong-bao")]
 [Tags("6. ThongBao · Hộp thư của tôi")]
 public class ThongBaoController : ControllerBase

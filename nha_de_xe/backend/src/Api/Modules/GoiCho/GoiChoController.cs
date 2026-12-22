@@ -10,7 +10,7 @@ namespace NhaXe.Api.Modules.GoiCho;
 public record HuyGoiYeuCau(string? LyDo, string? GopY);
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "ADMIN,USER")]
 [Tags("2b. GoiCho · Khách: mua / huỷ gói")]
 public class GoiChoController : ControllerBase
 {

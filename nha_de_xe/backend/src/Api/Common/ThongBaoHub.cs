@@ -10,7 +10,7 @@ namespace NhaXe.Api.Common;
 /// Chạy 2 bản API: client dùng thẳng WebSocket (skipNegotiation) nên không cần sticky session; nhưng tin đẩy từ bản A
 /// chỉ tới máy nối vào bản A. Vì vậy trang vẫn tự tải lại định kỳ; muốn đẩy chéo giữa các bản thì thêm Redis backplane.
 /// </summary>
-[Authorize]
+[Authorize(Roles = "ADMIN,USER")]
 public class ThongBaoHub : Hub
 {
     public static string Nhom(int taiKhoanId) => $"tk-{taiKhoanId}";

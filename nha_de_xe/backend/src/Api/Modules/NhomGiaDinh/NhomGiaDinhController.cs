@@ -4,7 +4,7 @@ using NhaXe.Api.Common;
 using NhaXe.Modules.NhomGiaDinh.Application;
 namespace NhaXe.Api.Modules.NhomGiaDinh;
 
-[ApiController, Authorize]
+[ApiController, Authorize(Roles = "ADMIN,USER")]
 [Route("api/nhom-gia-dinh"), Tags("3. NhomGiaDinh")]
 public class NhomGiaDinhController : ControllerBase
 {

@@ -1,5 +1,6 @@
 using NhaXe.SharedKernel;
 using NhaXe.Modules.TaiKhoan.Domain;
+using TaiKhoanEntity = NhaXe.Modules.TaiKhoan.Domain.TaiKhoan;
 
 namespace NhaXe.Modules.TaiKhoan.Application;
 
@@ -53,6 +54,27 @@ public class SuaTaiKhoanAdminUseCase(ITaiKhoanRepository repo, IClock clock)
         await repo.LuuAsync(ct);
         return new TaiKhoanAdminDto(tk.Id, tk.HoTen, tk.Sdt, tk.Email, tk.VaiTro, tk.TrangThai,
             tk.DangNhapLuc, tk.KhoaDangNhapDen is { } den && den > clock.BayGio, tk.TaoLuc);
+    }
+}
+
+
+public record TaoTaiKhoanBaoVeLenh(string HoTen, string Sdt, string Email);
+public record TaiKhoanBaoVeMoiDto(int Id, string HoTen, string Sdt, string Email, string VaiTro, string MatKhauTam, bool PhaiDoiMatKhau);
+
+/// <summary>Admin tạo tài khoản bảo vệ. Mật khẩu ngẫu nhiên chỉ trả về một lần; nhân viên bắt buộc đổi ngay lần đăng nhập đầu.</summary>
+public class TaoTaiKhoanBaoVeUseCase(ITaiKhoanRepository repo, IPasswordHasher hasher)
+{
+    public async Task<TaiKhoanBaoVeMoiDto> ThucHienAsync(TaoTaiKhoanBaoVeLenh lenh, CancellationToken ct = default)
+    {
+        var thongTin = ThongTinDangKy.ChuanHoaThongTin(lenh.HoTen, lenh.Sdt, lenh.Email);
+        if (await repo.TimTheoSdtAsync(thongTin.Sdt, ct) is not null || await repo.TonTaiEmailAsync(thongTin.Email, ct))
+            throw new LoiNghiepVu(LoaiLoi.XungDot, "TAI_KHOAN_TRUNG", "Số điện thoại hoặc email đã được tài khoản khác sử dụng.");
+
+        var matKhauTam = CapMatKhauTamUseCase.TaoMatKhauTam();
+        var tk = TaiKhoanEntity.TaoBaoVe(thongTin.HoTen, thongTin.Sdt, thongTin.Email, hasher.Bam(matKhauTam));
+        repo.Them(tk);
+        await repo.LuuAsync(ct);
+        return new TaiKhoanBaoVeMoiDto(tk.Id, tk.HoTen, tk.Sdt, thongTin.Email, tk.VaiTro, matKhauTam, tk.PhaiDoiMatKhau);
     }
 }
 

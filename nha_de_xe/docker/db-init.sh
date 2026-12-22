@@ -13,14 +13,21 @@ else
   echo "Database NhaXeThongMinh đã có, giữ nguyên dữ liệu."
 fi
 
-# SQL Server "healthy" (trả lời SELECT 1) chưa chắc database đã mở xong sau khi khởi động lại (đang recovery):
-# chờ tới khi NhaXeThongMinh ONLINE, tối đa 120 giây, rồi mới chạy migration (USE NhaXeThongMinh mới chạy được).
-db_online() { SQLCMD -h -1 -Q "SET NOCOUNT ON; SELECT CONVERT(varchar(20), DATABASEPROPERTYEX('NhaXeThongMinh', 'Status'))" 2>/dev/null | tr -d '[:space:]' | grep -qx ONLINE; }
+# SQL Server "healthy" (trả lời SELECT 1 trên master) chưa chắc database ứng dụng
+# đã mở xong sau khi khởi động/recovery. Không chỉ đọc DATABASEPROPERTYEX từ master:
+# phải kết nối THỰC SỰ vào NhaXeThongMinh thành công rồi mới chạy migration.
+db_ready() { SQLCMD -d NhaXeThongMinh -h -1 -Q "SET NOCOUNT ON; SELECT 1" >/dev/null 2>&1; }
+ready=0
 for i in $(seq 1 60); do
-  db_online && break
-  [ "$i" = 1 ] && echo "Đợi database NhaXeThongMinh mở xong (ONLINE)..."
+  if db_ready; then ready=1; break; fi
+  [ "$i" = 1 ] && echo "Đợi kết nối được database NhaXeThongMinh (tối đa 120 giây)..."
   sleep 2
 done
+if [ "$ready" != "1" ]; then
+  echo "LỖI: SQL Server đã healthy nhưng chưa kết nối được NhaXeThongMinh sau 120 giây. Không chạy migration để tránh lỗi khi DB đang startup/recovery."
+  SQLCMD -Q "SET NOCOUNT ON; SELECT name, state_desc, user_access_desc, is_auto_close_on FROM sys.databases WHERE name = N'NhaXeThongMinh';" || true
+  exit 1
+fi
 
 for f in $(ls /scripts/migrations/V*.sql | sort); do
   echo "Chạy migration $(basename "$f")"

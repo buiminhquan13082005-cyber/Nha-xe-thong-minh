@@ -12,6 +12,11 @@ namespace NhaXe.Api.Modules.TaiKhoan;
 [Tags("1. TaiKhoan (Admin)")]
 public class AdminTaiKhoanController : ControllerBase
 {
+    /// <summary>Tạo tài khoản nhân viên bảo vệ. Mật khẩu khởi tạo chỉ trả về một lần và buộc đổi ngay lần đầu đăng nhập.</summary>
+    [HttpPost("bao-ve")]
+    public Task<TaiKhoanBaoVeMoiDto> TaoBaoVe([FromBody] TaoTaiKhoanBaoVeLenh lenh,
+        [FromServices] TaoTaiKhoanBaoVeUseCase uc, CancellationToken ct) => uc.ThucHienAsync(lenh, ct);
+
     [HttpGet]
     public Task<IReadOnlyList<TaiKhoanAdminDto>> DanhSach([FromQuery] string? tuKhoa, [FromQuery] string? trangThai,
         [FromServices] DanhSachTaiKhoanUseCase uc, CancellationToken ct) => uc.ThucHienAsync(tuKhoa, trangThai, ct);

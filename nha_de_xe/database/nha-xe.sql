@@ -66,7 +66,7 @@ CREATE TABLE dbo.tai_khoan (
     tao_luc          DATETIME2(0)   NOT NULL CONSTRAINT DF_tai_khoan_tao_luc DEFAULT SYSDATETIME(),
     CONSTRAINT PK_tai_khoan PRIMARY KEY (id),
     CONSTRAINT UQ_tai_khoan_sdt UNIQUE (sdt),
-    CONSTRAINT CK_tai_khoan_vai_tro CHECK (vai_tro IN ('ADMIN', 'USER')),
+    CONSTRAINT CK_tai_khoan_vai_tro CHECK (vai_tro IN ('ADMIN', 'USER', 'BAO_VE')),
     CONSTRAINT CK_tai_khoan_trang_thai CHECK (trang_thai IN ('HOAT_DONG', 'KHOA'))
 );
 -- email không bắt buộc nhưng nếu có thì không trùng

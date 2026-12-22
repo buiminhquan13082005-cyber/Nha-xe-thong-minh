@@ -1,10 +1,18 @@
-import type { CameraLenh, CauHinhBai, ChoTrong, KetQuaNhanDienO, KhuLenh, OCamera, OLenh, SoDoBai, TrangThaiO, VungOLenh } from '../models';
+import type { CameraLenh, CameraBai, CauHinhBai, ChoTrong, KetQuaNhanDienO, KhuLenh, KhuQuanLy, OCamera, OLenh, SoDoBai, TrangThaiO, VungOLenh } from '../models';
 import type { IHttpClient } from '@/shared/api/httpClient';
+import type { LoaiXeMa } from '@/shared/models';
+
+
+export interface DuLieuCameraBaoVe { khu: Pick<KhuQuanLy, 'id' | 'ten' | 'sucChua' | 'dangDung'>[]; camera: CameraBai[] }
+export interface XeBaoVe { luotGuiId: number; bienSo: string; loaiXe: LoaiXeMa; khuId: number | null; maO: string | null; tenChuXe: string }
+export interface SoDoBaoVe { capNhatLuc: string; khu: { id: number; ten: string; soXe: number }[]; xeChuaDinhVi: XeBaoVe[]; xeTrongBai: XeBaoVe[] }
 
 /** Mọi lời gọi API của module BaiXe. Trang chỉ biết interface này (DIP), không biết đường dẫn API. */
 export interface IBaiXeService {
   laySoDoBai(): Promise<SoDoBai>;
   layCauHinh(): Promise<CauHinhBai>;
+  layCauHinhBaoVe(): Promise<DuLieuCameraBaoVe>;
+  laySoDoBaoVe(): Promise<SoDoBaoVe>;
   themKhu(l: KhuLenh): Promise<number>;
   suaKhu(id: number, l: KhuLenh): Promise<void>;
   xoaKhu(id: number): Promise<void>;
@@ -27,6 +35,8 @@ export class ApiBaiXeService implements IBaiXeService {
   constructor(private readonly http: IHttpClient) {}
   laySoDoBai() { return this.http.get<SoDoBai>('/api/admin/bai'); }
   layCauHinh() { return this.http.get<CauHinhBai>('/api/admin/bai/cau-hinh'); }
+  layCauHinhBaoVe() { return this.http.get<DuLieuCameraBaoVe>('/api/bao-ve/bai/cau-hinh'); }
+  laySoDoBaoVe() { return this.http.get<SoDoBaoVe>('/api/bao-ve/bai/so-do'); }
   async themKhu(l: KhuLenh) { return (await this.http.post<{ id: number }>('/api/admin/bai/khu', l)).id; }
   suaKhu(id: number, l: KhuLenh) { return this.http.put<void>(`/api/admin/bai/khu/${id}`, l); }
   xoaKhu(id: number) { return this.http.del<void>(`/api/admin/bai/khu/${id}`); }

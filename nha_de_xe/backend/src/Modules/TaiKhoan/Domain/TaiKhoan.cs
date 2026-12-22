@@ -6,6 +6,7 @@ public static class VaiTro
 {
     public const string Admin = "ADMIN";
     public const string User = "USER";
+    public const string BaoVe = "BAO_VE";
 }
 
 /// <summary>Thực thể tài khoản. Chỉ chứa dữ liệu và quy tắc của chính nó (SRP), không biết tới DB hay HTTP.</summary>
@@ -81,6 +82,10 @@ public class TaiKhoan
     /// <summary>Admin đầu tiên của hệ thống, tạo từ cấu hình lúc khởi động (đăng ký công khai chỉ tạo được USER).</summary>
     public static TaiKhoan TaoAdmin(string hoTen, string sdt, string email, string hash) =>
         new(0, hoTen, sdt, hash, Domain.VaiTro.Admin) { Email = email };
+
+    /// <summary>Tài khoản bảo vệ chỉ do Admin tạo; mật khẩu khởi tạo là mật khẩu tạm và bắt buộc đổi ở lần đăng nhập đầu.</summary>
+    public static TaiKhoan TaoBaoVe(string hoTen, string sdt, string email, string hash) =>
+        new(0, hoTen, sdt, hash, Domain.VaiTro.BaoVe) { Email = email, PhaiDoiMatKhau = true };
 
     /// <summary>Admin sửa thông tin định danh; không thay đổi vai trò, mật khẩu hoặc trạng thái.</summary>
     public void CapNhatThongTin(string hoTen, string sdt, string email)

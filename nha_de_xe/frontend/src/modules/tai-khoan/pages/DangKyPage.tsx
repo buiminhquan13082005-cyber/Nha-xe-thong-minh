@@ -5,6 +5,7 @@ import { ThongBao } from '@/shared/ui/ui';
 import { KhungXacThuc } from '../components/KhungXacThuc';
 import { ONhapSdt } from '@/shared/ui/ONhapSdt';
 import { loiSdt } from '@/shared/utils/sdt';
+import { duongMacDinh } from '../duongDan';
 
 export function DangKyPage() {
   const { services, phien, dangNhap } = useApp();
@@ -18,7 +19,7 @@ export function DangKyPage() {
   const [xong, setXong] = useState(false);
   const [ban, setBan] = useState(false);
 
-  if (phien && !ban) return <Navigate to={phien.vaiTro === 'ADMIN' ? '/admin/cong' : '/tim-xe'} replace />;
+  if (phien && !ban) return <Navigate to={duongMacDinh(phien.vaiTro)} replace />;
 
   async function gui(e: FormEvent) {
     e.preventDefault(); setLoi('');

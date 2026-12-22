@@ -9,6 +9,8 @@ public static class DependencyInjection
     {
         s.AddScoped<LaySoDoBaiUseCase>();
         s.AddScoped<LayCauHinhBaiUseCase>();
+        s.AddScoped<LayCauHinhManHinhBaoVeUseCase>();
+        s.AddScoped<LaySoDoManHinhBaoVeUseCase>();
         s.AddScoped<ThemKhuUseCase>();
         s.AddScoped<SuaKhuUseCase>();
         s.AddScoped<XoaKhuUseCase>();

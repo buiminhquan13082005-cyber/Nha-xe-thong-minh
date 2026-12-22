@@ -43,6 +43,14 @@ export function App() {
       </Route>
       <Route element={<BaoVe vaiTro="ADMIN" />}>
         <Route path="/admin/man-hinh-bao-ve" element={<ManHinhBaoVePage />} />
+      </Route>
+      {/* Không gian riêng của nhân viên bảo vệ: không đi qua Layout/Admin sidebar. */}
+      <Route element={<BaoVe vaiTro="BAO_VE" />}>
+        <Route path="/bao-ve" element={<ManHinhBaoVePage />} />
+        <Route path="/bao-ve/tai-khoan" element={<TaiKhoanCuaToiPage />} />
+        <Route path="/bao-ve/doi-mat-khau" element={<DoiMatKhauPage />} />
+      </Route>
+      <Route element={<BaoVe vaiTro="ADMIN" />}>
         <Route element={<Layout />}>
           {/* Hành trình xe (module 5 CongRaVao + 8 TimXe): camera cổng vào / ra, camera khu (hướng vào / hướng ra) */}
           <Route path="/admin/cong/vao" element={<CameraCongPage cong="vao" />} />

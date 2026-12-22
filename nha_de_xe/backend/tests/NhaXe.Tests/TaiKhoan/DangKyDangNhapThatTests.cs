@@ -28,6 +28,13 @@ public class DangKyDangNhapThatTests
     public void Sdt84MuoiChuSo_KhongBiCatNham() => Assert.Equal("0841234567", ThongTinDangKy.BoKyTuPhanCach("0841234567"));
 
     [Fact]
+    public async Task DangKyCongKhai_LuonChiTaoVaiTroUser_KhongTheTuChonBaoVe()
+    {
+        await DangKy().ThucHienAsync(new("Nguyễn An", "0912 345 678", "an@example.com", "MatKhau123"));
+        Assert.Equal(VaiTro.User, Assert.Single(_repo.Ds).VaiTro);
+    }
+
+    [Fact]
     public async Task DangKyRoiDangNhapNgay_BangSdtCoDauCach()
     {
         await DangKy().ThucHienAsync(new("Nguyễn An", "0912 345 678", "an@example.com", "MatKhau123"));

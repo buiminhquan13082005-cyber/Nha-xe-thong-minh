@@ -7,7 +7,7 @@ import { useDoiMatKhau } from '../hooks/useDoiMatKhau';
 /** Đổi mật khẩu (người dùng và Admin). Đổi xong máy chủ đóng phiên nên phải đăng nhập lại. */
 export function DoiMatKhauPage() {
   const { phien } = useApp();
-  const duong = duongTaiKhoan(phien?.vaiTro === 'ADMIN');
+  const duong = duongTaiKhoan(phien?.vaiTro ?? 'USER');
   const f = useDoiMatKhau();
 
   return <div className="tk-trang tk-hep">

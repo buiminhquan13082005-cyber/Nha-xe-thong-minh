@@ -3,7 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { useTaiDuLieu } from '@/shared/ui/useTaiDuLieu';
 import { hienThiBienSo, tenLoaiXe } from '@/shared/utils/format';
-import type { CameraBai, KhuQuanLy, VaiTroCamera } from '@/modules/bai-xe/models';
+import type { VaiTroCamera } from '@/modules/bai-xe/models';
+import type { CameraBai } from '@/modules/bai-xe/models';
+import type { DuLieuCameraBaoVe } from '@/modules/bai-xe/services/baiXeService';
+import type { XeBaoVe, SoDoBaoVe } from '@/modules/bai-xe/services/baiXeService';
 
 interface ThietBiVideo { id: string; ten: string }
 
@@ -22,8 +25,8 @@ export function ManHinhBaoVePage() {
   const { services, phien, dangXuat } = useApp();
   const nav = useNavigate();
   const root = useRef<HTMLDivElement>(null);
-  const cauHinh = useTaiDuLieu(() => services.baiXe.layCauHinh(), [], 30_000);
-  const soDo = useTaiDuLieu(() => services.baiXe.laySoDoBai(), [], 5_000);
+  const cauHinh = useTaiDuLieu<DuLieuCameraBaoVe>(() => services.baiXe.layCauHinhBaoVe(), [], 30_000);
+  const soDo = useTaiDuLieu<SoDoBaoVe>(() => services.baiXe.laySoDoBaoVe(), [], 5_000);
   const [thietBi, setThietBi] = useState<ThietBiVideo[]>([]);
   const [loiWebcam, setLoiWebcam] = useState('');
   const [gio, setGio] = useState(new Date());
@@ -45,7 +48,7 @@ export function ManHinhBaoVePage() {
   const cameras = cauHinh.duLieu?.camera ?? [];
   const khu = cauHinh.duLieu?.khu ?? [];
   const nhomCamera = useMemo(() => {
-    const nhom: { khu: KhuQuanLy | null; camera: CameraBai[] }[] = khu
+    const nhom: { khu: DuLieuCameraBaoVe['khu'][number] | null; camera: CameraBai[] }[] = khu
       .map((k) => ({ khu: k, camera: cameras.filter((c) => c.khuId === k.id) }))
       .filter((x) => x.camera.length > 0);
     const idKhu = new Set(khu.map((k) => k.id));
@@ -54,7 +57,7 @@ export function ManHinhBaoVePage() {
     return nhom;
   }, [khu, cameras]);
 
-  const dsXe = soDo.duLieu?.xeTrongBai ?? [];
+  const dsXe: XeBaoVe[] = soDo.duLieu?.xeTrongBai ?? [];
   const tongXe = soDo.duLieu?.xeTrongBai.length ?? 0;
   const chuaDinhVi = soDo.duLieu?.xeChuaDinhVi ?? [];
   const soCameraBat = cameras.filter((c) => c.dangBat).length;
@@ -99,7 +102,7 @@ export function ManHinhBaoVePage() {
           <button type="button" className="bv-nut" onClick={() => { void cauHinh.taiLai(); void soDo.taiLai(); }}>↻ Làm mới dữ liệu</button>
           <button type="button" className="bv-nut" onClick={() => void xinQuyenWebcam()}>▣ Cho phép webcam</button>
           <button type="button" className="bv-nut bv-nut-noi-bat" onClick={() => void doiToanManHinh()}>{toanManHinh ? 'Thu nhỏ ⤢' : 'Toàn màn hình ⛶'}</button>
-          <button type="button" className="bv-nut bv-nut-thoat" onClick={() => nav('/admin/cong/vao')}>Màn hình nghiệp vụ</button>
+          {phien?.vaiTro === 'ADMIN' ? <button type="button" className="bv-nut bv-nut-thoat" onClick={() => nav('/admin/cong/vao')}>Màn hình nghiệp vụ</button> : <button type="button" className="bv-nut" onClick={() => nav('/bao-ve/tai-khoan')}>Tài khoản bảo vệ</button>}
           <button type="button" className="bv-nut bv-nut-thoat" onClick={() => void thoat()}>Đăng xuất</button>
         </div>
       </header>
@@ -126,7 +129,7 @@ export function ManHinhBaoVePage() {
           <div className="bv-trong">
             <strong>Chưa có camera được cấu hình.</strong>
             <span>Vào Quản lý bãi → Camera để khai báo camera và gắn camera vào từng khu.</span>
-            <Link to="/admin/quan-ly-bai" className="bv-lien-ket">Mở cấu hình camera</Link>
+            {phien?.vaiTro === 'ADMIN' && <Link to="/admin/quan-ly-bai" className="bv-lien-ket">Mở cấu hình camera</Link>}
           </div>
         )}
 
@@ -175,7 +178,7 @@ export function ManHinhBaoVePage() {
           <strong>Hệ thống xác định khu đỗ thực tế như thế nào?</strong>
           <p>Camera loại <b>Hướng vào khu</b> đọc biển số, đối chiếu xe đang có lượt gửi mở rồi ghi nhận xe vào khu tương ứng. Camera loại <b>Hướng ra khỏi khu</b> ghi nhận xe rời khu. Backend lưu mã camera, mã khu, biển số nhận diện, độ tin cậy và thời điểm; số xe trong khu được cập nhật từ các sự kiện này.</p>
           <p className="bv-luu-y">Vị trí hiển thị là khu được hệ thống ghi nhận gần nhất, không phải GPS. Nếu camera chưa kết nối, không đọc được biển hoặc xe đi qua lối không có camera thì xe có thể nằm trong mục “chưa định vị”. Camera RTSP cần được chuyển thành luồng WebRTC/HLS/MJPEG qua gateway trước khi trình duyệt phát trực tiếp.</p>
-          <div className="bv-lien-ket-nghiep-vu"><Link to="/admin/camera-khu">Mở màn hình xử lý AI camera khu →</Link><Link to="/admin/bai-xe">Danh sách xe và vị trí hiện tại →</Link><Link to="/admin/quan-ly-bai">Cấu hình khu và camera →</Link></div>
+          {phien?.vaiTro === 'ADMIN' && <div className="bv-lien-ket-nghiep-vu"><Link to="/admin/camera-khu">Mở màn hình xử lý AI camera khu →</Link><Link to="/admin/bai-xe">Danh sách xe và vị trí hiện tại →</Link><Link to="/admin/quan-ly-bai">Cấu hình khu và camera →</Link></div>}
         </div>
       </section>
 
@@ -185,7 +188,7 @@ export function ManHinhBaoVePage() {
           <div className="bv-danh-sach-xe">
             {chuaDinhVi.map((x) => <div className="bv-xe-chip bv-xe-chip-canh" key={x.luotGuiId}><b>{hienThiBienSo(x.bienSo)}</b><span>{x.tenChuXe}</span><small>Chưa có khu ghi nhận</small></div>)}
           </div>
-          <Link to="/admin/bai-xe" className="bv-lien-ket">Mở danh sách xe trong bãi để xử lý →</Link>
+          {phien?.vaiTro === 'ADMIN' && <Link to="/admin/bai-xe" className="bv-lien-ket">Mở danh sách xe trong bãi để xử lý →</Link>}
         </section>
       )}
 

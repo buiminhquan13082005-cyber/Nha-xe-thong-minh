@@ -58,12 +58,13 @@ export function Layout() {
 
   const nhom = laAdmin ? NHOM_ADMIN : NHOM_KHACH;
   const linkTB = laAdmin ? '/admin/thong-bao' : '/thong-bao';
-  const duong = duongTaiKhoan(laAdmin);
+  const duong = duongTaiKhoan(phien?.vaiTro ?? 'USER');
   return (
     <div className={`khung khung-doc ${moMenu ? 'mo-menu' : ''}`}>
       <header className="thanh-tren">
         <button className="nut-menu" aria-label="Mở menu" aria-expanded={moMenu} onClick={() => setMoMenu((m) => !m)}>☰</button>
         <div className="thuong-hieu"><img className="logo-anh" src="/logo.png" alt="" /> Nhà xe thông minh</div>
+        {laAdmin && <NavLink className="nut nut-phu nut-nho" to="/admin/man-hinh-bao-ve">▣ Màn hình bảo vệ</NavLink>}
       </header>
       {moMenu && <div className="man-che" onClick={() => setMoMenu(false)} />}
       <aside className="thanh-doc" aria-label="Menu chính">

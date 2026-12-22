@@ -28,8 +28,10 @@ export function TaiKhoanCuaToiPage() {
 
   if (!tt) return tai.dangTai ? <DangTai /> : <ThongBao loai="loi">{tai.loi ?? 'Không tải được thông tin tài khoản.'}</ThongBao>;
   const laAdmin = tt.vaiTro === 'ADMIN';
+  const tenVaiTro = tt.vaiTro === 'ADMIN' ? 'Quản trị' : tt.vaiTro === 'BAO_VE' ? 'Nhân viên bảo vệ' : 'Thành viên';
 
   return <div className="tk-trang">
+    {tt.vaiTro === 'BAO_VE' && <p className="hang-nut"><Link className="nut nut-phu nut-nho" to="/bao-ve">← Quay lại màn hình giám sát</Link></p>}
     <section className="tk-dau" aria-label="Hồ sơ">
       <div className="tk-bia" aria-hidden="true" />
       <div className="tk-dau-than">
@@ -37,7 +39,7 @@ export function TaiKhoanCuaToiPage() {
         <div className="tk-ten">{tt.hoTen}</div>
         <div className="tk-phu">
           <span>{hienThiSdt(tt.sdt)}</span>
-          <span className="nhan nhan-tin">{laAdmin ? 'Quản trị' : 'Thành viên'}</span>
+          <span className="nhan nhan-tin">{tenVaiTro}</span>
         </div>
       </div>
     </section>
@@ -53,7 +55,7 @@ export function TaiKhoanCuaToiPage() {
         ? <FormSuaThongTin tt={tt} khiLuu={khiLuu} khiHuy={() => setDangSua(false)} />
         : <>
           <Dong icon="👤" nhan="Họ tên">{tt.hoTen}</Dong>
-          <Dong icon="📱" nhan="Số điện thoại" goiY={laAdmin ? 'Đổi ở Hệ thống → Tài khoản.' : 'Muốn đổi: liên hệ nhân viên bãi xe.'}>{hienThiSdt(tt.sdt)}</Dong>
+          <Dong icon="📱" nhan="Số điện thoại" goiY={laAdmin ? 'Đổi ở Hệ thống → Tài khoản.' : tt.vaiTro === 'BAO_VE' ? 'Liên hệ Admin để cập nhật số điện thoại.' : 'Muốn đổi: liên hệ nhân viên bãi xe.'}>{hienThiSdt(tt.sdt)}</Dong>
           <Dong icon="✉️" nhan="Email" goiY="Dùng để lấy lại mật khẩu.">{tt.email ?? <span className="tk-trong">Chưa có</span>}</Dong>
           <Dong icon="📅" nhan="Ngày tham gia">{ngay(tt.taoLuc)}</Dong>
         </>}
@@ -64,7 +66,7 @@ export function TaiKhoanCuaToiPage() {
       <div className="tk-dong tk-dong-nut">
         <span className="tk-icon" aria-hidden="true">🔒</span>
         <span className="tk-gt">Mật khẩu</span>
-        <Link className="nut nut-nho" to={duongTaiKhoan(laAdmin).doiMatKhau}>Đổi mật khẩu</Link>
+        <Link className="nut nut-nho" to={duongTaiKhoan(tt.vaiTro).doiMatKhau}>Đổi mật khẩu</Link>
       </div>
     </section>
   </div>;

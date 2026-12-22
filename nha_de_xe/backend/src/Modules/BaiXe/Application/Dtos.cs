@@ -78,3 +78,14 @@ public record TrangThaiOLenh(string? TrangThai);
 public record OChoTrongDto(int Id, string MaO, string TrangThai);
 public record KhuChoTrongDto(int Id, string Ten, int LoaiXeId, int SoO, int SoTrong, int SoCoXe, IReadOnlyList<OChoTrongDto> O);
 public record ChoTrongDto(DateTime CapNhatLuc, IReadOnlyList<KhuChoTrongDto> Khu);
+
+
+
+// DTO giới hạn dữ liệu cho màn hình bảo vệ: chỉ trả thông tin phục vụ giám sát, không trả nợ/gói/QR/ID chủ xe.
+public record KhuGiamSatDto(int Id, string Ten, int SucChua, bool DangDung);
+public record CameraGiamSatDto(int Id, int KhuId, string Ten, string NguonAnh, bool DangBat, string VaiTro);
+public record CauHinhManHinhBaoVeDto(IReadOnlyList<KhuGiamSatDto> Khu, IReadOnlyList<CameraGiamSatDto> Camera);
+public record KhuXeBaoVeDto(int Id, string Ten, int SoXe);
+public record XeGiamSatDto(int LuotGuiId, string BienSo, string LoaiXe, int? KhuId, string? MaO, string TenChuXe);
+public record SoDoManHinhBaoVeDto(DateTime CapNhatLuc, IReadOnlyList<KhuXeBaoVeDto> Khu,
+    IReadOnlyList<XeGiamSatDto> XeChuaDinhVi, IReadOnlyList<XeGiamSatDto> XeTrongBai);

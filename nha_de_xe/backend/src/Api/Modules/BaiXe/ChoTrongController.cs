@@ -5,7 +5,7 @@ using NhaXe.Modules.BaiXe.Application;
 namespace NhaXe.Api.Modules.BaiXe;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "ADMIN,USER")]
 [Route("api/bai")]
 [Tags("7. BaiXe · Khách: chỗ trống")]
 public class ChoTrongController : ControllerBase

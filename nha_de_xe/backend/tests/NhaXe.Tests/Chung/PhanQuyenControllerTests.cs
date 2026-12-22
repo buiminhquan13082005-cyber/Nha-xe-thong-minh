@@ -57,6 +57,60 @@ public class PhanQuyenControllerTests
     public void PhienDieuHuong_ChiUser(string route) =>
         Assert.Equal(new HashSet<string> { "USER" }, VaiTroGoiDuoc(Action(route)));
 
+
+    [Fact]
+    public void ManHinhBaoVe_ChiAdminVaBaoVeDuocDocDuLieu()
+    {
+        var controller = typeof(NhaXe.Api.Modules.BaiXe.BaoVeBaiXeController);
+        var role = controller.GetCustomAttribute<AuthorizeAttribute>()?.Roles;
+        Assert.Equal("ADMIN,BAO_VE", role);
+    }
+
+    [Fact]
+    public void VaiTroBaoVe_ChiDuocCapQuyenRiengTrenControllerGiamSat()
+    {
+        var cacActionCoVaiTroBaoVe = CacAction()
+            .Where(m => VaiTroGoiDuoc(m)?.Contains("BAO_VE") == true)
+            .ToList();
+        Assert.NotEmpty(cacActionCoVaiTroBaoVe);
+        Assert.All(cacActionCoVaiTroBaoVe, action =>
+            Assert.Equal(typeof(NhaXe.Api.Modules.BaiXe.BaoVeBaiXeController), action.DeclaringType));
+    }
+
+    [Fact]
+    public void BaoVe_KhongDuocTruyCapApiChiDanhChoKhachHoacAdmin()
+    {
+        Assert.Equal(new HashSet<string> { "USER" }, VaiTroGoiDuoc(typeof(NhaXe.Api.Modules.CongRaVao.RaVaoController)
+            .GetMethod("Lay")!));
+        Assert.Equal(new HashSet<string> { "USER" }, VaiTroGoiDuoc(typeof(NhaXe.Api.Modules.TimXe.TimXeController)
+            .GetMethod("Lay")!));
+        Assert.Equal(new HashSet<string> { "ADMIN" }, VaiTroGoiDuoc(typeof(NhaXe.Api.Modules.TaiKhoan.AdminTaiKhoanController)
+            .GetMethod("DanhSach")!));
+        Assert.Equal(new HashSet<string> { "ADMIN" }, VaiTroGoiDuoc(typeof(NhaXe.Api.Modules.CongRaVao.AdminCongController)
+            .GetMethod("VaoBangAnh")!));
+    }
+
+    [Fact]
+    public void BaoVeBaiXe_ChiCoApiGet_KhongCoThaoTacSuaDuLieu()
+    {
+        var actions = typeof(NhaXe.Api.Modules.BaiXe.BaoVeBaiXeController)
+            .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
+            .Where(m => m.GetCustomAttributes<HttpMethodAttribute>().Any())
+            .ToList();
+        Assert.NotEmpty(actions);
+        Assert.All(actions, action => Assert.True(action.GetCustomAttributes<HttpGetAttribute>().Any(), $"Action {action.Name} phải chỉ đọc (GET)."));
+    }
+
+    [Fact]
+    public void TaoTaiKhoanBaoVe_ChiAdminDuocGoi()
+    {
+        var action = typeof(NhaXe.Api.Modules.TaiKhoan.AdminTaiKhoanController)
+            .GetMethod("TaoBaoVe", BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(action);
+        Assert.Equal("ADMIN", typeof(NhaXe.Api.Modules.TaiKhoan.AdminTaiKhoanController)
+            .GetCustomAttribute<AuthorizeAttribute>()?.Roles);
+    }
+
     [Fact]
     public void KhongActionNaoBiKhoaChet_GiaoVaiTroRong()
     {

@@ -12,7 +12,7 @@ public class TaiAnhYeuCau
 }
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "ADMIN,USER")]
 [Route("api/xe")]
 [Tags("2a. GoiCho · Khách: xe của tôi")]
 public class XeController : ControllerBase
